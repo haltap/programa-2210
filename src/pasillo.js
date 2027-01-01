@@ -10,13 +10,13 @@ const ORO = 0xc9a44c, VINO = 0x6c1e36, CAOBA = 0x3a1a22, MADERA = 0x6a3420, HIER
 
 // de un extremo al otro: su camerino, cuatro de artistas, el equipo que chismea y el plató
 export const puertasDe = (X) => [
-  { id: "camerino", x: X - 7.2, z: 1.2, radio: 1.1, texto: "Entrar a su camerino" },
-  { id: "miaurcury", x: X - 5.2, z: -1.2, radio: 1.1, texto: "Entrar: F. Miaurcury" },
-  { id: "gatlish", x: X - 2, z: 1.2, radio: 1.1, texto: "Entrar: Billie Gatlish" },
-  { id: "equipo", x: X + 0.4, z: -0.9, radio: 0.9, texto: "Oír al equipo" },
-  { id: "badgatito", x: X + 2.6, z: -1.2, radio: 1.1, texto: "Entrar: Bad Gatito" },
-  { id: "taller", x: X + 5.6, z: 1.2, radio: 1.1, texto: "Entrar: Taller Frida y Van Gato" },
-  { id: "plato", x: X + 8.7, z: 0, radio: 1.4, texto: "Salir al plató" },
+  { id: "camerino", x: X - 7.2, z: 1.2, radio: 1.1, texto: "Camerino de Emilia · pasar" },
+  { id: "miaurcury", x: X - 5.2, z: -1.2, radio: 1.1, texto: "Camerino Miaurcury: se ruega aplaudir" },
+  { id: "gatlish", x: X - 2, z: 1.2, radio: 1.1, texto: "Camerino Gatlish: pase de puntitas" },
+  { id: "equipo", x: X + 0.4, z: -0.9, radio: 0.9, texto: "Parar la oreja junto al equipo" },
+  { id: "badgatito", x: X + 2.6, z: -1.2, radio: 1.1, texto: "Camerino Bad Gatito: entre bailando" },
+  { id: "taller", x: X + 5.6, z: 1.2, radio: 1.1, texto: "Taller Gatlo y Van Gato: cuidado, pintura" },
+  { id: "plato", x: X + 8.7, z: 0, radio: 1.4, texto: "Entrada restringida: pasar al plató" },
 ];
 
 const letrero = (texto, w, h, color, fondo, px) => lienzo(w, h, (c) => {
@@ -105,7 +105,7 @@ export function crearPasillo(grupo, X, animables) {
   }
   // señalización de la casa
   const aviso = (texto, x, k, y, w = 0.9, color = "#ffd890", fondo = "#2a0e16") => pega(w, w * 0.27, new THREE.MeshBasicMaterial({ map: letrero(texto, 520, 140, color, fondo, 58) }), X + x, y, k * 1.55, k > 0 ? Math.PI : 0);
-  aviso("SOLO PERSONAL", -8.5, -1, 2.1); aviso("PISO 3 · CAMERINOS", -8.5, 1, 2.45, 1.25, "#f4ecdc", "#101826"); aviso("SILENCIO · AL AIRE", 7.6, 1, 2.45, 1.15, "#ff6a7a");
+  aviso("SOLO PERSONAL AUTORIZADO", -8.5, -1, 2.1); aviso("PISO 3 · CAMERINOS", -8.5, 1, 2.45, 1.25, "#f4ecdc", "#101826"); aviso("SILENCIO · AL AIRE", 7.6, 1, 2.45, 1.15, "#ff6a7a");
   aviso("UTILERÍA →", 2.4, -1, 2.62, 0.8, "#c8e0ff", "#101826");
 
   // foco rojo de «al aire»

@@ -16,7 +16,7 @@ export function mover(cuanto) {
   if (cuanto > 0 && valor > 68) cuanto *= 0.45; // arriba cuesta más subir
   valor = Math.max(4, Math.min(100, valor + cuanto));
   aguja().style.transform = `rotate(${-90 + valor * 1.8}deg)`;
-  document.querySelector("#nivel").textContent = ["frío", "tibio", "al rojo"][nivel()];
+  document.querySelector("#nivel").textContent = ["lomo quieto", "bigote alerta", "¡al rojo vivo!"][nivel()];
   document.querySelector("#vumetro").setAttribute("aria-valuenow", Math.round(valor));
 }
 mover(0);

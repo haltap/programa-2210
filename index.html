@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#130d1e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23130d1e'/%3E%3Cpath d='M14 50V12l13 12h10l13-12v38Q32 62 14 50Z' fill='%23262230' stroke='%23e9c880' stroke-width='3'/%3E%3Ccircle cx='24' cy='36' r='5' fill='%23ffc94a'/%3E%3Ccircle cx='40' cy='36' r='5' fill='%23ffc94a'/%3E%3C/svg%3E">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Playfair+Display:ital,wght@0,700;0,900;1,500&family=Special+Elite&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=IM+Fell+English:ital@0;1&family=Special+Elite&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilos.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -28,18 +28,18 @@
     <canvas id="fachada" role="img" aria-label="La fachada del teatro del 22.10 a medianoche"></canvas>
     <h1 class="oculto">22.10, programa de medianoche</h1>
     <div id="pase">
-      <p class="sello">Pase de invitada</p>
+      <p class="sello">Pase de invitada · una sola noche</p>
       <p class="nombre">Emilia</p>
       <p class="datos"><span>Función <b>22:10</b></span><span>Asiento <b>el sofá</b></span></p>
       <button id="entrar" disabled>Pasar a la función</button>
-      <div class="fila"><button id="ver-elenco" type="button" class="claro">El elenco</button><button id="completa" type="button" class="claro" hidden>Pantalla completa</button></div>
-      <p id="carga" role="status">Encendiendo los reflectores…</p>
+      <div class="fila"><button id="ver-elenco" type="button" class="claro">El Elenco de la Noche</button><button id="completa" type="button" class="claro" hidden>Pantalla completa</button></div>
+      <p id="carga" role="status">Despertando al de las luces…</p>
     </div>
     <p class="pie">Mejor en horizontal y con sonido.</p>
   </div>
 
   <div id="anuncio" role="status" hidden><small></small><b></b><span></span><i></i></div>
-  <div id="gradas" hidden><p>Su respuesta</p><div></div></div>
+  <div id="gradas" hidden><p>Su turno: las gradas no respiran</p><div></div></div>
   <div id="llegada" hidden>
     <div class="velo"></div>
     <p class="piso" aria-live="polite"></p>
@@ -73,7 +73,7 @@
       <line id="aguja" x1="60" y1="62" x2="60" y2="18"/>
       <circle cx="60" cy="62" r="4"/>
     </svg>
-    <b>TENSIÓN</b><small id="nivel">tibio</small>
+    <b>TENSIÓN</b><small id="nivel">lomo quieto</small>
   </div>
 
   <div id="pad" hidden>
@@ -101,7 +101,7 @@
   <div id="abajo">
     <div id="dialogo" hidden><small id="quien"></small><p id="frase" aria-live="polite"></p></div>
     <form id="responder" hidden>
-      <textarea id="texto" rows="2" aria-label="Su respuesta" placeholder="Escriba su respuesta…"></textarea>
+      <textarea id="texto" rows="2" aria-label="Su respuesta" placeholder="Confiese aquí, con su mejor letra…"></textarea>
       <audio id="escucha" controls hidden></audio>
       <div class="fila"><small id="numero"></small><button type="button" id="grabar" class="claro"></button><button id="enviar"></button></div>
     </form>

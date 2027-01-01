@@ -5,6 +5,7 @@ import { crearElla, foto, dibujarElla, posar, AN, AL, choques, CONJUNTOS, PEINAD
 import { ENTRADAS, PUERTA, CENTRO } from "./entradas.js";
 import { precalentar } from "./elenco.js";
 import { crearAlas, ALAS, secretos } from "./alas.js";
+import { crearGlobo } from "./globo.js";
 import { analizar, mover, leer, nivel, REMATES, GRADAS } from "./rating.js";
 import { ruleta, duelo, llamada, preguntaElla, revista, blooper } from "./dinamicas.js";
 import { crearMapa } from "./mapa.js";
@@ -38,7 +39,8 @@ addEventListener("resize", medir); medir();
 
 await Promise.all(['40px "Special Elite"', '500 30px "Caveat"', '900 60px "Playfair Display"', 'italic 500 30px "Playfair Display"'].map((f) => document.fonts.load(f))).catch(() => {});
 const plato = crearPlato(escena);
-const alas = crearAlas(escena);
+const globo = crearGlobo(camara);
+const alas = crearAlas(escena, globo);
 const ella = crearElla(escena);
 const presentador = plato.presentador;
 
@@ -59,10 +61,10 @@ function ir(desde, hasta, dura, alLlegar) {
   tramos.push({ desde: desde.clone(), hasta: hasta.clone(), dura, t: 0, paso: 0, alLlegar });
 }
 function decir(texto, quien = "Don Bigotes") {
-  $("#dialogo").hidden = false; $("#quien").textContent = quien;
+  $("#dialogo").hidden = false; $("#dialogo").classList.remove("listo"); $("#quien").textContent = quien;
   clearInterval(decir.reloj);
   const el = $("#frase"); let i = 0;
-  decir.reloj = setInterval(() => { el.textContent = texto.slice(0, ++i); if (i >= texto.length) clearInterval(decir.reloj); }, 20);
+  decir.reloj = setInterval(() => { el.textContent = texto.slice(0, ++i); if (i >= texto.length) { clearInterval(decir.reloj); $("#dialogo").classList.add("listo"); } }, 20);
   if (quien === "Don Bigotes" && presentador.pose === "quieto") presentador.hacer("habla", Math.min(3.2, texto.length * 0.05));
 }
 
@@ -353,7 +355,7 @@ function pasear(donde, x, z, rumbo) {
   ponerla(x, z, rumbo); destino = null; cerca = null; ella.camina = false; tCorte = 0;
   yo.giro = rumbo; yo.alza = -0.08; ponerLibre(true);
   document.body.classList.add("paseo"); $("#pad").hidden = false; $("#camara").hidden = true; $("#dialogo").hidden = true;
-  if (donde === "pasillo") menu("Recorra el pasillo y acérquese a una puerta.");
+  if (donde === "pasillo") menu("El Elenco de la Noche descansa tras estas puertas.");
   if (donde === "camerino") menu("Su camerino");
 }
 const guardar = (id, linea) => { if (!secretos.some((s) => s.id === id)) secretos.push({ id, linea, usado: false }); };
@@ -363,13 +365,26 @@ function oirEquipo() {
   visto.add("equipo");
 }
 function visitar(id) {
-  const { ala, decir: viñeta } = alas.salas[id];
   visto.add(id); alas.mostrar(id);
+  const { ala } = alas.salas[id];
   pasear(id, ala.x - 2.9, 2.2, 2.25);
+  menuDeSala(id);
+}
+let turnoCharla = 0;
+function menuDeSala(id) {
+  const { ala, decir: habla, vida, cosas } = alas.salas[id];
   const m = menu(ala.nombre);
+  boton(m, "Conversar", () => {
+    const [frase, respuestas] = vida.charla[turnoCharla++ % vida.charla.length];
+    habla(frase, undefined, undefined, 30); S.paso();
+    const r = menu("¿Qué le contesta?");
+    for (const [texto, replica] of respuestas) boton(r, texto, () => { habla(replica, undefined, undefined, 9); ella.hacer("risa", 2); S.reir(); menuDeSala(id); }, "claro");
+  });
+  let vistas = 0;
+  boton(m, "Curiosear", () => { const c = cosas[vistas++ % cosas.length]; c.mirar(); ella.hacer("piensa", 1.6); S.paso(); });
   const [verbo, oye, reclamo] = ala.chisme, [toma, nota, reclamo2] = ala.robo;
-  const a = boton(m, verbo, () => { viñeta(oye); guardar(id + "-chisme", reclamo); ella.hacer("risa", 2); S.ooh(); a.disabled = true; });
-  const b = boton(m, toma, () => { viñeta(nota); guardar(id + "-robo", reclamo2); ella.hacer("pena", 2); S.paso(); b.disabled = true; });
+  const a = boton(m, verbo, () => { habla(oye); guardar(id + "-chisme", reclamo); ella.hacer("risa", 2); S.ooh(); a.disabled = true; });
+  const b = boton(m, toma, () => { habla(nota, "Usted, en voz baja", () => ella.raiz.position.clone().setY(1.9)); guardar(id + "-robo", reclamo2); ella.hacer("pena", 2); S.paso(); b.disabled = true; });
   a.disabled = secretos.some((s) => s.id === id + "-chisme"); b.disabled = secretos.some((s) => s.id === id + "-robo");
   boton(m, "← Volver al pasillo", () => { const puerta = PUERTAS.find((p) => p.id === id); alas.mostrar(null); pasear("pasillo", puerta.x, puerta.z * 0.55, 1.57); }, "claro");
 }
@@ -389,7 +404,7 @@ function ofrecer() {
   const hallado = puntos.find((q) => Math.hypot(p.x - q.x, p.z - q.z) < q.radio) ?? null;
   if (hallado?.id === cerca) return;
   cerca = hallado?.id ?? null;
-  const m = menu(hallado ? null : fase === "pasillo" ? "Recorra el pasillo y acérquese a una puerta." : "Su camerino: la puerta de la estrella lleva al pasillo.");
+  const m = menu(hallado ? null : fase === "pasillo" ? "El Elenco de la Noche descansa tras estas puertas." : "Su camerino. La puerta de la estrella da al pasillo.");
   if (hallado) boton(m, hallado.texto, () => usar(hallado.id), "claro");
 }
 // su pase ya lleva su nombre: solo hay que entrar
@@ -482,6 +497,18 @@ function chiste(t) {
   const raro = letras.length < 2 || !/[aeiouy]/.test(letras) || /(.)\1{4,}/.test(letras) || /[^aeiouy]{6,}/.test(letras) || /asdf|sdfg|qwer|zxcv|hjkl/.test(letras);
   return raro ? CHISTES[Math.floor(Math.random() * CHISTES.length)] : null;
 }
+// él repite algo de lo que ella dijo: cada pregunta, a su manera
+const cita = (t) => { if (t.length <= 70) return t.replace(/[.\s]+$/, ""); const c = t.slice(0, 70); return c.slice(0, c.lastIndexOf(" ") > 30 ? c.lastIndexOf(" ") : 70) + "…"; };
+const ECOS = [
+  (t) => `«${t}». Así la voy a presentar, palabra por palabra. Que conste en el libreto.`,
+  (t) => `«${t}»… Vinilo, ¿la tenemos? Póngala bajito, que quiero oír el resto.`,
+  (t) => `«${t}». Lo apunto en la servilleta de emergencias, la de los días grises.`,
+  (t) => `Un programa de «${t}». Ya me preocupa: suena a que me quita el horario.`,
+  (t) => `«${t}». Doña Lila, tome nota, que yo tengo las patas ocupadas.`,
+  (t) => `Conque «${t}». Siete temporadas en antena y nadie había atinado.`,
+  (t) => `«${t}». Escuche ese silencio: hasta la última fila se quedó quieta.`,
+];
+const OIDAS = ["(se ajusta el monóculo y escucha hasta el final)", "(manda callar a la banda con una sola ceja)", "(cierra los ojos; nadie sabe si medita o disfruta)"];
 function preguntar(i, antes = "") {
   const repite = i === n && antes;
   n = i;
@@ -507,8 +534,9 @@ $("#responder").onsubmit = (ev) => {
   $("#responder").hidden = true; $("#texto").blur();
   mover(r.sube);
   ella.interes = 1; ella.hacer("habla", 2.2);
-  decir(audio ? "(escucha su audio con mucha atención)" : "Ajá… ajá…"); gesticular("intriga", 1.8);
-  despues(2.2, () => {
+  const eco = audio ? OIDAS[n % OIDAS.length] : ECOS[n % ECOS.length](cita(texto));
+  decir(eco); gesticular(["intriga", "ceja", "picardia", "sorpresa"][n % 4], 2.4);
+  despues(Math.max(2.8, eco.length * 0.045 + 1.2), () => {
     const m = REMATES[r.tema ?? "otro"] ?? REMATES.otro;
     decir(m.lineas[nivel()]); gesticular(m.cara, 4);
     plato.celebrar(3, m.publico, 0.5 + nivel() * 0.4);
@@ -541,15 +569,15 @@ function anunciar(ceja, titulo, texto, seguir) {
   despues(3.2, () => { a.hidden = true; seguir(); });
 }
 const ENTRE = {
-  1: ["Entre preguntas", "La ruleta del 22.10", "Gire la rueda: el reto que caiga, se cumple.", ruleta],
-  3: ["Juego rápido", "Duelo de gustos", "Cinco pares. Elija sin pensar y veamos en qué coinciden.", duelo],
-  4: ["Interrupción", "Llamada en vivo", "Alguien marcó al teléfono del escritorio.", () => llamada(() => { S.paso(); S.cortinilla(); })],
-  6: ["Antes de cerrar", "Su turno de preguntar", "Esta vez la pregunta la pone usted.", preguntaElla],
+  1: ["Corte para el azar", "La rueda de las malas decisiones", "Lo que caiga se cumple. El reglamento lo escribió un gato.", ruleta],
+  3: ["Tensión al rojo vivo", "¿Quién perderá los estribos?", "Cinco duelos de gustos. Elija sin pensar, que pensar es trampa.", duelo],
+  4: ["Suena el teléfono negro", "Una llamada a deshoras", "Alguien marcó al escritorio y se niega a colgar.", () => llamada(() => { S.paso(); S.cortinilla(); })],
+  6: ["Vuelta de tuerca", "El interrogado es él", "Por una sola vez, Don Bigotes contesta bajo juramento.", preguntaElla],
 };
 // un gato de las gradas levanta la pata
 function desdeLasGradas(seguir) {
   const g = GRADAS[n], panel = $("#gradas"), fila = panel.querySelector("div");
-  anunciar("Micrófono al público", "Preguntan las gradas", g.quien + " levantó la pata.", () => {
+  anunciar("Motín en las gradas", "El público toma la palabra", g.quien + " ya levantó la pata y no piensa bajarla.", () => {
     publicoHasta = tiempo + 600; tCorte = 0; plato.celebrar(2, "ooh"); S.ooh();
     decir(g.pregunta, g.quien); $("#responder").hidden = true;
     fila.replaceChildren();
@@ -654,6 +682,7 @@ function avanzar(dt) {
   pisada.position.set(ella.raiz.position.x, ella.sentada ? 0.1 : lugar === "plato" ? 0.1 : 0.03, ella.raiz.position.z);
   dirigir(dt);
   ella.animar(dt, camara);
+  camara.updateMatrixWorld(); globo.animar(dt);
   if ((cadaPlano += dt) > 0.12) { cadaPlano = 0; mapa.seguir(lugar, ella.raiz.position.x, ella.raiz.position.z); }
 }
 function pintar() {

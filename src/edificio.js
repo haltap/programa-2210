@@ -171,7 +171,7 @@ function calle(g, fijo, vivos) {
 /* ---------- la limusina, por fuera y por dentro ---------- */
 function limusina(g) {
   const l = new THREE.Group(); l.position.set(LIMO, 0, 0); g.add(l);
-  const LACA = 0x14111e, CROMO = 0xd8dce8;
+  const LACA = 0x14111e, CROMO = 0x8c90a4;
   // el perfil de la carrocería, extruido a lo ancho: dos tramos que dejan el hueco de la puerta
   const tramo = (puntos) => {
     const s2 = new THREE.Shape(); puntos.forEach((p, i) => (p.length === 2 ? s2[i ? "lineTo" : "moveTo"](...p) : s2.quadraticCurveTo(...p)));

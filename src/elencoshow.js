@@ -12,6 +12,7 @@ const copia = (origen) => lienzo(origen.width, origen.height, (c) => c.drawImage
 // cada quien posa a su manera y sale a su manera
 const POSES = ["saluda", "jarra", "arriba", "cruzado", "senala", "barbilla", "risa", "quieto", "palma2"];
 const SALIDAS = ["camina", "salta", "desliza", "asoma", "gira", "marcha"];
+const ESTILOS = ["puerta", "telon", "foco", "prensa", "ficha", "tele"];
 const FICHAS = [
   { nombre: "Don Bigotes", oficio: "el anfitrión", dato: "Su reloj se detuvo a las 22:10", arte: () => lienzo(512, 640, (c) => dibujarPresentador(c, "senala", 0.3)) },
   { nombre: "Emilia", oficio: "la invitada", dato: "Esta noche el programa es suyo", arte: (cfg) => lienzo(AN, AL, (c) => dibujarElla(c, cfg, posar("paz"))) },
@@ -39,11 +40,19 @@ export function crearElencoShow(caja, cfg) {
     el("div", "op-banda b1", s); el("div", "op-banda b2", s); el("div", "op-trama", s);
     const num = el("b", "op-num", s, String(i + 1).padStart(2, "0"));
     num.setAttribute("aria-hidden", "true");
-    // el camerino del que sale: la puerta se abre, se enciende la luz y aparece
-    const cuarto = el("div", "op-camerino", s);
-    const hueco = el("div", "op-hueco", cuarto); el("i", "op-luz", hueco);
-    el("div", "op-hoja", hueco).append(el("span", "", null, "★"), el("small", "", null, f.nombre));
-    el("div", "op-marquesina", cuarto, "camerino " + (i + 1));
+    // cada quien entra a su manera: puerta, telón, reflector, primera plana, ficha o televisor
+    const estilo = i === 0 ? "telon" : i === 1 ? "foco" : ESTILOS[i % ESTILOS.length];
+    s.classList.add("es-" + estilo);
+    const cuarto = el("div", "op-escena en-" + estilo, s);
+    if (estilo === "puerta") {
+      const hueco = el("div", "op-hueco", cuarto); el("i", "op-luz", hueco);
+      el("div", "op-hoja", hueco).append(el("span", "", null, "★"), el("small", "", null, f.nombre));
+      el("div", "op-marquesina", cuarto, "camerino " + (i + 1));
+    } else if (estilo === "telon") { el("i", "tl-fondo", cuarto); el("i", "tl-hoja izq", cuarto); el("i", "tl-hoja der", cuarto); el("div", "tl-cenefa", cuarto); }
+    else if (estilo === "foco") { el("i", "fc-haz", cuarto); el("i", "fc-piso", cuarto); }
+    else if (estilo === "prensa") { el("b", "pr-cabeza", cuarto, "El Maullido"); el("small", "", cuarto, "Edición de las 22:10 · un pescado"); el("strong", "", cuarto, "¡" + f.nombre + " en escena!"); el("i", "pr-columnas", cuarto); }
+    else if (estilo === "ficha") { el("div", "fi-placa", cuarto, "SOSPECHOSO N.º " + String(i + 1).padStart(2, "0")); el("i", "fi-flash", cuarto); }
+    else { el("i", "tv-estatica", cuarto); el("div", "tv-canal", cuarto, "Canal 22 · en vivo"); }
     const figura = el("div", "op-figura sale-" + SALIDAS[i % SALIDAS.length], s);
     figura.style.setProperty("--giro", ((i * 5) % 9 - 4) + "deg");
     const dibujo = arte(i);
@@ -57,12 +66,12 @@ export function crearElencoShow(caja, cfg) {
     mandos(boton("rejilla", "Ver a todos", foto));
     const seguir = () => (i + 1 < FICHAS.length ? ficha(i + 1) : foto());
     s.onclick = sola ? foto : seguir; // un toque y pasa a la siguiente
-    if (!sola) reloj = setTimeout(seguir, i < 2 ? 1700 : 950);
+    if (!sola) reloj = setTimeout(seguir, i < 2 ? 1900 : 1250);
   }
   function foto() {
     parar(); caja.replaceChildren();
     const s = el("div", "op-foto", caja);
-    el("h2", "", s, "El elenco del 22.10");
+    el("h2", "", s, "El Elenco de la Noche");
     // foto de familia: cada quien donde quiso ponerse, no en fila de credenciales
     s.style.backgroundImage = `url(${fondoTeatro()})`;
     const r = el("div", "op-familia", s);
@@ -84,7 +93,7 @@ export function crearElencoShow(caja, cfg) {
     const s = el("div", "op-titulo", caja);
     ["tres", "dos", "uno"].forEach((n, k) => { const t = el("b", "", s, n); t.style.animationDelay = k * 0.25 + "s"; });
     const t = el("h2", "", s, "22.10"); t.style.animationDelay = "0.75s";
-    el("p", "", s, "el elenco de esta noche").style.animationDelay = "0.9s";
+    el("p", "", s, "el elenco de la noche").style.animationDelay = "0.9s";
     mandos(boton("saltar", "Saltar a la foto", foto));
     S.musica("jazz", FICHAS.length + 3);
     reloj = setTimeout(() => ficha(0), 1500);

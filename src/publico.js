@@ -8,7 +8,7 @@ import { fusionar } from "./fusionar.js";
 const T = "#120c16", ORO = 0xb79a5b, VINO = 0x5e1a30, CAOBA = 0x3a1a24;
 const globo = (texto, color) => new THREE.SpriteMaterial({ transparent: true, depthWrite: false, map: lienzo(256, 160, (c) => {
   c.lineJoin = "round";
-  const p = new Path2D("M30 20h196q18 0 18 20v62q0 20-18 20h-78l-26 30l-8-30h-84q-18 0-18-20V40q0-20 18-20z");
+  const p = new Path2D("M30 20h196q18 0 18 20v62q0 20-18 20h-82l-16 34l-16-34h-82q-18 0-18-20V40q0-20 18-20z");
   c.fillStyle = "#e9dfc4"; c.fill(p); c.strokeStyle = T; c.lineWidth = 7; c.stroke(p);
   c.fillStyle = color; c.font = '700 60px "Caveat", cursive'; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(texto, 128, 73, 200);
 }) });
@@ -150,7 +150,7 @@ export function crearPublico(plato) {
       vinetas.forEach((v, i) => {
         v.material = globos[como][i % 3];
         const g = gatos[Math.floor(Math.random() * gatos.length)];
-        v.position.set(g.m.position.x + (g.mirando === Math.PI ? 0.2 : 0), g.y + 1.22, g.m.position.z - 0.12);
+        v.position.set(g.m.position.x, g.y + 1.2, g.m.position.z - 0.12); // justo sobre su cabeza
         v.userData.sale = 0.15 + i * 0.22 + Math.random() * 0.2;
       });
     },
