@@ -1,4 +1,7 @@
 // El programa «22.10»: camerino, pasillo y camerinos parodia, presentación, entrada lateral, entrevista y cierre.
+import { crearGraficos } from "./graficos.js";
+import { animarTelas } from "./tela.js";
+import { mirarCamara } from "./frente.js";
 import * as THREE from "three";
 import { crearPlato, CAMERINO, PASILLO, SOFA, MESA_GATO } from "./plato.js";
 import { crearElla, foto, dibujarElla, posar, AN, AL, choques, CONJUNTOS, PEINADOS, ZAPATOS, ACCESORIOS } from "./ella.js";
@@ -45,6 +48,8 @@ addEventListener("resize", medir); medir();
 
 await Promise.all(['40px "Special Elite"', '500 30px "Caveat"', '900 60px "Playfair Display"', 'italic 500 30px "Playfair Display"'].map((f) => document.fonts.load(f))).catch(() => {});
 const plato = crearPlato(escena);
+const graficos = crearGraficos(render, escena, camara, escena.children.find((o) => o.isDirectionalLight && o.intensity > 1.2));
+graficos.medir(); addEventListener("resize", () => graficos.medir());
 const globo = crearGlobo(camara);
 const alas = crearAlas(escena, globo);
 const ella = crearElla(escena);
@@ -748,11 +753,12 @@ function avanzar(dt) {
   pisada.position.set(ella.raiz.position.x, ella.sentada ? 0.1 : lugar === "plato" ? 0.1 : 0.03, ella.raiz.position.z);
   dirigir(dt);
   ella.animar(dt, camara);
-  camara.updateMatrixWorld(); globo.animar(dt); latir(tiempo); animarPedestal(dt);
+  camara.updateMatrixWorld(); globo.animar(dt); latir(tiempo); animarPedestal(dt); animarTelas(dt);
   if ((cadaPlano += dt) > 0.12 && lugar !== "vestibulo") { cadaPlano = 0; mapa.seguir(lugar, ella.raiz.position.x, ella.raiz.position.z); }
 }
 function pintar() {
-  render.render(escena, camara);
+  mirarCamara(camara, tiempo);
+  graficos.pintar();
   if (pedirFoto) { pedirFoto = false; fotoCorte = render.domElement.toDataURL("image/jpeg", 0.7); }
 }
 camara.position.set(CAMERINO + 0.2, 1.5, 3.1);

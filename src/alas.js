@@ -1,6 +1,8 @@
 // Las alas de artistas: cuatro camerinos amplios con su parodia gatuna, sus broncas y sus secretos.
+import { espejar } from "./espejo.js";
 import { aro, borde, platica } from "./senas.js";
 import * as THREE from "three";
+import { deFrente } from "./frente.js";
 import { vestir } from "./atrezzo.js";
 import { toon, brillo, caja, bola, tubo, lienzo, tapiz, tablas } from "./tinta.js";
 import { figura } from "./carteles.js";
@@ -104,7 +106,9 @@ function amueblar(g, X, id) {
   // tocador con espejo de focos (pared izquierda) y su banco
   { const x = X - 5.55, z = -0.6; caja(grupo, 0.7, 0.1, 1.7, MADERA, x, 0.86, z, 0.014); for (const d of [-0.74, 0.74]) caja(grupo, 0.62, 0.82, 0.14, NOGAL, x, 0.41, z + d, 0.01);
     for (let i = 0; i < 7; i++) { const h = 0.14 + (i % 3) * 0.07; tubo(grupo, 0.035, 0.05, h, [c1, c2, c3][i % 3], x + 0.1, 0.91 + h / 2, z - 0.6 + i * 0.2, 0.006); bola(grupo, 0.022, ORO, x + 0.1, 0.93 + h, z - 0.6 + i * 0.2, 0.004); }
-    tubo(grupo, 0.26, 0.26, 0.12, c1, x + 0.75, 0.5, z, 0.012); tubo(grupo, 0.04, 0.2, 0.44, ORO, x + 0.75, 0.22, z, 0.006); }
+    tubo(grupo, 0.26, 0.26, 0.12, c1, x + 0.75, 0.5, z, 0.012); tubo(grupo, 0.04, 0.2, 0.44, ORO, x + 0.75, 0.22, z, 0.006);
+    caja(grupo, 0.06, 1.16, 1.42, ORO, x - 0.36, 1.58, z, 0.012); espejar(plano(grupo, 1.26, 1.0, null, x - 0.32, 1.58, z, Math.PI / 2));
+    for (let i = 0; i < 6; i++) { const bz = z - 0.65 + i * 0.26; bola(grupo, 0.035, 0xfff0c0, x - 0.3, 2.13, bz, 0.004).material = brillo(0xfff0c0); halo(grupo, x - 0.26, 2.13, bz, 0.2, 0xffc870, 0.5); } }
   // perchero de vestuario (pared izquierda, al fondo del cuarto)
   { const x = X - 5.45; tubo(grupo, 0.025, 0.025, 2.2, ORO, x, 1.9, 3.9, 0.006).rotation.x = Math.PI / 2; for (const z of [2.85, 4.95]) tubo(grupo, 0.028, 0.028, 1.9, ORO, x, 0.95, z, 0.006);
     for (let i = 0; i < 9; i++) { const z = 3 + i * 0.23; tubo(grupo, 0.05, 0.22, 1.05, [c1, c2, c3][i % 3], x, 1.28, z, 0.012).scale.z = 0.42; bola(grupo, 0.03, ORO, x, 1.86, z, 0); } }
@@ -221,7 +225,7 @@ export function crearAlas(escena, globo) {
       m.position.set(x, a.id === "gatlish" ? 0.55 : 0, a.id === "gatlish" ? -2 : -1.5);
       if (a.id === "gatlish") m.position.x = X - 2.2;
       if (a.id === "badgatito") m.position.x = X + 0.6;
-      g.add(m); sombra(g, m.position.x, m.position.z, 1.4, 0.9, 0.02);
+      g.add(m); deFrente(m); sombra(g, m.position.x, m.position.z, 1.4, 0.9, 0.02);
       return { m, cuadros, x: m.position.x, y: m.position.y, n };
     });
     // utilería de producción común: perchero, guiones y estuche

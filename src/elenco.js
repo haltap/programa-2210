@@ -1,5 +1,6 @@
 // Los veinte gatos del 22.10, cada uno con su ropa. Se usan de público, banda y equipo.
 import * as THREE from "three";
+import { deFrente } from "./frente.js";
 import { dibujarGato } from "./gatos.js";
 
 const T = "#120c16";
@@ -112,5 +113,5 @@ export function actor(padre, i, alto, x, y, z, pose = "quieto") {
   const geo = new THREE.PlaneGeometry(alto * 0.75, alto); geo.translate(0, alto / 2, 0);
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: texturaGato(i, pose), transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, color: 0xe8dee8 }));
   m.position.set(x, y, z); padre.add(m);
-  return m;
+  return deFrente(m);
 }

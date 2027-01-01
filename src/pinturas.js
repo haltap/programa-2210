@@ -1,6 +1,7 @@
 // Ocho pinturas famosas, versión gato. Composiciones de dominio público, dibujadas aquí desde cero.
 import * as THREE from "three";
 import { dibujarGato } from "./gatos.js";
+import { materia } from "./materia.js";
 
 const T = "#140c16";
 const forma = (c, d, col, g = 4) => { const p = new Path2D(d); if (col) { c.fillStyle = col; c.fill(p); } if (g) { c.strokeStyle = T; c.lineWidth = g; c.stroke(p); } };
@@ -19,6 +20,8 @@ const gato = (c, x, y, k, o, { espejo = false, giro = 0, cabeza = false } = {}) 
 const PINTURAS = [
   ["La gata de la perla", "Vermiau, 1665", (c) => {
     degradado(c, ["#0c1210", "#16201a", "#080a0a"]);
+    for (let i = 0; i < 9; i++) { const x = 10 + i * 24; forma(c, `M${x} 0Q${x + 26} 180 ${x - 8} 340T${x + 6} 520`, null, 0); c.strokeStyle = i % 2 ? "#3a5a4a40" : "#00000060"; c.lineWidth = 12; c.stroke(new Path2D(`M${x} 0Q${x + 26} 180 ${x - 8} 340T${x + 6} 520`)); }
+    for (let i = 0; i < 80; i++) ovalo(c, 250 + ((i * 67) % 170), (i * 43) % 460, 1.5, 1.5, "#e8c87055");
     gato(c, 214, 236, 1.18, { pelo: "#c8a880", ojo: "#6aa0c8", semilla: 21 });
     forma(c, "M90 178Q96 66 214 62Q330 70 338 176Q290 132 214 138Q140 134 90 178Z", "#2858a8"); // turbante
     forma(c, "M296 110Q386 130 370 250Q360 330 318 372Q344 280 320 196Q314 140 296 110Z", "#e0b848");
@@ -28,6 +31,8 @@ const PINTURAS = [
   }],
   ["La gran ola de leche", "Hokumiau, 1831", (c) => {
     degradado(c, ["#f0e4c4", "#d8c8a0", "#a89870"]);
+    for (const [x, y, k] of [[300, 90, 1], [360, 190, 0.7], [250, 40, 0.6]]) for (let i = 0; i < 4; i++) ovalo(c, x + i * 24 * k, y + (i % 2) * 8, 26 * k, 13 * k, "#f8f0d8", 2.5);
+    c.fillStyle = "#b8402c"; c.fillRect(372, 24, 30, 118); c.strokeStyle = T; c.lineWidth = 3; c.strokeRect(372, 24, 30, 118); c.fillStyle = "#fdf4dc"; c.font = "700 20px serif"; c.textAlign = "center"; [..."乳の大波"].forEach((l, i) => c.fillText(l, 387, 50 + i * 27));
     forma(c, "M214 380L272 306L330 380Z", "#3a4a6a"); forma(c, "M248 336L272 306L296 336L284 330L272 344L260 330Z", "#fff", 2);
     forma(c, "M0 520V200Q30 90 150 66Q250 56 300 130Q244 112 226 146Q268 160 262 200Q206 160 176 210Q140 276 196 350Q260 420 420 372V520Z", "#1c3a6a");
     for (let i = 0; i < 26; i++) { const a = i / 25, x = 22 + a * 274, y = 190 - Math.sin(a * 2.6) * 124; ovalo(c, x, y, 15 - (i % 3) * 3, 12, "#f8f4e8", 2.5); ovalo(c, x + 8, y + 16, 5, 6, "#f8f4e8", 2); }
@@ -37,6 +42,9 @@ const PINTURAS = [
   }],
   ["Napoleón cruzando la sala", "Jacques-Louis Bigoté, 1801", (c) => {
     degradado(c, ["#4a5070", "#8a7a70", "#3a2a22"]); brochazos(c, ["#c8c0b040", "#2a2a4050"], 220, 0, 300, 44, 16, -0.6);
+    forma(c, "M0 330L80 230L130 282L214 190L300 270L352 232L420 300V420H0Z", "#6a6a80", 3); forma(c, "M196 210l18 -20l20 20l-12 -4l-8 10l-8 -10z", "#f0ecf8", 2);
+    for (const [x, y, k] of [[70, 80, 1], [336, 60, 0.8]]) for (let i = 0; i < 5; i++) ovalo(c, x + Math.cos(i * 1.3) * 30 * k, y + Math.sin(i * 1.3) * 14 * k, 30 * k, 20 * k, i % 2 ? "#c8c0c8" : "#a8a4b8");
+    forma(c, "M400 418q-70 60 -160 20t-180 40", null, 4);
     forma(c, "M0 520L0 420L150 360L420 470V520Z", "#5a4430");
     forma(c, "M92 372Q70 300 150 288L300 300Q366 316 352 378Q300 420 180 410Q116 408 92 372Z", "#b82838"); // la aspiradora
     ovalo(c, 150, 412, 34, 34, "#1a1418", 5); ovalo(c, 150, 412, 12, 12, "#8a8494"); ovalo(c, 306, 416, 30, 30, "#1a1418", 5); ovalo(c, 306, 416, 11, 11, "#8a8494");
@@ -48,6 +56,9 @@ const PINTURAS = [
   }],
   ["La creación del atún", "Miauel Ángel, 1512", (c) => {
     degradado(c, ["#d8ccb4", "#c0ac8c", "#8a7458"]); brochazos(c, ["#ffffff30", "#6a503830"], 260, 0, 520, 30, 11);
+    for (const x of [6, 380]) { forma(c, `M${x} 0h34v340h-34z`, "#c8b898", 3); for (let k = 8; k < 34; k += 9) forma(c, `M${x + k} 12v316`, null, 1.5); forma(c, `M${x - 6} 0h46v20h-46z`, "#b0a080", 3); }
+    for (const [x, y] of [[372, 104], [284, 312], [230, 108]]) { ovalo(c, x, y, 16, 14, "#e8d8c0", 3); forma(c, `M${x - 14} ${y - 6}l2 -18l12 10zM${x + 14} ${y - 6}l-2 -18l-12 10z`, "#e8d8c0", 3); ovalo(c, x - 5, y, 2.5, 3, T); ovalo(c, x + 5, y, 2.5, 3, T); forma(c, `M${x - 16} ${y + 8}q-26 -14 -30 12q20 2 30 -4`, "#fff", 2); }
+    for (let i = 0; i < 6; i++) forma(c, `M${(i * 97) % 380} ${(i * 131) % 130}l14 22l-6 18l16 26`, null, 1.2);
     forma(c, "M0 520V330Q100 300 190 400L190 520Z", "#5a6a3a");
     gato(c, 92, 224, 0.6, { pelo: "#c8a078", semilla: 25, entornados: true }, { giro: 0.2 });
     forma(c, "M244 110Q400 40 416 200Q420 330 300 320Q214 300 230 200Q224 130 244 110Z", "#9a2438");
@@ -57,6 +68,8 @@ const PINTURAS = [
   }],
   ["El beso... de buenas noches", "Gustav Klimiau, 1908", (c) => {
     degradado(c, ["#7a5a20", "#a8842c", "#4a3a18"]); brochazos(c, ["#ffe07070", "#c8a03870", "#5a461870"], 520, 0, 520, 7, 6);
+    for (let i = 0; i < 26; i++) { const x = (i * 131) % 420, y = (i * 97) % 520; c.beginPath(); for (let a = 0; a < 11; a += 0.4) c.lineTo(x + Math.cos(a) * a * 2.2, y + Math.sin(a) * a * 2.2); c.strokeStyle = i % 3 ? "#ffe89a90" : "#2a1a0870"; c.lineWidth = 2.5; c.stroke(); }
+    for (let i = 0; i < 110; i++) { const x = (i * 53) % 420, y = 430 + ((i * 29) % 90); ovalo(c, x, y, 7, 7, ["#c83a5a", "#3a7a4a", "#6a4aa8", "#f0d050"][i % 4], 1.5); ovalo(c, x, y, 2, 2, "#fff4d0"); }
     forma(c, "M60 520Q40 300 130 170Q220 70 320 170Q390 300 356 520Z", "#e0b840", 5);
     for (let i = 0; i < 90; i++) { const x = 84 + ((i * 67) % 250), y = 250 + ((i * 41) % 260); if (i % 2) forma(c, `M${x} ${y}h16v24h-16z`, i % 4 === 1 ? T : "#f4ecdc", 2); else ovalo(c, x, y, 10, 10, ["#b82838", "#2a7a5a", "#3a4a9a"][i % 3], 2.5); }
     gato(c, 160, 176, 0.66, { pelo: "#3a3440", semilla: 27, cerrados: true }, { giro: 0.34, cabeza: true });
@@ -65,6 +78,8 @@ const PINTURAS = [
   }],
   ["Gótico gatuno", "Grant Wool, 1930", (c) => {
     degradado(c, ["#a8c0d0", "#d8d4c0", "#8a9a6a"]);
+    for (const [x, r] of [[24, 46], [64, 34], [380, 52], [336, 34]]) { ovalo(c, x, 280, r, r * 1.2, "#4a6a3a", 4); for (let i = 0; i < 12; i++) ovalo(c, x - r / 2 + ((i * 17) % r), 250 + ((i * 23) % 60), 4, 3, "#7a9a5a"); }
+    forma(c, "M70 250L210 70L350 250V420H70Z", "#e9e0cc"); for (let x = 86; x < 350; x += 17) forma(c, `M${x} ${x < 210 ? 250 - (x - 70) * 1.28 : 250 - (350 - x) * 1.28}V420`, null, 1.4);
     forma(c, "M70 250L210 70L350 250V420H70Z", "#e9e0cc"); forma(c, "M60 256L210 62L360 256L338 262L210 98L82 262Z", "#8a3a2a");
     forma(c, "M186 190Q186 150 210 134Q234 150 234 190V228H186Z", "#3a4a5a"); forma(c, "M210 138v90M188 188h44", null, 3);
     gato(c, 138, 270, 0.62, { pelo: "#8a6a4a", ojo: "#c8a040", semilla: 29, entornados: true });
@@ -76,6 +91,8 @@ const PINTURAS = [
   }],
   ["La ronda de madrugada", "Rembigote van Rijn, 1642", (c) => {
     degradado(c, ["#140c08", "#2a1a10", "#0a0604"]);
+    forma(c, "M110 300V130Q210 20 310 130V300Z", "#2e2014", 4); for (let i = 0; i <= 10; i++) { const a = 3.14 + (i / 10) * 3.14; forma(c, `M${210 + Math.cos(a) * 100} ${130 + Math.sin(a) * 100}l${Math.cos(a) * 24} ${Math.sin(a) * 24}`, null, 2.5); }
+    forma(c, "M300 70Q360 40 410 84L396 170Q350 130 300 160Z", "#8a2a30", 3); forma(c, "M316 92l72 44M316 136l72 -30", null, 5);
     const luz = c.createRadialGradient(210, 330, 20, 210, 330, 250); luz.addColorStop(0, "#ffd88080"); luz.addColorStop(1, "#ffd88000"); c.fillStyle = luz; c.fillRect(0, 0, 420, 520);
     for (let i = 0; i < 9; i++) forma(c, `M${20 + i * 46} 300L${40 + i * 44 + ((i % 3) - 1) * 40} 40`, null, 5);
     [[66, 220, 0.4, "#5a4a42"], [156, 190, 0.38, "#8a8490"], [262, 196, 0.4, "#c87838"], [360, 226, 0.4, "#3a3440"]].forEach(([x, y, k, pelo], i) => { gato(c, x, y, k, { pelo, semilla: 31 + i }); forma(c, `M${x - 44} ${y - 36}q44 -54 88 0z`, "#1a1210", 3); forma(c, `M${x - 56} 520q-6 -220 56 -236q62 16 56 236z`, "#2a1c14", 3); });
@@ -84,6 +101,9 @@ const PINTURAS = [
   }],
   ["El nacimiento del camarón", "Miau Botticelli, 1485", (c) => {
     degradado(c, ["#a8d0d8", "#d8e4d8", "#3a8a8a"]); brochazos(c, ["#ffffff60", "#2a6a7060"], 180, 300, 520, 30, 4, 0);
+    for (let i = 0; i < 16; i++) { c.beginPath(); c.moveTo(210, 250); c.arc(210, 250, 340, i * 0.393, i * 0.393 + 0.17); c.fillStyle = "#fff8d82c"; c.fill(); }
+    for (let y = 352; y < 520; y += 22) for (let x = (y % 44) / 2; x < 440; x += 44) forma(c, `M${x - 16} ${y}q16 -14 32 0`, null, 2);
+    forma(c, "M420 330Q350 344 330 430L420 470Z", "#6a8a4a", 3); for (let i = 0; i < 4; i++) forma(c, `M${362 + i * 17} 420v-${80 + i * 14}`, null, 7);
     forma(c, "M210 506Q30 470 44 340Q80 356 92 330Q120 348 142 320Q172 344 210 312Q248 344 278 320Q300 348 328 330Q340 356 376 340Q390 470 210 506Z", "#f0b8b0", 5);
     for (const x of [60, 100, 150, 210, 270, 320, 360]) forma(c, `M210 500Q${(210 + x) / 2} 420 ${x} 344`, null, 3);
     c.save(); c.translate(210, 262);
@@ -102,8 +122,9 @@ const hechos = new Map();
 export function lienzoPintura(i) {
   const [titulo, autor, arte] = PINTURAS[i % PINTURAS.length];
   const l = document.createElement("canvas"); l.width = 420; l.height = 520;
-  const c = l.getContext("2d"); c.lineJoin = c.lineCap = "round";
+  const c = l.getContext("2d", { willReadFrequently: true }); c.lineJoin = c.lineCap = "round";
   arte(c);
+  materia(c); // pincelada con cuerpo y trama de tela, antes del barniz
   // óleo viejo: barniz, grietas finas y viñeta
   brochazos(c, ["#ffffff10", "#00000014", "#ffd89010"], 700, 0, 520, 14, 3, 0.7);
   c.strokeStyle = "#1a100830"; c.lineWidth = 1;

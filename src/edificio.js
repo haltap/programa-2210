@@ -1,5 +1,6 @@
 // El edificio del 22.10 en corte: la calle, el vestíbulo, el ascensor de jaula y el segundo piso.
 // El tercero es el de siempre (pasillo, camerinos y plató): el ascensor llega directo a su pasillo.
+import { espejar, ovalo, cristal } from "./espejo.js";
 import { platica } from "./senas.js";
 import * as THREE from "three";
 import { toon, brillo, pieza, caja, bola, tubo, lienzo, tapiz, tablas } from "./tinta.js";
@@ -9,6 +10,7 @@ import { colgarCartel } from "./posters.js";
 import { ciudadNocturna } from "./ciudad3d.js";
 import { vestibuloExtra, personalExtra } from "./mobiliario.js";
 import { colgarPintura } from "./pinturas.js";
+import { limusina } from "./limusina.js";
 import { empleado } from "./personal.js";
 import { extra, dibujarExtra } from "./extras.js";
 import { fusionar } from "./fusionar.js";
@@ -178,97 +180,6 @@ function calle(g, fijo, vivos) {
   return { abrir: (k) => hojas.forEach((h) => (h.eje.rotation.y = -h.k * k * 1.7)) };
 }
 
-/* ---------- la limusina, por fuera y por dentro ---------- */
-function limusina(g) {
-  const l = new THREE.Group(); l.position.set(LIMO, 0, 0); g.add(l);
-  const LACA = 0x3a2a6e, CROMO = 0xc8cce0;
-  // cada parte es un perfil de curvas, extruido a lo ancho con los cantos muy redondeados
-  const forma = (puntos, ancho, canto, color, x = 0, borde = 0.035) => {
-    const s2 = new THREE.Shape(); puntos.forEach((p, i) => (p.length === 2 ? s2[i ? "lineTo" : "moveTo"](...p) : p.length === 4 ? s2.quadraticCurveTo(...p) : s2.bezierCurveTo(...p)));
-    const geo = new THREE.ExtrudeGeometry(s2, { depth: ancho - canto * 2, bevelEnabled: true, bevelSize: canto * 0.7, bevelThickness: canto, bevelSegments: 5, curveSegments: 22 });
-    geo.translate(0, 0, -(ancho - canto * 2) / 2); geo.rotateY(-Math.PI / 2); // la x del dibujo pasa a ser el largo del auto
-    return pieza(geo, toon(color), { x, y: 0, z: 0, borde, padre: l });
-  };
-  // cola de gota y trompa larga que cae hacia la parrilla
-  forma([[-3.0, 0.42], [-2.62, 0.42], [-2.62, 1.18], [-2.92, 1.19], [-3.36, 1.1, -3.34, 0.7], [-3.32, 0.44, -3.0, 0.42]], 1.86, 0.2, LACA);
-  forma([[1.27, 0.42], [3.3, 0.42], [3.74, 0.46, 3.7, 0.82], [3.66, 1.12, 3.2, 1.14], [2.4, 1.2, 1.7, 1.22], [1.5, 1.24, 1.27, 1.24]], 1.8, 0.24, LACA); // el canto redondeado no debe asomar en la cabina
-  for (const x of [-0.87, 0.87]) caja(l, 0.12, 0.84, 0.34, LACA, x, 0.86, 1.08, 0);
-  for (const x of [-0.9, 0.9]) forma([[-2.52, 0.44], [-0.9, 0.44], [-0.9, 1.24], [-2.52, 1.24]], 0.16, 0.05, LACA, x, 0.016); // costados de atrás: la cabina queda hueca
-  caja(l, 1.8, 0.16, 3.36, LACA, 0, 0.44, -0.78, 0.012);
-  caja(l, 0.16, 0.86, 1.8, LACA, 0.86, 0.86, 0, 0.012);
-  // salpicaderas infladas, de las de antes
-  const ruedas = [];
-  for (const z of [-2.2, 2.55]) for (const x of [-0.93, 0.93]) {
-    const p = [[z - 0.72, 0.36], [z - 0.7, 0.9, z - 0.34, 1.04, z, 1.04], [z + 0.4, 1.04, z + 0.72, 0.86, z + 0.86, 0.36], [z + 0.5, 0.36], [z + 0.46, 0.94, z - 0.46, 0.94, z - 0.5, 0.36]];
-    forma(p, 0.42, 0.13, LACA, x, 0.03);
-    forma([[z - 0.66, 0.75], [z - 0.4, 1.07, z + 0.3, 1.09, z + 0.66, 0.8], [z + 0.3, 1.03, z - 0.4, 1.01, z - 0.66, 0.75]], 0.1, 0.03, 0x4a3a7a, x * 1.17, 0); // brillo de la laca
-    const eje = new THREE.Group(); eje.position.set(x * 1.03, 0.4, z); l.add(eje); ruedas.push(eje);
-    const toro = (r, t, col, dx = 0) => { const m = pieza(new THREE.TorusGeometry(r, t, 10, 28), toon(col), { x: dx, y: 0, z: 0, borde: 0.012, padre: eje }); m.rotation.y = Math.PI / 2; return m; };
-    const disco = (r, h, col, dx = 0) => { const m = tubo(eje, r, r, h, col, dx, 0, 0, 0.008); m.rotation.z = Math.PI / 2; return m; };
-    const s2 = Math.sign(x);
-    toro(0.29, 0.11, 0x0a0810); disco(0.24, 0.16, 0xeae4d4); disco(0.16, 0.2, CROMO); bola(eje, 0.09, CROMO, s2 * 0.11, 0, 0, 0.008);
-    for (let i = 0; i < 10; i++) { const a = i * 0.628; caja(eje, 0.02, 0.15, 0.02, 0x4a4660, s2 * 0.11, Math.cos(a) * 0.15, Math.sin(a) * 0.15, 0).rotation.x = a; }
-  }
-  for (const x of [-1.02, 1.02]) { forma([[-1.5, 0.27], [1.8, 0.27], [1.8, 0.36], [-1.5, 0.36]], 0.26, 0.04, 0x2a2640, x, 0.012); } // estribos
-  // molduras cromadas que recorren todo el costado, y reflejos de neón
-  for (const x of [-0.975, 0.975]) {
-    caja(l, 0.014, 0.035, 1.5, CROMO, x, 1.06, -1.7, 0); caja(l, 0.014, 0.035, 1.9, CROMO, x, 1.04, 2.0, 0);
-    for (const [y, z, d, col] of [[0.86, -1.7, 1.2, 0x6a58b0], [0.9, 2.05, 1.3, 0xc04a8a]]) caja(l, 0.008, 0.016, d, col, x, y, z, 0).material = brillo(col);
-  }
-  // parrilla curva, defensas redondas, faros en bala y calaveras
-  for (let i = -5; i <= 5; i++) { const h = 0.56 - i * i * 0.008; tubo(l, 0.016, 0.016, h, CROMO, i * 0.078, 0.74, 3.74 - i * i * 0.004, 0.004); }
-  const arco = pieza(new THREE.TorusGeometry(0.46, 0.032, 8, 24, Math.PI), toon(CROMO), { x: 0, y: 0.94, z: 3.72, borde: 0.008, padre: l }); arco.scale.y = 0.45;
-  for (const z of [-3.42, 3.76]) { const d = pieza(new THREE.CapsuleGeometry(0.09, 1.7, 6, 12), toon(CROMO), { x: 0, y: 0.42, z, borde: 0.014, padre: l }); d.rotation.z = Math.PI / 2; for (const x of [-0.5, 0.5]) bola(l, 0.1, CROMO, x, 0.42, z * 1.015, 0.008); }
-  bola(l, 0.06, CROMO, 0, 1.24, 3.4, 0.008); caja(l, 0.02, 0.09, 0.2, CROMO, 0, 1.31, 3.38, 0.004);
-  for (const x of [-0.66, 0.66]) {
-    const vaina = pieza(new THREE.SphereGeometry(0.2, 18, 12), toon(CROMO), { x: x * 1.22, y: 0.92, z: 3.28, borde: 0.014, padre: l }); vaina.scale.z = 1.6;
-    bola(l, 0.14, 0xfff4c0, x * 1.22, 0.92, 3.54, 0).material = brillo(0xfff8d8); halo(l, x * 1.22, 0.92, 3.68, 1.3, 0xfff0b0, 0.75);
-    reflector(l, new THREE.Vector3(x * 1.22, 0.92, 3.6), new THREE.Vector3(x * 2, 0.2, 7.8), 0.85, 0xfff0c0, 0.16); // haz en la bruma
-    const roja = bola(l, 0.09, 0xff4a5a, x * 1.15, 0.9, -3.3, 0.01); roja.scale.y = 1.6; roja.material = brillo(0xff4a5a); halo(l, x * 1.15, 0.9, -3.4, 0.7, 0xff3048, 0.7);
-  }
-  // cabina: techo de lomo curvo, postes inclinados y cristales tintados
-  forma([[-2.56, 1.98], [-2.4, 2.24, -1.4, 2.28, -0.2, 2.28], [0.9, 2.28, 1.6, 2.24, 1.82, 1.98], [1.5, 2.06, 0.6, 2.07, -0.2, 2.07], [-1.4, 2.07, -2.2, 2.05, -2.56, 1.98]], 1.94, 0.16, LACA, 0, 0.03);
-  for (const x of [-0.9, 0.9]) {
-    forma([[-2.54, 1.22], [-2.22, 1.22], [-2.2, 1.7, -2.02, 1.98, -1.8, 2.06], [-2.4, 2.06], [-2.56, 1.9, -2.54, 1.22]], 0.12, 0.04, LACA, x, 0.01); // poste trasero, curvo
-    forma([[1.66, 1.22], [1.86, 1.22], [1.62, 2.06], [1.42, 2.06]], 0.1, 0.03, LACA, x, 0.01);
-    for (const z of [-0.93, 0.93]) caja(l, 0.08, 0.84, 0.11, LACA, x, 1.65, z, 0.008);
-  }
-  const vidrio = new THREE.MeshBasicMaterial({ color: 0x2a3466, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide });
-  for (const x of [-0.9, 0.9]) for (const [z, d] of [[-1.68, 1.4], [1.28, 0.66]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(d, 0.76), vidrio); m.rotation.y = Math.PI / 2; m.position.set(x, 1.64, z); l.add(m); }
-  const parabrisas = new THREE.Mesh(new THREE.PlaneGeometry(1.74, 0.88), vidrio); parabrisas.position.set(0, 1.65, 1.68); parabrisas.rotation.x = -0.29; l.add(parabrisas);
-  for (const x of [-0.955, 0.955]) for (const y of [1.27, 2.03]) caja(l, 0.022, 0.028, 3.9, CROMO, x, y, -0.3, 0);
-
-  // ---------- por dentro ----------
-  const cuero = capitone("#6a1e34", "#3a0e1e"), madera = veta("#3a1c10", "#7a4424");
-  const forro = (w, h, mapa, x, y, z, rx = 0, ry = 0) => { const m = plano(l, w, h, mapa, x, y, z, ry, { side: THREE.DoubleSide }); m.rotation.x = rx; return m; };
-  forro(1.74, 3.2, capitone("#3a1a34", "#24101f"), 0, 1.99, -0.7, Math.PI / 2); // cielo acolchado
-  forro(1.74, 3.2, veta("#241009", "#4a2814"), 0, 0.53, -0.7, -Math.PI / 2);     // piso de madera
-  for (const x of [-0.885, 0.885]) for (const [z, d] of [[-1.65, 1.5], [1.34, 0.74]]) { forro(d, 0.4, madera, x, 1.06, z, 0, Math.PI / 2); forro(d, 0.34, cuero, x, 0.7, z, 0, Math.PI / 2); }
-  forro(1.74, 0.62, madera, 0.875 - 0.875, 0.86, -2.42); forro(1.74, 0.78, cuero, 0, 1.55, -2.42);
-  caja(l, 1.5, 0.3, 0.6, 0x6a1e34, 0.1, 0.72, -1.95, 0.016); caja(l, 1.5, 0.66, 0.18, 0x7a2440, 0.1, 1.2, -2.28, 0.016); // asiento trasero
-  for (let i = -2; i <= 2; i++) caja(l, 0.02, 0.6, 0.02, 0x3a0e1e, 0.1 + i * 0.28, 1.2, -2.18, 0);
-  caja(l, 0.62, 0.32, 1.7, 0x6a1e34, 0.5, 0.74, -0.1, 0.014); caja(l, 0.16, 0.7, 1.7, 0x7a2440, 0.76, 1.18, -0.1, 0.014); // el suyo
-  // mampara hacia el chofer: madera, ventanilla y su gorra al fondo
-  forro(1.74, 0.72, madera, 0, 0.9, 1.06); for (const x of [-0.66, 0.66]) forro(0.42, 0.72, madera, x, 1.62, 1.06);
-  forro(1.74, 0.04, veta("#c9a44c", "#e8c878"), 0, 1.27, 1.05); for (const x of [-0.45, 0.45]) caja(l, 0.035, 0.72, 0.04, ORO, x, 1.62, 1.05, 0);
-  const chofer = extra(l, "guardia", 7, 0.96, 0.06, 0.74, 1.42); chofer.rotation.y = Math.PI + 0.5; // ladeado: se le ve desde atrás y por la ventanilla
-  const volante = pieza(new THREE.TorusGeometry(0.22, 0.028, 8, 24), toon(0x2a1a14), { x: 0.06, y: 1.27, z: 1.7, borde: 0.008, padre: l }); volante.rotation.x = -0.5;
-  for (const k of [-1, 1]) bola(l, 0.07, 0xe8e0d8, 0.06 + k * 0.2, 1.33, 1.68, 0.008); // sus guantes
-  // minibar: repisa de madera, botellas, copas y hielera; una rosa
-  caja(l, 0.34, 0.06, 1.1, 0x4a2412, -0.66, 0.96, -1.45, 0.01); caja(l, 0.3, 0.4, 1.06, 0x2a1208, -0.68, 0.73, -1.45, 0.008);
-  for (const [z, col, h] of [[-1.85, 0x2c6a4a, 0.28], [-1.7, 0x8a4a1c, 0.22], [-1.55, 0x3a2a6a, 0.25]]) { tubo(l, 0.045, 0.05, h, col, -0.66, 0.99 + h / 2, z, 0.006); tubo(l, 0.016, 0.02, 0.08, col, -0.66, 1.03 + h, z, 0.004); bola(l, 0.02, ORO, -0.66, 1.08 + h, z, 0.003); }
-  for (const z of [-1.3, -1.17]) { tubo(l, 0.04, 0.012, 0.08, 0xc8e0f0, -0.64, 1.1, z, 0.004); tubo(l, 0.006, 0.006, 0.07, 0xc8e0f0, -0.64, 1.03, z, 0); }
-  tubo(l, 0.09, 0.075, 0.14, CROMO, -0.66, 1.06, -1.02, 0.008); for (let i = 0; i < 4; i++) caja(l, 0.04, 0.04, 0.04, 0xd8f0ff, -0.68 + (i % 2) * 0.05, 1.14, -1.05 + i * 0.025, 0.003);
-  tubo(l, 0.008, 0.008, 0.24, 0x2c6a4a, -0.62, 1.12, -0.96, 0); bola(l, 0.045, 0xb8263c, -0.62, 1.26, -0.96, 0.006);
-  for (const x of [-0.84, 0.84]) for (let i = 0; i < 12; i++) halo(l, x, 1.96, -2.25 + i * 0.28, 0.12, 0xffa0c8, 0.75); // luz ambiental
-  const luz = new THREE.PointLight(0xffb880, 1.6, 3.2, 1.6); luz.position.set(0.1, 1.85, -0.5); l.add(luz);
-  // la puerta: gira desde adelante
-  const puerta = new THREE.Group(); puerta.position.set(-0.94, 0, 0.9); l.add(puerta);
-  caja(puerta, 0.11, 0.86, 1.78, LACA, 0, 0.83, -0.9, 0.016); caja(puerta, 0.125, 0.03, 1.7, CROMO, 0, 0.62, -0.9, 0); caja(puerta, 0.13, 0.04, 1.74, ORO, 0, 1.25, -0.9, 0); caja(puerta, 0.15, 0.05, 0.22, CROMO, -0.02, 1.08, -1.5, 0.006);
-  const dentro = plano(puerta, 1.6, 0.6, cuero, 0.06, 0.86, -0.9, Math.PI / 2); dentro.material.side = THREE.DoubleSide;
-  return { grupo: l, abrir: (k) => (puerta.rotation.y = k * 1.3), pos: (z) => { l.position.z = z; for (const r of ruedas) r.rotation.x = z / 0.4; } };
-}
-
 /* ---------- el vestíbulo ---------- */
 function vestibulo(g, fijo, vivos) {
   const x0 = E + 0.92, x1 = E + 9.98, largo = x1 - x0, cx = (x0 + x1) / 2, Z = 6.5, H = ALTO;
@@ -382,7 +293,7 @@ function vestibulo(g, fijo, vivos) {
     for (const z of [1.18, 3.5, 5.2]) { caja(fijo, 0.12, H, 0.22, 0xd8ccb0, x0 + 0.06, H / 2, k * z, 0.014); for (const y of [0.2, 3.6, H - 0.2]) caja(fijo, 0.18, 0.2, 0.32, ORO, x0 + 0.08, y, k * z, 0.01); }
     const ez = k * 2.35;
     pieza(new THREE.TorusGeometry(0.62, 0.06, 10, 36), toon(ORO), { x: x0 + 0.09, y: 2.15, z: ez, borde: 0.012, padre: fijo }).rotation.y = Math.PI / 2; fijo.children.at(-1).scale.set(0.9, 1.25, 1);
-    plano(g, 1.08, 1.5, lienzo(128, 180, (c) => { const v = c.createLinearGradient(0, 0, 128, 180); v.addColorStop(0, "#7a6a8a"); v.addColorStop(0.5, "#3a3450"); v.addColorStop(1, "#1c1a2c"); c.fillStyle = v; c.beginPath(); c.ellipse(64, 90, 62, 88, 0, 0, 7); c.fill(); c.strokeStyle = "#ffffff38"; c.lineWidth = 8; c.beginPath(); c.moveTo(26, 140); c.lineTo(86, 24); c.stroke(); }), x0 + 0.07, 2.15, ez, Math.PI / 2, { transparent: true });
+    espejar(plano(g, 1.08, 1.5, lienzo(128, 180, (c) => { const v = c.createLinearGradient(0, 0, 128, 180); v.addColorStop(0, "#7a6a8a"); v.addColorStop(0.5, "#3a3450"); v.addColorStop(1, "#1c1a2c"); c.fillStyle = v; c.beginPath(); c.ellipse(64, 90, 62, 88, 0, 0, 7); c.fill(); c.strokeStyle = "#ffffff38"; c.lineWidth = 8; c.beginPath(); c.moveTo(26, 140); c.lineTo(86, 24); c.stroke(); }), x0 + 0.07, 2.15, ez, Math.PI / 2, { transparent: true }), ovalo(0.54, 0.76));
     tubo(fijo, 0.3, 0.06, 0.06, NOGAL, x0 + 0.28, 1.0, ez, 0.01); tubo(fijo, 0.09, 0.13, 0.28, 0x2c4a7a, x0 + 0.28, 1.17, ez, 0.01);
     for (let i = 0; i < 7; i++) bola(fijo, 0.06, i % 2 ? 0xc8486a : 0xe9dfc4, x0 + 0.28 + Math.sin(i * 2.4) * 0.09, 1.42 + (i % 3) * 0.07, ez + Math.cos(i * 2.4) * 0.09, 0.006);
     bola(fijo, 0.08, ORO, x0 + 0.14, 3.15, ez, 0.008).material = brillo(0xffe0a0); halo(g, x0 + 0.24, 3.15, ez, 1.1, 0xffb860, 0.5);
@@ -476,7 +387,7 @@ function cabina() {
   plano(c, 0.24, 0.6, lienzo(96, 240, (g) => { g.fillStyle = "#9aa0b0"; g.fillRect(0, 0, 96, 240); g.strokeStyle = "#17101c"; g.lineWidth = 4; g.strokeRect(2, 2, 92, 236);
     g.fillStyle = "#17101c"; g.fillRect(14, 12, 68, 34); g.fillStyle = "#ff9a40"; g.font = '700 26px "Special Elite", monospace'; g.textAlign = "center"; g.fillText("1·2·3", 48, 38);
     ["3", "2", "1", "◀▶"].forEach((t, i) => { const y = 78 + i * 44; g.fillStyle = i === 0 ? "#ffd860" : "#d8d4cc"; g.beginPath(); g.arc(48, y, 17, 0, 7); g.fill(); g.stroke(); g.fillStyle = "#17101c"; g.font = "700 18px Georgia, serif"; g.fillText(t, 48, y + 6); }); }), 0.56, 1.3, 0.8, Math.PI);
-  plano(c, 1.2, 1.3, lienzo(128, 140, (g) => { const k = g.createLinearGradient(0, 0, 128, 140); k.addColorStop(0, "#8a8ab8"); k.addColorStop(0.5, "#3a3a68"); k.addColorStop(1, "#181834"); g.fillStyle = k; g.fillRect(0, 0, 128, 140); g.fillStyle = "#ffffff2a"; g.beginPath(); g.moveTo(16, 140); g.lineTo(70, 0); g.lineTo(94, 0); g.lineTo(40, 140); g.fill(); g.strokeStyle = "#c8ccd8"; g.lineWidth = 7; g.strokeRect(3, 3, 122, 134); }), -0.84, 1.62, 0, Math.PI / 2);
+  espejar(plano(c, 1.2, 1.3, lienzo(128, 140, (g) => { const k = g.createLinearGradient(0, 0, 128, 140); k.addColorStop(0, "#8a8ab8"); k.addColorStop(0.5, "#3a3a68"); k.addColorStop(1, "#181834"); g.fillStyle = k; g.fillRect(0, 0, 128, 140); g.fillStyle = "#ffffff2a"; g.beginPath(); g.moveTo(16, 140); g.lineTo(70, 0); g.lineTo(94, 0); g.lineTo(40, 140); g.fill(); g.strokeStyle = "#c8ccd8"; g.lineWidth = 7; g.strokeRect(3, 3, 122, 134); }), -0.84, 1.62, 0, Math.PI / 2));
   caja(c, 1.1, 0.04, 0.7, 0xfff4d8, 0, 2.62, 0, 0.008).material = brillo(0xfff0d0); halo(c, 0, 2.5, 0, 1.4, 0xffd890, 0.45);
   // indicador de piso, encima de la reja
   const lamina = document.createElement("canvas"); lamina.width = 384; lamina.height = 96;
@@ -495,8 +406,12 @@ function cabina() {
   // dos puertas corredizas de acero, con mirilla
   const hojas = [-1, 1].map((k) => {
     const h = new THREE.Group(); h.position.x = 0.9; c.add(h);
-    caja(h, 0.05, 2.34, 0.84, acero, 0, 1.17, 0, 0.012);
-    for (const x of [-0.03, 0.03]) { caja(h, 0.012, 0.74, 0.2, CROMADO, x, 1.6, -k * 0.2, 0.006); caja(h, 0.016, 0.64, 0.12, 0x1c2448, x, 1.6, -k * 0.2, 0).material = brillo(0x33407a); }
+    const mz = -k * 0.2; // la hoja se arma alrededor de la mirilla, para que se vea a través
+    for (const [alto, y] of [[1.28, 0.64], [0.42, 2.13]]) caja(h, 0.05, alto, 0.84, acero, 0, y, 0, 0.012);
+    for (const [a, b] of [[-0.42, mz - 0.08], [mz + 0.08, 0.42]]) caja(h, 0.05, 0.64, b - a, acero, 0, 1.6, (a + b) / 2, 0.008);
+    for (const y of [1.27, 1.93]) caja(h, 0.075, 0.035, 0.22, CROMADO, 0, y, mz, 0.005);
+    for (const d of [-0.095, 0.095]) caja(h, 0.075, 0.69, 0.03, CROMADO, 0, 1.6, mz + d, 0.005);
+    cristal(h, 0.16, 0.64, 0, 1.6, mz, Math.PI / 2);
     return { h, k };
   });
   const abrir = (k) => {
@@ -512,7 +427,7 @@ export function crearEdificio(escena) {
   const g = new THREE.Group(); g.visible = false; escena.add(g);
   const fijo = new THREE.Group(); g.add(fijo);
   const vivos = [];
-  const puertas = calle(g, fijo, vivos), auto = limusina(g), lobby = vestibulo(g, fijo, vivos);
+  const puertas = calle(g, fijo, vivos), auto = limusina(g, LIMO), lobby = vestibulo(g, fijo, vivos);
   segundo(g, fijo, vivos); hueco(g, fijo);
   fusionar(fijo);
   const luces = [[E + 5.4, 3.6, -0.4, 0xffc070, 13], [E + 3, 2.6, 2.6, 0xffb060, 7], [E + 7, 2.4, -4, 0xffa860, 6], [E + 12.4, 3, 0, 0xffd0a0, 11], [E + 15, 4.6, -5, 0x6a7cff, 10], [E + 4, P2 + 2.2, 0, 0xffc080, 7]]

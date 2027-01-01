@@ -1,4 +1,5 @@
-// Cinco anfitriones más, flacos y de cuello largo. Comparten las expresiones del programa.
+// Cinco anfitriones de complexión media: cabeza grande y expresiva, talle marcado y patas de gato.
+// Comparten las expresiones del programa.
 import { lapiz } from "./gatos.js";
 
 const T = "#0d0812", ORO = "#e0bc5c";
@@ -12,25 +13,33 @@ export const FLACOS = [
 ];
 
 export function dibujarFlaco(c, D, cara, pose, t, cuadro, parpadeo, mira) {
-  const { forma, linea, ovalo, punto, miembro, relleno, borde } = lapiz(c, cuadro + 23);
+  const { forma, linea, ovalo, punto, miembro, relleno, borde, costura } = lapiz(c, cuadro + 23);
   const M = (p) => p.map(([x, y]) => [512 - x, y]);
   c.lineJoin = c.lineCap = "round";
   const habla = pose === "habla" || cara.boca === "abierta";
   const boca = pose === "habla" ? Math.abs(Math.sin(t * 13)) : pose === "rie" ? 1 : 0.8;
   const X = D.extra;
 
-  /* cuerpo delgado: hombros estrechos y cintura */
-  if (X === "maestro") for (const k of [-1, 1]) forma([[256 + k * 40, 460], [256 + k * 96, 640], [256 + k * 44, 640], [256 + k * 10, 500]], D.traje, { sombra: 0.4 }); // colas del frac
-  forma([[236, 352], [180, 374], [152, 430], [178, 520], [166, 640], [346, 640], [334, 520], [360, 430], [332, 374], [276, 352]], D.traje);
-  forma([[232, 356], [280, 356], [270, 460], [256, 520], [242, 460]], D.camisa, { sombra: 0.4, grosor: 3 });
-  const solapa = [[234, 356], [204, 380], [224, 408], [212, 420], [252, 540], [244, 440], [238, 392]];
+  /* cuerpo: hombros redondos, talle y faldón del saco */
+  if (X === "maestro") for (const k of [-1, 1]) forma([[256 + k * 50, 470], [256 + k * 128, 640], [256 + k * 62, 640], [256 + k * 12, 510]], D.traje, { sombra: 0.4 }); // colas del frac
+  const saco = [[226, 340], [166, 356], [128, 390], [116, 440], [142, 492], [158, 540], [138, 640], [374, 640], [354, 540], [370, 492], [396, 440], [384, 390], [346, 356], [286, 340]];
+  forma(saco, D.traje);
+  for (const k of [-1, 1]) { // volumen del paño: luz en el hombro, rayado en el costado y bolsillo
+    linea([[256 + k * 58, 362], [256 + k * 100, 378], [256 + k * 122, 414]], 7, "#ffffff", 1.5, 0.16);
+    for (let i = 0; i < 7; i++) linea([[256 + k * (104 - i * 3), 440 + i * 24], [256 + k * (80 - i * 2), 456 + i * 24]], 2.5, T, 1.5, 0.45);
+    linea([[256 + k * 40, 592], [256 + k * 96, 588]], 5, T, 0.8, 0.8); linea([[256 + k * 42, 598], [256 + k * 94, 594]], 2, "#ffffff", 0.8, 0.22);
+  }
+  forma([[228, 342], [284, 342], [274, 470], [256, 532], [238, 470]], D.camisa, { sombra: 0.4, grosor: 3 });
+  const solapa = [[230, 342], [184, 372], [212, 404], [192, 420], [250, 552], [240, 440], [236, 386]];
   if (X !== "poeta") { forma(solapa, X === "galan" ? "#f6f0e0" : D.traje, { sombra: 0.6, grosor: 3 }); forma(M(solapa), X === "galan" ? "#f6f0e0" : D.traje, { sombra: 0.6, grosor: 3 }); }
-  for (const y of [560, 598]) { punto(256, y, 7, T); punto(256, y, 4.5, ORO); }
+  linea([[192, 420], [250, 552]], 2, "#ffffff", 1, 0.3); linea([[320, 420], [262, 552]], 2, "#ffffff", 1, 0.3);
+  forma([[314, 430], [354, 424], [356, 446], [316, 452]], D.traje, { sombra: 0.6, grosor: 2.5 }); forma([[320, 428], [330, 408], [338, 422], [348, 406], [350, 426]], "#e8e0d0", { sombra: 0.3, grosor: 2.5 }); // pañuelo
+  for (const y of [570, 606]) { punto(256, y, 7, T); punto(256, y, 4.5, ORO); }
   if (X === "galan") { for (const k of [-1, 1]) forma([[256, 378], [256 + k * 44, 362], [256 + k * 46, 396]], "#8a1c30", { sombra: 0.3, grosor: 3 }); punto(256, 379, 9, "#b82840");
     forma(ovalo(204, 452, 17, 17), "#b82840", { sombra: 0.4, grosor: 3 }); punto(204, 452, 5, "#f08090"); linea([[204, 468], [210, 492]], 4, "#3a6a4a", 1); }
   if (X === "detective") { forma([[248, 372], [266, 372], [278, 486], [262, 508], [250, 486]], "#7a2430", { sombra: 0.4, grosor: 3 });
     for (const k of [-1, 1]) forma([[256 + k * 24, 344], [256 + k * 84, 352], [256 + k * 66, 420], [256 + k * 38, 400]], "#6a5844", { sombra: 0.5 });
-    forma([[164, 528], [348, 528], [346, 552], [166, 552]], "#3a2c20", { sombra: 0.4, grosor: 3 }); forma([[240, 524], [274, 524], [274, 556], [240, 556]], ORO, { sombra: 0.4, grosor: 2.5 }); }
+    forma([[152, 526], [360, 526], [358, 552], [154, 552]], "#3a2c20", { sombra: 0.4, grosor: 3 }); forma([[240, 524], [274, 524], [274, 556], [240, 556]], ORO, { sombra: 0.4, grosor: 2.5 }); }
   if (X === "maestro") { for (const k of [-1, 1]) forma([[256, 374], [256 + k * 38, 358], [256 + k * 40, 392]], T, { sombra: 0 }); forma(ovalo(256, 375, 8, 10), "#f6f0e4", { sombra: 0, grosor: 2.5 }); linea([[190, 440], [236, 520], [300, 524]], 3.5, ORO, 1); }
   if (X === "poeta") { forma([[222, 320], [290, 320], [300, 372], [212, 372]], D.camisa, { sombra: 0.5 }); // cuello de tortuga
     forma([[206, 356], [306, 356], [316, 390], [196, 390]], "#a83040", { sombra: 0.5 });
@@ -38,15 +47,15 @@ export function dibujarFlaco(c, D, cara, pose, t, cuadro, parpadeo, mira) {
     for (let y = 420; y < 580; y += 32) linea([[298 + (y - 380) * 0.12, y], [330 + (y - 380) * 0.11, y + 4]], 5, "#e8d8b0", 1, 0.7); }
   if (X === "relojero") { for (const k of [-1, 1]) linea([[256 + k * 40, 362], [256 + k * 58, 520]], 13, "#2a1a14", 1);
     linea([[208, 470], [250, 512], [318, 492]], 4, ORO, 1); forma(ovalo(320, 506, 27, 27), ORO, { sombra: 0.5 }); forma(ovalo(320, 506, 20, 20), "#f4eedc", { sombra: 0, grosor: 2 }); linea([[320, 506], [308, 499]], 3.5, T, 0.2); linea([[320, 506], [332, 494]], 3, T, 0.2); }
-  forma([[240, 300], [272, 300], [276, 356], [236, 356]], D.pelo, { sombra: 0.8, grosor: 3 }); // cuello largo
+  forma([[228, 300], [284, 300], [290, 346], [222, 346]], D.pelo, { sombra: 0.8, grosor: 3 });
 
   /* cabeza */
   c.save();
   const ladea = pose === "rie" ? Math.sin(t * 9) * 0.08 : pose === "intriga" ? -0.1 : pose === "incomodo" ? 0.08 : Math.sin(t * 0.8) * 0.045;
-  c.translate(256 + mira * 14, 320); c.rotate(ladea + mira * 0.05); c.translate(-256, -320);
+  c.translate(256 + mira * 14, 336); c.rotate(ladea + mira * 0.05); c.scale(1.2, 1.1); c.translate(-256, -320);
   const oreja = { siames: [[196, 176], [134, 40], [232, 124]], lince: [[190, 170], [150, 52], [236, 124]], esfinge: [[204, 184], [96, 76], [128, 60], [236, 126]], greña: [[194, 172], [152, 62], [234, 124]], bombin: [[182, 190], [100, 118], [206, 150]] }[D.cabeza];
   for (const [i, p] of [oreja, M(oreja)].entries()) { forma(p, D.pelo); const cx = p.reduce((a, v) => a + v[0], 0) / p.length, cy = p.reduce((a, v) => a + v[1], 0) / p.length; relleno(p.map(([x, y]) => [cx + (x - cx) * 0.52, cy + (y - cy) * 0.52]), "#8a3a54", 2, 0.85);
-    if (D.cabeza === "lince") for (const d of [-8, 0, 9]) linea([[p[1][0], p[1][1] + 6], [p[1][0] + d + (i ? 6 : -6), p[1][1] - 34]], 4, T, 1); }
+    if (D.cabeza === "lince" && X !== "detective") for (const d of [-8, 0, 9]) linea([[p[1][0], p[1][1] + 6], [p[1][0] + d + (i ? 6 : -6), p[1][1] - 34]], 4, T, 1); }
   const CABEZAS = {
     siames: [[256, 116], [320, 128], [344, 180], [330, 246], [290, 296], [256, 322], [222, 296], [182, 246], [168, 180], [192, 128]],
     lince: [[256, 112], [322, 126], [350, 182], [346, 236], [396, 272], [340, 270], [356, 306], [300, 298], [256, 326], [212, 298], [156, 306], [172, 270], [116, 272], [166, 236], [162, 182], [190, 126]],
@@ -55,6 +64,8 @@ export function dibujarFlaco(c, D, cara, pose, t, cuadro, parpadeo, mira) {
     bombin: [[256, 128], [326, 138], [356, 196], [352, 252], [318, 296], [256, 316], [194, 296], [160, 252], [156, 196], [186, 138]],
   };
   forma(CABEZAS[D.cabeza], D.pelo);
+  for (const k of [-1, 1]) for (let i = 0; i < 4; i++) linea([[256 + k * (78 - i * 5), 238 + i * 15], [256 + k * (56 - i * 5), 244 + i * 14]], 2.5, T, 1.5, 0.55); // mechones de la mejilla
+  linea([[214, 140], [256, 128], [298, 140]], 6, "#ffffff", 2, 0.16);
   c.save(); c.translate(mira * 14, 0);
   // máscara de la cara y hocico
   forma([[256, 168], [280, 206], [322, 206], [318, 254], [286, 290], [256, 304], [226, 290], [194, 254], [190, 206], [232, 206]], D.cara, { sombra: 0.4, grosor: 2.5 });
@@ -98,6 +109,7 @@ export function dibujarFlaco(c, D, cara, pose, t, cuadro, parpadeo, mira) {
     if (X !== "maestro") for (const d of [0, 12]) linea([[256 + k * 28, 262 + d], [256 + k * 92, 252 + d + alza * 0.5], [256 + k * 136, 262 + d * 2 + alza]], 1.8, "#efe9dc", 1.5, 0.85);
     else linea([[256 + k * 20, 264], [256 + k * 70, 274], [256 + k * 96, 330 + alza]], 2.5, "#efe9dc", 2, 0.9);
   }
+  costura([[150 + (D.cabeza === "bombin" ? -20 : 12), 96], [196, 150]], 7); // una oreja remendada
   if (cara.sudor) forma([[366, 140], [380, 170], [366, 186], [354, 170]], "#a8c8e8", { sombra: 0.2, grosor: 3 });
   c.restore();
 
@@ -112,15 +124,17 @@ export function dibujarFlaco(c, D, cara, pose, t, cuadro, parpadeo, mira) {
     for (const x of [230, 282]) { forma(ovalo(x, 106, 22, 22), ORO, { sombra: 0.5, grosor: 3 }); forma(ovalo(x, 106, 14, 14), "#3a5a6a", { sombra: 0, grosor: 2 }); punto(x - 5, 101, 4, "#dff6ff"); } }
   c.restore();
 
-  /* brazos delgados y manos de dedos largos */
+  /* brazos llenos y patas de gato */
   const brazo = (hombro, codo, mano, senala = false) => {
-    miembro([hombro, codo, mano], 27, D.manga);
-    linea([[mano[0] + (codo[0] - mano[0]) * 0.2, mano[1] + (codo[1] - mano[1]) * 0.2], [mano[0] + (codo[0] - mano[0]) * 0.08, mano[1] + (codo[1] - mano[1]) * 0.08]], 28, X === "relojero" ? "#8a6a24" : D.camisa, 0.4);
-    forma(ovalo(mano[0], mano[1], 15, 17), D.pelo, { sombra: 0.4, grosor: 3 });
-    if (senala) miembro([[mano[0], mano[1]], [mano[0] - 52, mano[1] - 12]], 9, D.pelo);
-    else for (const d of [-11, -3, 5, 13]) miembro([[mano[0] + d * 0.7, mano[1] + 7], [mano[0] + d, mano[1] + 25], [mano[0] + d * 1.3, mano[1] + 40]], 4.5, D.pelo);
+    miembro([hombro, codo, mano], 44, D.manga);
+    linea([[mano[0] + (codo[0] - mano[0]) * 0.22, mano[1] + (codo[1] - mano[1]) * 0.22], [mano[0] + (codo[0] - mano[0]) * 0.1, mano[1] + (codo[1] - mano[1]) * 0.1]], 42, X === "relojero" ? "#8a6a24" : D.camisa, 0.4);
+    const [x, y] = mano;
+    forma(ovalo(x, y + 6, 25, 27), D.pelo, { sombra: 0.5, grosor: 3.5 });
+    if (senala) miembro([[x - 6, y + 4], [x - 50, y - 10]], 13, D.pelo);
+    else for (const d of [-9, 2, 13]) linea([[x + d - 2, y + 18], [x + d, y + 32]], 3.5, T, 0.4);
+    for (const [dx, dy] of [[-10, 6], [1, 2], [12, 6]]) punto(x + dx, y + dy + 4, 4, "#8a3a54");
   };
-  const L = [180, 396], R = [332, 396];
+  const L = [166, 396], R = [346, 396];
   const reposo = () => { brazo(L, [136, 500], [216, 566]); brazo(R, [376, 500], [296, 566]); };
   if (pose === "aplaude") { const a = Math.abs(Math.sin(t * 12)) * 38; brazo(L, [134, 510], [232 - a, 452]); brazo(R, [378, 510], [280 + a, 452]); }
   else if (pose === "senala") { brazo(L, [112, 456], [96, 372], true); brazo(R, [376, 500], [320, 572]); }

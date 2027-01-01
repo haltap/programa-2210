@@ -1,6 +1,7 @@
 // La colección del 22.10: doce carteles, seis de gatos y seis de camarones. Cada uno cuelga una sola vez.
 import * as THREE from "three";
 import { dibujarGato } from "./gatos.js";
+import { materia } from "./materia.js";
 
 const T = "#140c16";
 
@@ -151,6 +152,16 @@ export function dibujarPoster(c, i, x = 0, y = 0, w = 300) {
   p.titulo.forEach((t, k) => { c.font = `${doble ? 40 : 58}px "Anton", Impact, sans-serif`; c.fillText(t, 150, (doble ? 52 : 70) + k * 42, 272); });
   c.font = 'italic 500 17px "Playfair Display", serif'; c.fillText(p.lema, 150, 420, 270);
   c.shadowBlur = 0;
+  // título con relieve: contorno de tinta y cara clara
+  p.titulo.forEach((t, k) => { c.font = `${doble ? 40 : 58}px "Anton", Impact, sans-serif`; const y = (doble ? 52 : 70) + k * 42; c.fillStyle = "#00000080"; c.fillText(t, 154, y + 4, 272); c.strokeStyle = T; c.lineWidth = 6; c.strokeText(t, 150, y, 272); c.fillStyle = p.letra; c.fillText(t, 150, y, 272); });
+  // estrellas, laureles de un premio inventado y el sello de la función
+  const estrella = (ex, ey, r) => { c.beginPath(); for (let k = 0; k < 10; k++) { const a = k * 0.628 - 1.571, d = k % 2 ? r * 0.44 : r; c.lineTo(ex + Math.cos(a) * d, ey + Math.sin(a) * d); } c.closePath(); c.fillStyle = p.letra; c.fill(); };
+  for (let k = -2; k <= 2; k++) estrella(150 + k * 17, (doble ? 110 : 90) + Math.abs(k) * 2, k ? 5 : 7);
+  c.save(); c.translate(52, 356);
+  for (const d of [-1, 1]) for (let k = 0; k < 6; k++) { const a = 1.9 + k * 0.38; ovalo(c, d * Math.cos(a) * 24, Math.sin(a) * 24, 7, 3, p.letra, 0, d * (a + 1.2)); }
+  c.fillStyle = p.letra; c.textAlign = "center"; c.font = '700 7px "Special Elite", monospace'; c.fillText("PREMIO", 0, -4); c.font = '700 13px "Special Elite", monospace'; c.fillText("7", 0, 10); c.font = '700 6px "Special Elite", monospace'; c.fillText("BIGOTES", 0, 19); c.restore();
+  c.save(); c.translate(250, 352); c.rotate(-0.22); ovalo(c, 0, 0, 30, 30, "#b8263c", 2.5); c.strokeStyle = "#fff4d8"; c.lineWidth = 1.5; c.beginPath(); c.arc(0, 0, 24, 0, 7); c.stroke(); c.fillStyle = "#fff4d8"; c.textAlign = "center"; c.font = '700 13px "Special Elite", monospace'; c.fillText("22:10", 0, 3); c.font = '700 6px "Special Elite", monospace'; c.fillText("FUNCIÓN", 0, -11); c.fillText("ÚNICA", 0, 15); c.restore();
+  for (const [ex, ey, sx, sy] of [[20, 20, 1, 1], [280, 20, -1, 1], [20, 420, 1, -1], [280, 420, -1, -1]]) linea(c, `M${ex} ${ey + sy * 26}Q${ex} ${ey} ${ex + sx * 26} ${ey}M${ex + sx * 5} ${ey + sy * 15}q0 ${-sy * 10} ${sx * 10} ${-sy * 10}`, p.letra, 2);
   // tinta de imprenta: trama de puntos, haz de luz y reparto al pie
   c.fillStyle = "#00000026"; for (let py = 110; py < 390; py += 9) for (let px = (py % 18) / 2; px < 300; px += 9) { const d = Math.hypot(px - 150, py - 240) / 190; if (d > 0.45) { c.beginPath(); c.arc(px, py, Math.min(3, (d - 0.45) * 5), 0, 7); c.fill(); } }
   const haz = c.createLinearGradient(0, 0, 220, 300); haz.addColorStop(0, "#fff4d830"); haz.addColorStop(1, "#fff4d800"); c.fillStyle = haz; c.beginPath(); c.moveTo(0, 0); c.lineTo(80, 0); c.lineTo(260, 380); c.lineTo(100, 400); c.fill();
@@ -159,6 +170,9 @@ export function dibujarPoster(c, i, x = 0, y = 0, w = 300) {
   const v = c.createRadialGradient(150, 220, 120, 150, 220, 290); v.addColorStop(0, "#0000"); v.addColorStop(1, "#0007"); c.fillStyle = v; c.fillRect(0, 0, 300, 440);
   c.fillStyle = "#ffffff0d"; c.fillRect(0, 147, 300, 2); c.fillRect(0, 293, 300, 2); c.fillRect(149, 0, 2, 440);
   c.strokeStyle = p.letra; c.lineWidth = 2.5; c.strokeRect(9, 9, 282, 422); c.lineWidth = 1; c.strokeRect(15, 15, 270, 410);
+  // papel viejo pegado con cinta
+  materia(c, { tela: 0.018, pincel: 0.12, mancha: 0.22 });
+  for (const [mx, my, g2] of [[34, 10, -0.7], [266, 12, 0.7]]) { c.save(); c.translate(mx, my); c.rotate(g2); c.fillStyle = "#e8dcb0a0"; c.fillRect(-24, -8, 48, 16); c.restore(); }
   c.restore();
 }
 

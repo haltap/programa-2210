@@ -1,0 +1,35 @@
+// Espejos que reflejan de verdad y cristal por el que se ve.
+import * as THREE from "three";
+import { Reflector } from "three/addons/objects/Reflector.js";
+
+const yo = new THREE.Vector3(), el = new THREE.Vector3();
+// en aparatos modestos los reflejos se recortan
+export const calidad = { ligera: false, calles: [] };
+// cambia una lámina ya colocada por un reflejo plano; de lejos conserva la última imagen para no pesar
+export function espejar(m, geometria = m.geometry, tinte = 0xa8a8c8) {
+  const r = new Reflector(geometria, { textureWidth: 256, textureHeight: 256, color: tinte, clipBias: 0.003 });
+  r.position.copy(m.position); r.quaternion.copy(m.quaternion); r.scale.copy(m.scale); r.userData.vivo = true;
+  const pintar = r.onBeforeRender;
+  let vez = 0; // de lejos se refresca a ratos, para no quedarse en negro
+  r.onBeforeRender = (render, escena, camara) => {
+    const cerca = camara.getWorldPosition(yo).distanceTo(r.getWorldPosition(el)) < (calidad.ligera ? 3 : 7);
+    if (cerca || vez++ % 40 === 0) pintar.call(r, render, escena, camara);
+  };
+  m.parent.add(r); m.removeFromParent();
+  return r;
+}
+export const ovalo = (rx, ry) => new THREE.CircleGeometry(1, 40).scale(rx, ry, 1);
+
+let brillos = null;
+export function cristal(padre, w, h, x, y, z, ry = 0, tono = 0x9ac0f0) {
+  if (!brillos) {
+    const c = document.createElement("canvas"); c.width = c.height = 128;
+    const g = c.getContext("2d"); g.fillStyle = "#ffffff";
+    for (const [a, b] of [[10, 14], [40, 5], [82, 20]]) { g.globalAlpha = 0.6; g.beginPath(); g.moveTo(a, 128); g.lineTo(a + 44, 0); g.lineTo(a + 44 + b, 0); g.lineTo(a + b, 128); g.fill(); }
+    brillos = new THREE.CanvasTexture(c);
+  }
+  for (const m of [new THREE.MeshBasicMaterial({ color: tono, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide }),
+    new THREE.MeshBasicMaterial({ map: brillos, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })]) {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.position.set(x, y, z); p.rotation.y = ry; p.userData.vivo = true; padre.add(p);
+  }
+}

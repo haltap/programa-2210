@@ -7,7 +7,7 @@ import { FLACOS, dibujarFlaco } from "./presentador2.js";
 
 const T = "#0d0812", ORO = "#e0bc5c";
 
-// cuatro vestuarios del primer anfitrión y cinco anfitriones delgados; se prueban con ?bigotes=1..9
+// cuatro vestuarios del primer anfitrión y cinco anfitriones de complexión media; se prueban con ?bigotes=1..9
 export const DISENOS = [
   { nombre: "El Mago de Medianoche", pelo: "#262230", mascara: "#e8e2d4", abrigo: "#1b1c3e", manga: "#222a58", camisa: "#d8d0c0", solapa: "#0f1030", capa: ["#120c1c", "#5c1830"], ancho: 1, largo: 1, ojos: "ambar", iris: "#ffc94a", bigote: "cera", sombrero: "chistera", monoculo: true },
   { nombre: "El Enterrador", pelo: "#a9a3ae", mascara: "#efe9dc", abrigo: "#15131a", manga: "#1c1a22", camisa: "#8a8690", solapa: "#08070c", capa: ["#08070c", "#26222e"], ancho: 0.82, largo: 1.13, ojos: "huecos", iris: "#dff6ff", bigote: "caido", sombrero: "ala" },
@@ -230,7 +230,7 @@ export function crearPresentador(padre, x, y, z) {
       const hacia = THREE.MathUtils.clamp(((interes ? interes.x : camara.position.x) - x) / 3, -1, 1);
       mira += (hacia - mira) * Math.min(1, dt * 5);
       if ((parpadeo -= dt) < 0) parpadeo = 2.5 + Math.random() * 3;
-      malla.rotation.y = THREE.MathUtils.clamp(Math.atan2(camara.position.x - malla.position.x, camara.position.z - malla.position.z), -0.75, 0.75);
+      malla.rotation.y = Math.atan2(camara.position.x - malla.position.x, camara.position.z - malla.position.z);
       if ((reloj += dt) < 1 / 9) return;
       reloj = 0; vez++;
       const anima = pose === "habla" || pose === "aplaude" || pose === "rie";

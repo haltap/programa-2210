@@ -1,4 +1,5 @@
 // Los tres lugares: el camerino (x=-30), el pasillo (x=-18) y el plató (x=0).
+import { espejar } from "./espejo.js";
 import { colgarCartel } from "./posters.js";
 import { cielo as cieloNocturno, torres } from "./ciudad.js";
 import * as THREE from "three";
@@ -59,7 +60,7 @@ export function crearPlato(escena) {
     for (const k of [-1, 1]) caja(camerino, 0.28, 0.8, 0.45, 0x6a3420, TX + k * 0.46, 0.4, -2.12);
     for (const k of [-1, 1]) for (const y of [0.58, 0.3]) bola(camerino, 0.025, ORO, TX + k * 0.46, y, -1.87, 0.006);
     caja(camerino, 0.96, 1.12, 0.08, ORO, TX, 1.66, -2.34);
-    plano(camerino, 0.82, 0.98, lienzo(208, 248, (c, W, H) => { const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#4a4470"); g.addColorStop(0.5, "#24243e"); g.addColorStop(1, "#4a3458"); c.fillStyle = g; c.fillRect(0, 0, W, H); c.strokeStyle = "#ffffff30"; c.lineWidth = 10; c.beginPath(); c.moveTo(24, 150); c.lineTo(100, 30); c.moveTo(60, 190); c.lineTo(118, 104); c.stroke(); c.fillStyle = "#ff9ac0"; c.font = '700 32px "Caveat", cursive'; c.textAlign = "center"; c.fillText("usted puede ♡", 108, 224); }), TX, 1.66, -2.29);
+    espejar(plano(camerino, 0.82, 0.98, lienzo(208, 248, (c, W, H) => { const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#4a4470"); g.addColorStop(0.5, "#24243e"); g.addColorStop(1, "#4a3458"); c.fillStyle = g; c.fillRect(0, 0, W, H); c.strokeStyle = "#ffffff30"; c.lineWidth = 10; c.beginPath(); c.moveTo(24, 150); c.lineTo(100, 30); c.moveTo(60, 190); c.lineTo(118, 104); c.stroke(); c.fillStyle = "#ff9ac0"; c.font = '700 32px "Caveat", cursive'; c.textAlign = "center"; c.fillText("usted puede ♡", 108, 224); }), TX, 1.66, -2.29));
     const foco = (x, y, z) => { bola(camerino, 0.042, ORO, x, y, z, 0.006).material = brillo(0xfff0c0); halo(camerino, x, y, z + 0.05, 0.26, 0xffc870, 0.55); };
     for (let i = 0; i < 5; i++) for (const k of [-1, 1]) foco(TX + k * 0.48, 1.2 + i * 0.23, -2.27);
     for (let i = 0; i < 4; i++) foco(TX - 0.3 + i * 0.2, 2.24, -2.27);
@@ -122,7 +123,7 @@ export function crearPlato(escena) {
     caja(camerino, 0.62, 0.95, 0.55, 0xd8d0c8, X - 3.5, 0.48, -1.9); caja(camerino, 0.04, 0.3, 0.04, 0x8a8494, X - 3.24, 0.62, -1.6);
     for (let n = 0; n < 3; n++) { const y = 2.02 + (n % 2) * 0.5, x = X - 3.7 + n * 0.5; caja(camerino, 0.42, 0.04, 0.22, MADERA, x, y, -2.28); tubo(camerino, 0.08, 0.04, 0.16, ORO, x, y + 0.17, -2.28); tubo(camerino, 0.035, 0.06, 0.06, ORO, x, y + 0.06, -2.28, 0.008); }
     caja(camerino, 0.78, 1.95, 0.08, ORO, X - 2.85, 1.05, -1.6).rotation.y = 0.45;
-    const espejo = plano(camerino, 0.64, 1.8, lienzo(128, 360, (c) => { const g = c.createLinearGradient(0, 0, 128, 360); g.addColorStop(0, "#514a7c"); g.addColorStop(0.5, "#242440"); g.addColorStop(1, "#4a3458"); c.fillStyle = g; c.fillRect(0, 0, 128, 360); c.strokeStyle = "#ffffff35"; c.lineWidth = 9; c.beginPath(); c.moveTo(16, 210); c.lineTo(104, 60); c.stroke(); }), X - 2.83, 1.05, -1.55, 0.45);
+    const espejo = espejar(plano(camerino, 0.64, 1.8, lienzo(128, 360, (c) => { const g = c.createLinearGradient(0, 0, 128, 360); g.addColorStop(0, "#514a7c"); g.addColorStop(0.5, "#242440"); g.addColorStop(1, "#4a3458"); c.fillStyle = g; c.fillRect(0, 0, 128, 360); c.strokeStyle = "#ffffff35"; c.lineWidth = 9; c.beginPath(); c.moveTo(16, 210); c.lineTo(104, 60); c.stroke(); }), X - 2.83, 1.05, -1.55, 0.45));
     sombra(camerino, X + 3, -1.7, 2, 1.1, 0.04);
     vestirSuyo(camerino, X);
     // puerta con estrella

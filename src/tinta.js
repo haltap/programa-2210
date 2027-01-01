@@ -11,6 +11,9 @@ export function toon(color, mapa = null) {
   const clave = `${color}|${mapa?.uuid ?? ""}`;
   if (cache.has(clave)) return cache.get(clave);
   const m = new THREE.MeshToonMaterial({ color, gradientMap: bandas, map: mapa });
+  if (mapa && !mapa.userData.relieve && mapa.image instanceof HTMLCanvasElement && mapa.image.width <= 512 && mapa.image.height <= 512) {
+    const r = relieveDe(mapa.image); r.repeat = mapa.repeat; r.wrapS = mapa.wrapS; r.wrapT = mapa.wrapT; mapa.userData.relieve = r;
+  }
   if (mapa?.userData.relieve) { m.normalMap = mapa.userData.relieve; m.normalScale.set(1.4, 1.4); }
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
@@ -29,6 +32,13 @@ export function toon(color, mapa = null) {
         gl_FragColor.rgb *= (.76 + .4 * mugre) * (.9 + .2 * smoothstep(.25, .75, pincel));
         float borde = pow(clamp(1. - abs(dot(normalize(normal), normalize(vViewPosition))), 0., 1.), 3.);
         gl_FragColor.rgb += vec3(.05, .09, .28) * step(.45, borde) * .6;
+        // oclusión al pie de los muros y de los muebles
+        float arriba = abs(dot(normalize(normal), normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz)));
+        gl_FragColor.rgb *= mix(mix(.62, 1., smoothstep(0., .6, vMundo.y)), 1., max(arriba, step(vMundo.y, -.02)));
+        // brillo: lo claro de la textura está más pulido que lo oscuro
+        float pulido = .04 + .2 * dot(diffuseColor.rgb, vec3(.299,.587,.114));
+        float reflejo = pow(max(dot(reflect(-normalize(vViewPosition), normalize(normal)), normalize(vec3(-.35, .7, .6))), 0.), 18.);
+        gl_FragColor.rgb += vec3(1., .86, .66) * reflejo * pulido;
         float luz = dot(gl_FragColor.rgb, vec3(.299,.587,.114));
         float trazo = step(.66, fract((gl_FragCoord.x + gl_FragCoord.y) / 7.));
         float cruce = step(.66, fract((gl_FragCoord.x - gl_FragCoord.y) / 7.));

@@ -1,5 +1,6 @@
 // El personal de la casa: gatos con uniforme y herramienta según su oficio. El público no pasa aquí atrás.
 import * as THREE from "three";
+import { deFrente } from "./frente.js";
 import { dibujarGato } from "./gatos.js";
 
 const T = "#120c16";
@@ -76,5 +77,5 @@ export function empleado(padre, rol, alto, x, y, z) {
   const geo = new THREE.PlaneGeometry(alto * 0.75, alto); geo.translate(0, alto / 2, 0);
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: textura(rol), transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, color: 0xece4ec }));
   m.position.set(x, y, z); padre.add(m);
-  return m;
+  return deFrente(m, true);
 }
