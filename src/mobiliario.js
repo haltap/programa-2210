@@ -35,6 +35,8 @@ export const avisos = () => lienzo(256, 192, (c) => {
 
 export function suyoExtra(g, X) {
   pecera(g, X - 4.08, 1.7, 2.1, Math.PI / 2, { caja, bola });
+  caja(g, 0.4, 1.16, 1.42, NOGAL, X - 3.93, 0.6, 2.1, 0.016); caja(g, 0.46, 0.07, 1.5, ORO, X - 3.92, 1.215, 2.1, 0.008); caja(g, 0.44, 0.08, 1.46, 0x2a160c, X - 3.93, 0.04, 2.1, 0.008); // su mueble, con dos puertas
+  for (const k of [-1, 1]) { caja(g, 0.02, 0.86, 0.58, 0x6a3a1c, X - 3.72, 0.62, 2.1 + k * 0.33, 0.008); bola(g, 0.03, ORO, X - 3.69, 0.64, 2.1 + k * 0.08, 0.005); }
   const paño = lienzo(128, 256, (c) => { c.fillStyle = "#7a1e46"; c.fillRect(0, 0, 128, 256); for (let x = 0; x < 128; x += 24) { const k = c.createLinearGradient(x, 0, x + 24, 0); k.addColorStop(0, "#00000080"); k.addColorStop(0.5, "#ff9ac040"); k.addColorStop(1, "#00000080"); c.fillStyle = k; c.fillRect(x, 0, 24, 256); } c.fillStyle = "#c9a44c"; c.fillRect(0, 238, 128, 8); });
   for (const k of [-1, 1]) crearTela(g, { ancho: 0.46, alto: 1.5, mapa: paño, x: X + 3.1 + k * 0.86, y: 2.72, z: -2.26, viento: 0.45, recogida: 0.5 });
   caja(g, 2.3, 0.05, 0.06, ORO, X + 3.1, 2.74, -2.26, 0.006);
@@ -42,13 +44,8 @@ export function suyoExtra(g, X) {
   tubo(g, 0.2, 0.24, 0.05, NOGAL, px, 0.03, pz); tubo(g, 0.03, 0.04, 0.9, ORO, px, 0.5, pz, 0.006); tubo(g, 0.22, 0.22, 0.04, NOGAL, px, 0.96, pz);
   bola(g, 0.14, 0xe8d8c8, px, 1.2, pz, 0.01).scale.y = 1.2;
   for (let i = 0; i < 16; i++) { const a = 1.2 + (i / 15) * 3.9; bola(g, 0.085, 0xe8d090, px + Math.sin(a) * 0.14, 1.34 - (i % 4) * 0.09, pz + Math.cos(a) * 0.14, 0.008); }
-  const gx = X + 3.75, gz = 1.7;
+  const gx = X + 3.6, gz = 2.95;
   caja(g, 0.52, 0.6, 0.52, NOGAL, gx, 0.3, gz, 0.016); caja(g, 0.46, 0.14, 0.46, 0x6a3a1c, gx, 0.67, gz, 0.012); tubo(g, 0.18, 0.18, 0.02, 0x120c14, gx, 0.75, gz, 0.006);
   tubo(g, 0.018, 0.018, 0.34, ORO, gx + 0.15, 0.92, gz + 0.14, 0.005);
   const bocina = pieza(new THREE.CylinderGeometry(0.34, 0.03, 0.5, 20, 1, true), toon(0xd8a840), { x: gx - 0.02, y: 1.28, z: gz + 0.06, borde: 0.016, padre: g }); bocina.material = toon(0xd8a840).clone(); bocina.material.side = THREE.DoubleSide; bocina.rotation.z = 0.95;
-  const ex = X + 4.08, ez = 2.25;
-  aro(g, 0.34, 0.05, ORO, ex, 1.85, ez, Math.PI / 2).scale.y = 1.3;
-  const v = new THREE.Mesh(new THREE.CircleGeometry(0.33, 28), new THREE.MeshBasicMaterial({ map: lienzo(128, 128, (c) => { const k = c.createLinearGradient(0, 0, 128, 128); k.addColorStop(0, "#8a80b0"); k.addColorStop(0.5, "#3a3458"); k.addColorStop(1, "#1c182c"); c.fillStyle = k; c.fillRect(0, 0, 128, 128); c.fillStyle = "#ffffff30"; c.beginPath(); c.moveTo(20, 128); c.lineTo(70, 0); c.lineTo(92, 0); c.lineTo(42, 128); c.fill(); }) }));
-  v.scale.y = 1.3; v.position.set(ex - 0.01, 1.85, ez); v.rotation.y = -Math.PI / 2; g.add(v); espejar(v);
-  for (const d of [-0.62, 0.62]) { tubo(g, 0.015, 0.015, 0.22, ORO, ex - 0.08, 1.9, ez + d, 0.004); for (const e of [-0.08, 0.08]) { tubo(g, 0.018, 0.018, 0.13, 0xf4ecdc, ex - 0.12, 2.08, ez + d + e, 0.004); bola(g, 0.03, ORO, ex - 0.12, 2.18, ez + d + e, 0).material = brillo(0xfff0c0); halo(g, ex - 0.18, 2.18, ez + d + e, 0.34, 0xffc860, 0.75); } }
 }

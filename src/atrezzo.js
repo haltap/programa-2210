@@ -112,7 +112,7 @@ export function vestir(grupo, sala, X, semilla, [c1, c2, c3]) {
   }
   cortina(sala, 11.4, 0.55, B, X, 4.06, -3.74); caja(grupo, 11.4, 0.05, 0.06, ORO, X, 3.78, -3.66, 0);
   // paredes de fotos
-  for (const [x, y, z, ry, w, h, n] of [[X - 5.92, 2.4, 1.7, Math.PI / 2, 2, 1.25, 0], [X + 5.92, 2.5, -0.4, -Math.PI / 2, 2.1, 1.3, 1], [X - 4.1, 2.35, 5.9, Math.PI, 2, 1.25, 2]]) {
+  for (const [x, y, z, ry, w, h, n] of [[X - 5.92, 2.4, 0.88, Math.PI / 2, 1.4, 0.9, 0], [X + 5.92, 2.5, -0.4, -Math.PI / 2, 2.1, 1.3, 1], [X - 4.1, 2.35, 5.9, Math.PI, 2, 1.25, 2]]) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: fotos(semilla * 3 + n, A), transparent: true, color: 0xd8d0d8 })); m.position.set(x, y, z); m.rotation.y = ry; sala.add(m);
   }
   // alfombras persas sobre las tablas
@@ -140,12 +140,12 @@ export function vestirSuyo(g, X) {
   s = 977;
   for (const k of [-1, 1]) { cortina(g, 1.3, 3.7, "#6a2450", X + k * 3.55, 1.9, -2.28); caja(g, 1.36, 0.08, 0.1, ORO, X + k * 3.55, 1.25, -2.18, 0.006); }
   cortina(g, 8.4, 0.5, "#3a1a48", X, 3.52, -2.24); caja(g, 8.4, 0.05, 0.06, ORO, X, 3.27, -2.16, 0);
-  for (const [x, y, z, ry, n] of [[X - 4.15, 2.15, 0.2, Math.PI / 2, 41], [X + 4.15, 2.3, 2.6, -Math.PI / 2, 42], [X - 4.15, 2.15, 2.9, Math.PI / 2, 43]]) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.3), new THREE.MeshBasicMaterial({ map: fotos(n, "#6a2450"), transparent: true, color: 0xd8d0d8 })); m.position.set(x, y, z); m.rotation.y = ry; g.add(m);
+  for (const [x, y, z, ry, n, e = 1] of [[X - 4.15, 2.15, -1.5, Math.PI / 2, 41, 0.7], [X + 4.15, 2.3, 2.84, -Math.PI / 2, 42, 0.5], [X - 4.15, 2.74, 2.1, Math.PI / 2, 43, 0.5]]) { // las fotos no pisan los carteles
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.3), new THREE.MeshBasicMaterial({ map: fotos(n, "#6a2450"), transparent: true, color: 0xd8d0d8 })); m.position.set(x, y, z); m.rotation.y = ry; m.scale.setScalar(e); g.add(m);
   }
   const alfombra = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2), toon(0xffffff, persa("#3a1a48", "#8a2c50", "#d8b45a"))); alfombra.rotation.x = -Math.PI / 2; alfombra.position.set(X + 2.4, 0.016, 0.3); g.add(alfombra);
-  baules(g, X - 3.55, -0.5, "#6a2450", Math.PI / 2); baules(g, X + 3.6, 3.6, "#2e4a5a", -Math.PI / 2);
-  lampara(g, X - 3.65, -1.55, 0xe8c078); lampara(g, X + 3.75, -0.9, 0xd89ab0, 0xff9ac0);
+  baules(g, X - 3.55, -0.5, "#6a2450", Math.PI / 2); baules(g, X + 1.55, 3.1, "#2e4a5a", 0);
+  lampara(g, X - 3.65, -1.55, 0xe8c078); lampara(g, X + 3.75, -1.75, 0xd89ab0, 0xff9ac0);
   perchaSombreros(g, X - 3.75, 1.5, 0x8a2c50);
   mesita(g, X + 2.75, -0.55, 0x2e5a56);
   desorden(g, X - 2.4, 0.9, 0x8a1c34, 0.9); desorden(g, X + 2.1, 2.4, 0x2e5a56, 0.8);

@@ -19,6 +19,8 @@ export function crearPublico(plato) {
   const sentar = (x, y, z, i, mirando) => {
     const m = actor(plato, i % ELENCO.length, 0.98, x, y, z);
     m.rotation.y = mirando;
+    m.position.x += Math.sin(mirando) * 0.05; m.position.z += Math.cos(mirando) * 0.05; // despegado del respaldo
+    m.userData.base = mirando; m.userData.giro = 0.3; // sentado: se vuelve poco, para no cortar la butaca
     const n = gatos.length, talla = 0.9 + ((n * 31) % 9) * 0.024;
     m.scale.setScalar(talla);
     gatos.push({ m, i: i % ELENCO.length, y, mirando, fase: (n * 2.39) % 6.28, genio: (n * 37) % 11, demora: ((n * 53) % 17) / 28 + Math.abs(x) * 0.05, ocio: Math.random() * 4, gesto: "quieto", talla, lado: 1 });

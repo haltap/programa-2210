@@ -29,6 +29,11 @@ import { halo, reflector } from "./efectos.js";
 import { E } from "./edificio.js";
 import { icono, poner } from "./iconos.js";
 import { PREGUNTAS } from "./preguntas.js";
+import { ENTRADILLAS } from "./guion.js";
+import * as IA from "./ia.js";
+import { enviar as enviarCorreo } from "./correo.js";
+import { gradasSegun } from "./gradas.js";
+let gradaPensada = null;
 import VOZ from "./voz.js";
 import * as Habla from "./habla.js";
 import * as S from "./sonido.js";
@@ -76,20 +81,44 @@ function ir(desde, hasta, dura, alLlegar) {
   ella.camina = true;
   tramos.push({ desde: desde.clone(), hasta: hasta.clone(), dura, t: 0, paso: 0, alLlegar });
 }
-function decir(texto, quien = "Don Bigotes") {
-  $("#dialogo").hidden = false; $("#dialogo").classList.remove("listo"); $("#quien").textContent = quien;
-  clearInterval(decir.reloj);
-  const el = $("#frase"); let i = 0;
-  decir.reloj = setInterval(() => { el.textContent = texto.slice(0, ++i); if (i >= texto.length) { clearInterval(decir.reloj); decir.reloj = null; $("#dialogo").classList.add("listo"); } }, 38);
-  // él habla de verdad; quien pregunta desde las gradas solo murmura
-  if (quien === "Don Bigotes") { if (!PREGUNTAS.some((p, i) => VOZ[i] && texto.endsWith(p))) Habla.hablar(texto); }
-  else S.balbuceo(texto.length, 1.25);
-  if (quien === "Don Bigotes" && presentador.pose === "quieto") presentador.hacer("habla", Math.min(6, texto.length * 0.07));
+// nada se pisa: cada frase espera a que termine la anterior, escrita y dicha. Un toque en el cuadro la adelanta.
+let libreto = [];
+function decir(texto, quien = "Don Bigotes", antes) {
+  libreto.push({ texto, quien, antes });
+  if (!decir.ocupado) soltar();
 }
+function soltar() {
+  const linea = libreto.shift();
+  if (!linea) return;
+  const { texto, quien, antes } = linea, el = $("#frase");
+  decir.ocupado = true; antes?.();
+  $("#dialogo").hidden = false; $("#dialogo").classList.remove("listo"); $("#quien").textContent = quien;
+  el.textContent = "";
+  // él habla de verdad; quien pregunta desde las gradas solo murmura
+  let conVoz = false;
+  if (quien === "Don Bigotes") { if (!PREGUNTAS.some((p, i) => VOZ[i] && texto.endsWith(p))) conVoz = Habla.hablar(texto); }
+  else S.balbuceo(texto.length, 1.25);
+  let i = 0, fin = 0;
+  const paso = conVoz ? 58 : 40, inicio = performance.now();
+  clearInterval(decir.reloj);
+  decir.reloj = setInterval(() => {
+    const debe = decir.todo ? texto.length : Math.min(texto.length, Math.floor((performance.now() - inicio) / paso));
+    if (debe > i) { i = debe; el.textContent = texto.slice(0, i); }
+    S.radio(conVoz && Habla.hablando());
+    if (quien === "Don Bigotes" && (i < texto.length || Habla.hablando()) && presentador.pose === "quieto") presentador.hacer("habla", 0.5);
+    if (i < texto.length || Habla.hablando()) return;
+    $("#dialogo").classList.add("listo");
+    fin ||= performance.now() + (decir.todo ? 150 : Math.min(2600, 700 + texto.length * 12));
+    if (performance.now() < fin) return;
+    clearInterval(decir.reloj); decir.reloj = null; decir.ocupado = decir.todo = false; soltar();
+  }, 40);
+}
+function enmudecerLibreto() { libreto = []; clearInterval(decir.reloj); decir.reloj = null; decir.ocupado = decir.todo = false; Habla.callar(); S.radio(false); }
+$("#dialogo").addEventListener("click", () => { if (decir.ocupado) { decir.todo = true; Habla.callar(); } });
 // nada nuevo empieza mientras él siga escribiendo o hablando: primero que termine, y un respiro
 function cuandoCalle(minimo, hacer) {
   let vueltas = 0;
-  const mirar = () => { if ((decir.reloj || Habla.hablando()) && vueltas++ < 60) despues(0.4, mirar); else despues(1.1, hacer); };
+  const mirar = () => { if ((decir.ocupado || libreto.length) && vueltas++ < 200) despues(0.4, mirar); else despues(0.5, hacer); };
   despues(minimo, mirar);
 }
 
@@ -532,11 +561,13 @@ function presentar() {
   fase = "presenta"; lugar = "plato"; tCorte = 0; ponerLibre(false); $("#camara").hidden = true; ponerla(PUERTA.x, PUERTA.z, 1.57);
   $("#saltar").hidden = false; $("#vumetro").hidden = false;
   $("#cartel").hidden = false; S.callar(); S.cortinilla(); despues(2.6, () => ($("#cartel").hidden = true));
-  despues(0.5, () => { decir("Buenas noches. Son las 22:10 y esto es… 22.10."); plato.celebrar(2.4, "aplauso"); S.aplaudir(2.2); });
-  despues(3.2, () => { decir("Esta noche tengo una invitada que no usa plantillas para nada."); presentador.hacer("picardia", 2.5); S.reir(); plato.celebrar(2, "risa"); });
-  despues(5.8, () => { decir(e.presenta); presentador.hacer(e.seria ? "sorpresa" : "intriga", 3); S.asombro(); plato.celebrar(1.8, "ooh"); });
-  despues(7.8, () => { decir("Con ustedes… ¡Emilia!"); presentador.hacer("senala", 2); S.redoble(1.4); despues(1.4, () => S.ovacion(2.5)); });
-  despues(9.2, entrar);
+  despues(0.5, () => {
+    decir("Buenas noches. Son las 22:10 y esto es… 22.10.", undefined, () => { plato.celebrar(2.4, "aplauso"); S.aplaudir(2.2); });
+    decir("Esta noche tengo una invitada que no usa plantillas para nada.", undefined, () => { presentador.hacer("picardia", 2.5); S.reir(); plato.celebrar(2, "risa"); });
+    decir(e.presenta, undefined, () => { presentador.hacer(e.seria ? "sorpresa" : "intriga", 3); S.asombro(); plato.celebrar(1.8, "ooh"); });
+    decir("Con ustedes… ¡Emilia!", undefined, () => { presentador.hacer("senala", 2); S.redoble(1.4); });
+    cuandoCalle(1, () => { S.ovacion(2.5); entrar(); });
+  });
 }
 function entrar() {
   const e = ENTRADAS[entrada], total = e.tomas.reduce((a, t) => a + t[0], 0);
@@ -570,10 +601,10 @@ function sentarse() {
   $("#saltar").hidden = true; $("#grito").hidden = $("#flash").hidden = true; $("#vumetro").hidden = false;
   presentador.atender({ x: SOFA.x });
   decir("Bienvenida, Emilia. Póngase cómoda, que el sofá casi no muerde. Aquí se pregunta, se contesta y, si las gradas se ponen intensas, también preguntan ellas.");
-  despues(7.5, () => preguntar(0));
+  preguntar(0);
 }
 $("#saltar").onclick = () => {
-  tareas = []; tramos.length = 0; S.callar(); Habla.callar(); $("#anuncio").hidden = $("#gradas").hidden = true; plato.tenir(); document.body.classList.remove("cine");
+  tareas = []; tramos.length = 0; S.callar(); enmudecerLibreto(); $("#anuncio").hidden = $("#gradas").hidden = true; plato.tenir(); document.body.classList.remove("cine");
   $("#cartel").hidden = true; sentarse();
 };
 
@@ -606,9 +637,11 @@ const OIDAS = ["(se ajusta el monóculo y escucha hasta el final)", "(manda call
 function preguntar(i, antes = "") {
   const repite = i === n && antes;
   n = i;
-  decir((antes ? antes + " " : "") + PREGUNTAS[n]);
-  voz?.pause(); if (VOZ[n]) { voz = new Audio(VOZ[n]); voz.play().catch(() => {}); }
-  $("#responder").hidden = false; $("#numero").textContent = `${n + 1} / ${PREGUNTAS.length}`;
+  if (antes) decir(antes); else decir(ENTRADILLAS[n]);
+  $("#responder").hidden = true;
+  // la hoja para contestar aparece cuando le toca: con la pregunta ya en pantalla
+  decir(PREGUNTAS[n], undefined, () => { voz?.pause(); if (VOZ[n]) { voz = new Audio(VOZ[n]); voz.play().catch(() => {}); } $("#responder").hidden = false; });
+  $("#numero").textContent = `${n + 1} / ${PREGUNTAS.length}`;
   $("#texto").value = ""; audio = null; $("#escucha").hidden = true; largoAntes = 0;
   if (!repite) { desde = tiempo; borrados = 0; intentos = 0; }
 }
@@ -629,11 +662,15 @@ $("#responder").onsubmit = (ev) => {
   mover(r.sube);
   ella.interes = 1; ella.hacer("habla", 2.2);
   const eco = audio ? OIDAS[n % OIDAS.length] : ECOS[n % ECOS.length](cita(texto));
+  // mientras él repite lo que oyó, Claude piensa la réplica (y la pregunta de las gradas, si toca)
+  const pensado = audio || !texto ? null : IA.pedir({ pregunta: PREGUNTAS[n], respuesta: texto, quien: GRADAS[n]?.quien ?? "", anteriores: dudas.slice(0, -1).map((d, i) => ({ pregunta: d.pregunta, respuesta: respuestas[i]?.texto })) });
+  gradaPensada = null;
   decir(eco); gesticular(["intriga", "ceja", "picardia", "sorpresa"][n % 4], 2.4);
   despues(1.1, () => { const [sonido, gesto] = [[S.asombro, "ooh"], [S.reir, "risa"], [S.ternura, "ooh"], [() => S.aplaudir(1.8), "aplauso"]][n % 4]; sonido(); plato.celebrar(1.8, gesto); });
-  cuandoCalle(2.2, () => {
-    const m = REMATES[r.tema ?? "otro"] ?? REMATES.otro;
-    decir(m.lineas[nivel()]); gesticular(m.cara, 4);
+  cuandoCalle(2.2, async () => {
+    const m = REMATES[r.tema ?? "otro"] ?? REMATES.otro, ia = await pensado;
+    gradaPensada = ia?.gradas ?? null;
+    decir(ia?.replica ?? m.lineas[nivel()]); gesticular(m.cara, 4);
     plato.celebrar(3, m.publico, 0.5 + nivel() * 0.4);
     ({ risa: () => { S.reir(); S.aplaudir(1.2); }, ooh: S.ternura, aplauso: () => S.aplaudir(2.5), fiesta: () => S.ovacion(3.5), flashes: () => { S.asombro(); S.aplaudir(1.8); }, abucheo: S.ooh })[m.publico]();
     ella.hacer({ pena: "pena", picante: "pena", secreto: "piensa", risa: "risa", plano: "piensa", usted: "saludo" }[r.tema] ?? "aplauso", 2.2);
@@ -692,7 +729,8 @@ function animarPedestal(dt) {
   preguntona.position.y = 0.9 + Math.abs(Math.sin(tiempo * 5)) * 0.05; preguntona.rotation.z = Math.sin(tiempo * 2.5) * 0.04;
 }
 function desdeLasGradas(seguir) {
-  const g = GRADAS[n], panel = $("#gradas"), fila = panel.querySelector("div");
+  const previas = respuestas.map((x) => x.texto), ultima = previas.pop();
+  const g = gradaPensada ? { ...GRADAS[n], ...gradaPensada } : gradasSegun(GRADAS[n], ultima, previas.reverse(), cita), panel = $("#gradas"), fila = panel.querySelector("div");
   anunciar("Motín en las gradas", "El público toma la palabra", g.quien + " ya levantó la pata y no piensa bajarla.", () => {
     publicoHasta = tiempo + 600; tCorte = 0; plato.celebrar(2, "ooh"); S.ooh(); subirPedestal(g.gato);
     decir(g.pregunta, g.quien); $("#responder").hidden = true;
@@ -751,6 +789,11 @@ function despedir() {
       if (r.audio) { const a = document.createElement("audio"); a.controls = true; a.src = r.audio; fila(PREGUNTAS[i], a); } else fila(PREGUNTAS[i], r.texto);
     });
     for (const x of extras) fila(x.titulo, x.texto);
+    // el episodio completo, para quien la invitó
+    const episodio = {};
+    respuestas.forEach((r, i) => (episodio[`${i + 1}. ${PREGUNTAS[i]}`] = r.audio ? "(contestó con un audio, que no viaja en el correo)" : r.texto));
+    extras.forEach((x, i) => (episodio[`Además ${i + 1}. ${x.titulo}`] = x.texto));
+    enviarCorreo("22.10 · Lo que respondió Emilia", episodio).then((llego) => ($("#envio").textContent = llego ? "Sus respuestas ya van en camino." : "Sin señal: se enviarán cuando vuelva a abrir esta página."));
     const mejor = respuestas.reduce((a, b) => (!a || b.sube > a.sube ? b : a), null);
     revista($("#revista canvas"), look, mejor?.frase ?? "Vine, me senté y casi no me mordió el sofá.", nivel());
     const duda = mayor(dudas.filter((d) => d.peso > 4));
@@ -852,3 +895,17 @@ render.setAnimationLoop((ahora) => { const dt = Math.min(0.05, (ahora - antes) /
 $("#carga").hidden = true; $("#entrar").disabled = false;
 // para probar sin esperar
 window.SHOW = { show, llegada, mundo, mira(g, a = 0) { apuntar(g, a); }, ir(x, z) { destino = { x, z }; }, usar, get donde() { return [lugar, ella.raiz.position.x, ella.raiz.position.z]; }, evento(n) { fase = "entrevista"; lugar = "plato"; sentarse(); tareas = []; return eventos[n](); }, avanzar(s) { for (let i = 0; i < s * 20; i++) avanzar(0.05); pintar(); }, get fase() { return fase; }, get tension() { return leer(); } };
+
+// el reto se contesta abajo: el cuadro de Don Bigotes se sube para que no lo tape
+{
+  const hoja = $("#gradas"), cuadro = $("#dialogo");
+  const acomodar = () => {
+    cuadro.style.transform = "";
+    if (hoja.hidden || cuadro.hidden || !hoja.classList.contains("abajo")) return;
+    const sobra = cuadro.getBoundingClientRect().bottom - hoja.getBoundingClientRect().top + 10;
+    if (sobra > 0) cuadro.style.transform = `translateY(${-sobra}px)`;
+  };
+  const vigia = new ResizeObserver(acomodar); vigia.observe(hoja); vigia.observe(cuadro);
+}
+
+IA.lista.then((si) => { if (si) $("#responder").insertAdjacentHTML("beforeend", '<small class="aviso-ia">Lo que escriba viaja a Claude (Anthropic) para que Don Bigotes le conteste.</small>'); });

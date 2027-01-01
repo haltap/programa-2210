@@ -3,7 +3,7 @@ import { espejar } from "./espejo.js";
 import { colgarCartel } from "./posters.js";
 import { colgarPotro } from "./potros.js";
 import { pegarNotas } from "./notas.js";
-import { percheroBarra } from "./enseres.js";
+import { percheroBarra, banderines } from "./enseres.js";
 import { cielo as cieloNocturno, torres } from "./ciudad.js";
 import * as THREE from "three";
 import { toon, brillo, pieza, caja, bola, tubo, lienzo, tapiz, tablas, ajedrez } from "./tinta.js";
@@ -177,19 +177,19 @@ export function crearPlato(escena) {
     colgarCartel(camerino, 7, 0.72, X - 4.15, 1.85, 0.4, Math.PI / 2);
     colgarCartel(camerino, 8, 0.72, X + 4.15, 1.9, -0.9, -Math.PI / 2);
     colgarPotro(camerino, 0, 0.82, X + 2.25, 1.9, 3.36, Math.PI);
-    colgarPotro(camerino, 1, 0.66, X - 4.15, 1.85, 1.9, Math.PI / 2);
-    colgarPotro(camerino, 2, 0.66, X + 4.15, 1.9, 1.9, -Math.PI / 2);
-    pegarNotas(camerino, 22, [[X - 1.5, 1.62, 3.37, Math.PI], [X - 4.17, 1.42, -0.5, Math.PI / 2], [X - 4.17, 2.02, 2.75, Math.PI / 2], [X + 4.17, 1.38, 2.62, -Math.PI / 2]]);
+    colgarPotro(camerino, 1, 0.66, X - 4.15, 1.85, -0.38, Math.PI / 2);
+    colgarPotro(camerino, 2, 0.66, X + 4.15, 1.9, 1.72, -Math.PI / 2);
+    pegarNotas(camerino, 22, [[X - 1.5, 1.62, 3.37, Math.PI], [X - 4.17, 1.42, -0.5, Math.PI / 2], [X - 4.17, 1.05, 3.1, Math.PI / 2], [X + 4.17, 1.38, 2.62, -Math.PI / 2]]);
     // perchero con vestidos y sombreros
     const PZ = 3.05;
     percheroBarra(camerino, camerino, X + 0.4, PZ, 1.6, 0, 0, 5);
+    banderines(camerino, X, 3.3, 3.33, Math.PI, 8); banderines(camerino, X - 4.13, 3.2, 0.5, Math.PI / 2, 5.4); banderines(camerino, X + 4.13, 3.2, 0.5, -Math.PI / 2, 5.4);
     for (const [x, col] of [[-0.5, 0x2a1830], [0.5, 0x8a4430], [1.2, 0x2c543e]]) { tubo(camerino, 0.17, 0.17, 0.03, col, X + x, 2.62, 3.22); tubo(camerino, 0.09, 0.11, 0.14, col, X + x, 2.7, 3.22); }
     // diván, mesita con ramo y tarjeta, maleta y bombillas
     caja(camerino, 1.5, 0.3, 0.62, VINO, X - 2.5, 0.33, 2.9); caja(camerino, 1.5, 0.5, 0.16, 0x6a1c34, X - 2.5, 0.68, 3.18); bola(camerino, 0.16, 0xd8a840, X - 3.05, 0.6, 2.95).scale.set(1, 0.7, 0.8);
     tubo(camerino, 0.3, 0.3, 0.04, MADERA, X + 2.4, 0.62, 2.7); tubo(camerino, 0.04, 0.12, 0.6, ORO, X + 2.4, 0.31, 2.7); tubo(camerino, 0.08, 0.05, 0.2, 0x3a5a8a, X + 2.4, 0.74, 2.7);
     for (let i = 0; i < 14; i++) bola(camerino, 0.06, [0xc8486a, 0xe8e0d0, 0xff9ac0, 0xd8a840][i % 4], X + 2.4 + Math.sin(i * 2.4) * 0.15, 0.94 + (i % 4) * 0.055, 2.7 + Math.cos(i * 2.4) * 0.11, 0.01);
     plano(camerino, 0.3, 0.19, letrero("Rómpase una pata", 360, 228, "#27245a", "#f0e6d0", 38), X + 2.22, 0.75, 2.45, Math.PI);
-    caja(camerino, 0.7, 0.42, 0.28, 0x8a4430, X + 3.4, 0.21, 2.95); caja(camerino, 0.72, 0.06, 0.3, 0xc9a44c, X + 3.4, 0.3, 2.95, 0.006);
     for (let i = 0; i <= 30; i++) { const x = X - 3.9 + i * 0.26, y = 3.38 - Math.abs(Math.sin(i * 0.63)) * 0.2, col = [0xffd890, 0xff9ac0, 0xa8c8ff][i % 3]; bola(camerino, 0.028, ORO, x, y, 3.3, 0.004).material = brillo(col); halo(camerino, x, y, 3.24, 0.18, col, 0.55); }
     sombra(camerino, X - 2.5, 2.9, 1.9, 0.9, 0.045); charco(camerino, X, 2.4, 3, 2, 0xffb0c8, 0.05, 0.18);
     // candil
@@ -311,7 +311,7 @@ export function crearPlato(escena) {
   for (const z of [0.45, 1.75]) { caja(plato, 6.6, 0.02, 0.03, ORO, -7.4, 0.1, z, 0); for (let i = 0; i < 6; i++) { const x = -10 + i * 1.15; halo(plato, x, 0.14, z, 0.26, 0xffb860, 0.6); } }
   // barra de café con su barista
   caja(plato, 0.7, 1.05, 2.8, 0x74391c, 8.2, 0.52, 2.8); caja(plato, 0.84, 0.08, 2.94, 0xa86a34, 8.2, 1.08, 2.8);
-  empleado(plato, "produccion", 1.35, 8.85, 0.3, 2.6).rotation.y = -Math.PI / 2;
+  empleado(plato, "produccion", 1.35, 9.08, 0.3, 2.6).rotation.y = -Math.PI / 2;
   for (let i = 0; i < 4; i++) { tubo(plato, 0.06, 0.05, 0.12, [0xece8e0, 0xc8486a][i % 2], 8.05, 1.18, 1.8 + i * 0.55); tubo(plato, 0.18, 0.18, 0.08, 0x7a1e38, 7.35, 0.75, 1.8 + i * 0.7); tubo(plato, 0.03, 0.12, 0.7, ORO, 7.35, 0.36, 1.8 + i * 0.7); }
   plano(plato, 1.9, 0.52, letrero("CAFÉ Y MIGAJAS", 620, 170, "#8af0e0", "#0e1c20", 62), 9.4, 2.15, 2.8, -Math.PI / 2);
   actor(plato, 5, 1.15, 7.35, 0.4, 3.9);

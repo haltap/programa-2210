@@ -103,6 +103,7 @@
     <form id="responder" hidden>
       <textarea id="texto" rows="2" aria-label="Su respuesta" placeholder="Confiese aquí, con su mejor letra…"></textarea>
       <audio id="escucha" controls hidden></audio>
+      <small class="aviso-ia">Lo que conteste le llega por correo a quien la invitó. Los audios no salen de su teléfono.</small>
       <div class="fila"><small id="numero"></small><button type="button" id="grabar" class="claro"></button><button id="enviar"></button></div>
     </form>
   </div>
@@ -113,7 +114,7 @@
       <button id="cerrar"></button></header>
     <figure class="hoja" data-es="revista" id="revista"><canvas width="600" height="800"></canvas><button id="bajar"></button></figure>
     <div class="hoja" data-es="director" hidden><div id="blooper"></div></div>
-    <div class="hoja" data-es="respuestas" hidden><dl></dl><div class="fila paginas"><button id="antes"></button><small id="pagina"></small><button id="despues"></button></div><p><small>Versión de prueba: todavía no se envía nada.</small></p></div>
+    <div class="hoja" data-es="respuestas" hidden><dl></dl><div class="fila paginas"><button id="antes"></button><small id="pagina"></small><button id="despues"></button></div><p><small id="envio">Enviando sus respuestas…</small></p></div>
   </section>
 
   <div id="girar" role="alert"><div class="telefono"></div><b>Gire su teléfono</b><span>El 22.10 se transmite en horizontal.</span></div>

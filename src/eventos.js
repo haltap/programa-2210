@@ -1,4 +1,5 @@
 // Entre preguntas no salta un menú: un empleado trae al estudio el objeto, y se juega sobre el escenario.
+import { enviar } from "./correo.js";
 import * as THREE from "three";
 import { toon, brillo, pieza, caja, tubo, lienzo } from "./tinta.js";
 import { empleado } from "./personal.js";
@@ -150,8 +151,9 @@ export function crearEventos(escenario, decir, celebrar = () => {}) {
     caja(sobre, 0.085, 0.085, 0.015, 0xb8263c, 0, -0.01, 0.02, 0.008).rotation.z = Math.PI / 4;
     await traer(g);
     decir("Por una sola vez, el interrogado soy yo. Escriba y selle.");
-    const r = await elegir("Su pregunta para quien la invitó", ["Dejarla en el buzón"], "Lo que quiera saber…");
+    const r = await elegir("Su pregunta para quien la invitó", ["Sellar y enviar"], "Lo que quiera saber…");
     await durante(1.2, (k) => { sobre.position.set(0, 1.46 + Math.sin(k * Math.PI) * 0.5 - suave(k) * 0.54, 0.08 + Math.sin(k * Math.PI) * 0.3); sobre.rotation.y = k * Math.PI * 4; sobre.scale.setScalar(1 - k * 0.6); });
+    if (r.texto) enviar("22.10 · Emilia le dejó una carta", { "Su carta": r.texto });
     sobre.visible = false; S.asombro(); celebrar(1.8, "ooh"); decir("Sellada. Se entrega después del programa.");
     await durante(2.4); await llevar(g);
     return { titulo: "Emilia pregunta", texto: r.texto || "Se la guarda para decirla en persona.", sube: r.texto ? 8 : 0 };

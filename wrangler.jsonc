@@ -1,6 +1,7 @@
 {
   "name": "programa-2210",
   "compatibility_date": "2026-12-17",
+  "main": "worker/index.js",
   "build": { "command": "node scripts/build.mjs" },
-  "assets": { "directory": "./dist" }
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] }
 }

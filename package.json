@@ -1,0 +1,6 @@
+{
+  "name": "programa-2210",
+  "private": true,
+  "type": "module",
+  "dependencies": { "@anthropic-ai/sdk": "^1.25.0" }
+}

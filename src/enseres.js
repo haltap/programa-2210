@@ -123,3 +123,113 @@ export function armadura(g, fijo, x, y, z, ry = 0) {
   const m = lamina(0.76, 1.52, coraza); m.position.set(x, y + 0.84, z); m.rotation.y = ry; g.add(m);
   caja(fijo, 0.42, 0.09, 0.62, NOGAL, x, y + 0.045, z, 0.012); caja(fijo, 0.34, 0.03, 0.54, ORO, x, y + 0.1, z, 0.006);
 }
+
+/* ---------- puerta de camerino pintada: medio punto, sol art decó, tableros y zócalo de latón ---------- */
+const PUERTAS = new Map();
+export function hojaPuerta(color, dentro = false) {
+  const clave = color + "-" + dentro;
+  if (PUERTAS.has(clave)) return PUERTAS.get(clave);
+  const base = new THREE.Color(color), tono = (k) => "#" + base.clone().multiplyScalar(k).getHexString();
+  const t = lienzo(388, 912, (c, W, H) => {
+    const forma = (d, col, w = 6) => { const p = new Path2D(d); c.fillStyle = col; c.fill(p); c.lineWidth = w; c.strokeStyle = T; c.lineJoin = "round"; c.stroke(p); return p; };
+    const linea = (d, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = "round"; c.stroke(new Path2D(d)); };
+    c.fillStyle = tono(1); c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 90; i++) { const x = (i * 83) % W; linea(`M${x} 0C${x + 14} 260 ${x - 14} 600 ${x + (i % 7) * 3} ${H}`, i % 3 ? "#00000026" : "#ffffff14", 2 + (i % 3)); }
+    linea(`M6 6H${W - 6}V${H - 6}H6Z`, T, 12); linea(`M24 24H${W - 24}V${H - 24}H24Z`, "#d8ac4c", 6);
+    // tablero de arriba, en medio punto, con su sol
+    const arco = forma("M52 390V190C52 30 336 30 336 190V390Z", tono(0.62), 9); linea("M68 374V192C68 54 320 54 320 192V374Z", "#d8ac4c", 5);
+    c.save(); c.clip(arco); for (let i = 0; i <= 12; i++) { const a = Math.PI + (i / 12) * Math.PI; linea(`M194 262L${194 + Math.cos(a) * 190} ${262 + Math.sin(a) * 190}`, i % 2 ? "#e8c05070" : "#fff0c040", i % 2 ? 9 : 4); } c.restore();
+    if (!dentro) { let d = ""; for (let i = 0; i < 10; i++) { const a = (i / 10) * 6.283 - Math.PI / 2, r = i % 2 ? 30 : 74; d += `${i ? "L" : "M"}${194 + Math.cos(a) * r} ${262 + Math.sin(a) * r}`; } forma(d + "Z", "#f0c850", 7); linea("M178 236L192 214", "#fff8d8", 7); }
+    else { // por dentro: tarjetas de admiradores clavadas y un «mucha suerte»
+      for (const [x, y, a, col] of [[112, 178, -0.14, "#f4ecdc"], [200, 158, 0.1, "#f0c0c8"], [150, 268, 0.05, "#c8e0f0"], [230, 270, -0.12, "#f8d8a0"]]) { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = col; c.fillRect(0, 0, 66, 78); c.lineWidth = 4; c.strokeStyle = T; c.strokeRect(0, 0, 66, 78); c.fillStyle = "#b8283c"; c.beginPath(); c.arc(33, 8, 6, 0, 7); c.fill(); for (let k = 0; k < 3; k++) linea(`M10 ${30 + k * 15}h${46 - k * 8}`, "#3a2430", 3); c.restore(); }
+      c.fillStyle = "#ffe6a0"; c.textAlign = "center"; c.font = '700 46px "Caveat", cursive'; c.fillText("¡mucha suerte!", 194, 130, 240); }
+    // cinturón y rombos
+    forma("M44 414H344V474H44Z", tono(0.5), 6); for (const x of [104, 194, 284]) forma(`M${x} 422L${x + 22} 444L${x} 466L${x - 22} 444Z`, "#d8ac4c", 4);
+    for (const x of [52, 204]) { forma(`M${x} 498H${x + 132}V770H${x}Z`, tono(0.66), 8); linea(`M${x + 16} 514H${x + 116}V754H${x + 16}Z`, "#d8ac4c", 4); linea(`M${x + 66} 540L${x + 96} 634L${x + 66} 728L${x + 36} 634Z`, "#e8c05090", 5); }
+    forma("M40 796H348V876H40Z", "#b8904a", 7); for (const x of [56, 332]) for (const y of [812, 860]) { c.beginPath(); c.arc(x, y, 5, 0, 7); c.fillStyle = T; c.fill(); }
+    linea("M60 818L150 812M78 850L120 848", "#fff0c090", 5);
+    forma("M316 420H356V520H316Z", "#c9a44c", 5); c.beginPath(); c.arc(336, 494, 7, 0, 7); c.fillStyle = T; c.fill();
+    // sombra de tinta y tramado hacia el canto de las bisagras
+    const s = c.createLinearGradient(0, 0, W, 0); s.addColorStop(0, "#0000007a"); s.addColorStop(0.35, "#00000000"); c.fillStyle = s; c.fillRect(0, 0, W, H);
+    c.strokeStyle = "#00000055"; c.lineWidth = 2; for (let y = -80; y < H; y += 13) { c.beginPath(); c.moveTo(8, y + 70); c.lineTo(62, y); c.stroke(); }
+  });
+  PUERTAS.set(clave, t); return t;
+}
+
+/* ---------- adornos: banderines y florero sobre su pedestal ---------- */
+let tiras = null;
+export function banderines(g, x, y, z, ry, largo) {
+  tiras ??= lienzo(1024, 160, (c) => {
+    const alto = (u) => 14 + Math.sin(u * Math.PI) * 44;
+    c.strokeStyle = T; c.lineWidth = 6; c.beginPath(); for (let i = 0; i <= 64; i++) c.lineTo(i * 16, alto((i % 32) / 32)); c.stroke();
+    ["#b8283c", "#e8c050", "#2a7a78", "#e9dfc4", "#7a3a8a", "#d86a8a"].concat(["#b8283c", "#e8c050", "#2a7a78", "#e9dfc4", "#7a3a8a", "#d86a8a"]).forEach((col, i) => {
+      const px = 8 + i * 85, py = alto(((px + 32) % 512) / 512);
+      c.beginPath(); c.moveTo(px, py); c.lineTo(px + 66, py); c.lineTo(px + 33, py + 84); c.closePath(); c.fillStyle = col; c.fill(); c.lineWidth = 5; c.stroke();
+      c.fillStyle = "#00000035"; c.beginPath(); c.moveTo(px + 33, py); c.lineTo(px + 66, py); c.lineTo(px + 33, py + 84); c.fill();
+    });
+  });
+  const n = Math.max(1, Math.round(largo / 2.6));
+  for (let i = 0; i < n; i++) { const m = lamina(largo / n, (largo / n) * 0.156, tiras); const u = -largo / 2 + (largo / n) * (i + 0.5); m.position.set(x + Math.cos(ry) * u, y, z - Math.sin(ry) * u); m.rotation.y = ry; g.add(m); }
+}
+let ramo = null;
+export function florero(g, fijo, x, y, z) {
+  ramo ??= lienzo(256, 256, (c) => {
+    c.lineCap = "round";
+    for (let i = 0; i < 16; i++) { const a = -1.25 + (i / 15) * 2.5; c.strokeStyle = "#1c4a32"; c.lineWidth = 7; c.beginPath(); c.moveTo(128, 250); c.quadraticCurveTo(128 + Math.sin(a) * 40, 170, 128 + Math.sin(a) * (70 + (i % 3) * 20), 150 - Math.cos(a) * (50 + (i % 4) * 18)); c.stroke(); }
+    for (let i = 0; i < 12; i++) { const a = -1.2 + (i / 11) * 2.4, fx = 128 + Math.sin(a) * (62 + (i % 3) * 24), fy = 142 - Math.cos(a) * (46 + (i % 4) * 20), col = ["#c8304c", "#e9dfc4", "#e8a030", "#d86a9a"][i % 4];
+      for (let p = 0; p < 6; p++) { c.beginPath(); c.arc(fx + Math.cos(p * 1.047) * 14, fy + Math.sin(p * 1.047) * 14, 12, 0, 7); c.fillStyle = col; c.fill(); c.strokeStyle = T; c.lineWidth = 4; c.stroke(); }
+      c.beginPath(); c.arc(fx, fy, 10, 0, 7); c.fillStyle = "#4a2410"; c.fill(); c.stroke(); }
+  });
+  caja(fijo, 0.34, 0.06, 0.34, NOGAL, x, y + 0.03, z, 0.008); tubo(fijo, 0.07, 0.11, 0.72, CAOBA, x, y + 0.42, z, 0.008); caja(fijo, 0.32, 0.05, 0.32, ORO, x, y + 0.8, z, 0.008);
+  tubo(fijo, 0.13, 0.07, 0.24, 0x2a6a78, x, y + 0.945, z, 0.01); tubo(fijo, 0.135, 0.135, 0.025, ORO, x, y + 1.07, z, 0.004);
+  for (const a of [0, Math.PI / 2]) { const m = lamina(0.62, 0.62, ramo); m.position.set(x, y + 1.33, z); m.rotation.y = a + 0.4; g.add(m); }
+}
+
+/* ---------- puertas con cuerpo: largueros, tableros biselados, arco moldurado, estrella y herrajes de bulto ---------- */
+let veta = null;
+const vetaPuerta = () => {
+  if (veta) return veta;
+  veta = lienzo(256, 512, (c, W, H) => {
+    c.fillStyle = "#e6e0dc"; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 120; i++) { const x = (i * 53) % W; c.strokeStyle = i % 4 ? "#3a1c1038" : "#ffffff70"; c.lineWidth = 1 + (i % 3); c.beginPath(); c.moveTo(x, 0); c.bezierCurveTo(x + 12, H * 0.3, x - 14, H * 0.65, x + (i % 9) - 4, H); c.stroke(); }
+    for (const [x, y] of [[60, 120], [190, 330], [110, 430]]) for (let r = 4; r < 22; r += 5) { c.strokeStyle = "#3a1c1048"; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y, r * 0.6, r * 1.7, 0, 0, 7); c.stroke(); }
+  });
+  veta.wrapS = veta.wrapT = THREE.RepeatWrapping;
+  return veta;
+};
+const bisel = (forma, fondo = 0.018) => new THREE.ExtrudeGeometry(forma, { depth: fondo, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.022, bevelSegments: 1, curveSegments: 14 });
+const rect = (w, h) => { const s = new THREE.Shape(); s.moveTo(-w / 2, -h / 2); s.lineTo(w / 2, -h / 2); s.lineTo(w / 2, h / 2); s.lineTo(-w / 2, h / 2); s.closePath(); return s; };
+const maderas = new Map();
+export function puertaRelieve(hoja, color) {
+  if (!maderas.has(color)) { const base = new THREE.Color(color); maderas.set(color, [1.12, 0.62].map((k) => toon("#" + base.clone().multiplyScalar(k).getHexString(), vetaPuerta()))); }
+  const [clara, honda] = maderas.get(color), oro = toon(ORO), laton = toon(LATON), sombra = toon(0x160a0e);
+  const pon = (geo, mat, x, y, z, lado, borde = 0.005) => { const m = pieza(geo, mat, { x, y, z: lado * z, borde, padre: hoja }); if (lado < 0) m.rotation.y = Math.PI; return m; };
+  pieza(new THREE.BoxGeometry(0.97, 2.28, 0.05), honda, { borde: 0.012, padre: hoja });
+  for (const lado of [-1, 1]) {
+    // el marco de la hoja sobresale; los tableros quedan hundidos y biselados
+    for (const x of [-0.425, 0.425]) pon(new THREE.BoxGeometry(0.12, 2.28, 0.034), clara, x, 0, 0.04, lado);
+    for (const [y, h] of [[1.085, 0.11], [-0.04, 0.17], [-1.04, 0.2]]) pon(new THREE.BoxGeometry(0.73, h, 0.032), clara, 0, y, 0.039, lado);
+    pon(new THREE.BoxGeometry(0.09, 0.89, 0.03), clara, 0, -0.52, 0.038, lado);
+    for (const x of [-0.205, 0.205]) { pon(bisel(rect(0.23, 0.72)), clara, x, -0.53, 0.026, lado);
+      const rombo = new THREE.Shape(); rombo.moveTo(0, 0.2); rombo.lineTo(0.065, 0); rombo.lineTo(0, -0.2); rombo.lineTo(-0.065, 0); rombo.closePath(); pon(bisel(rombo, 0.008), laton, x, -0.53, 0.05, lado, 0.003); }
+    // tablero de arriba en medio punto, con moldura dorada
+    const arco = new THREE.Shape(); arco.moveTo(-0.27, 0); arco.lineTo(0.27, 0); arco.lineTo(0.27, 0.6); arco.absarc(0, 0.6, 0.27, 0, Math.PI, false); arco.closePath();
+    pon(bisel(arco), clara, 0, 0.1, 0.026, lado);
+    pon(new THREE.TorusGeometry(0.325, 0.02, 8, 28, Math.PI), oro, 0, 0.7, 0.05, lado);
+    for (const x of [-0.325, 0.325]) pon(new THREE.BoxGeometry(0.04, 0.62, 0.032), oro, x, 0.39, 0.048, lado);
+    pon(new THREE.BoxGeometry(0.69, 0.04, 0.036), oro, 0, 0.07, 0.05, lado);
+    for (const x of [-0.39, 0.39]) for (const y of [1.085, -0.04, -1.04]) pon(new THREE.SphereGeometry(0.022, 8, 6), oro, x, y, 0.062, lado, 0.003);
+    // placa de latón abajo y pomo torneado con su escudo
+    pon(new THREE.BoxGeometry(0.7, 0.13, 0.014), laton, 0, -1.04, 0.062, lado);
+    pon(new THREE.BoxGeometry(0.075, 0.2, 0.014), oro, 0.4, -0.08, 0.064, lado);
+    pon(new THREE.CylinderGeometry(0.018, 0.022, 0.06, 10).rotateX(Math.PI / 2), laton, 0.4, -0.05, 0.095, lado);
+    pon(new THREE.SphereGeometry(0.052, 14, 10), oro, 0.4, -0.05, 0.135, lado, 0.007);
+    pon(new THREE.CircleGeometry(0.013, 10), sombra, 0.4, -0.15, 0.073, lado, 0);
+  }
+  return { oro, laton };
+}
+export function estrellaPuerta(hoja, lado, y = 0.64) {
+  const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = (i / 10) * 6.283 + Math.PI / 2, r = i % 2 ? 0.065 : 0.16; s[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); } s.closePath();
+  const m = pieza(bisel(s, 0.022), toon(0xf0c850), { y, z: lado * 0.056, borde: 0.005, padre: hoja }); if (lado < 0) m.rotation.y = Math.PI;
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.283, r = 0.205; pieza(new THREE.BoxGeometry(0.012, i % 2 ? 0.05 : 0.08, 0.008), toon(ORO), { x: Math.cos(a) * r, y: y + Math.sin(a) * r, z: lado * 0.062, borde: 0, padre: hoja }).rotation.z = a - Math.PI / 2; }
+}

@@ -83,8 +83,33 @@ let ultimoBalbuceo = 0;
 export function balbuceo(letras = 30, tono = 1, fuerza = 0.07) {
   if (!ctx || ctx.currentTime < ultimoBalbuceo) return;
   ultimoBalbuceo = ctx.currentTime + 1.6;
-  poner("maullido" + (1 + Math.floor(Math.random() * 3)), { ritmo: tono * azar(0.92, 1.1), fuerza: fuerza * 5 });
+  const f = fuerza * 5, voz = VOCES[(turno = (turno + 1 + Math.floor(Math.random() * 3)) % VOCES.length)];
+  voz(tono * azar(0.9, 1.12), f);
 }
+
+// voz de gato hecha en el momento: un tono con «boca» (filtro) que se abre o se cierra, y temblor opcional
+function voz(ini, dura, alturas, { fuerza = 0.2, boca = 1400, cierra = boca, tipo = "sawtooth", temblor = 0, hondo = 0.9 } = {}) {
+  const t = ctx.currentTime + ini, o = ctx.createOscillator(), filtro = ctx.createBiquadFilter(), g = ctx.createGain(), pulso = ctx.createGain();
+  o.type = tipo; o.frequency.setValueAtTime(alturas[0], t);
+  alturas.slice(1).forEach((h, i) => o.frequency.linearRampToValueAtTime(h, t + (dura * (i + 1)) / (alturas.length - 1)));
+  filtro.type = "bandpass"; filtro.Q.value = 2.2; filtro.frequency.setValueAtTime(boca, t); filtro.frequency.linearRampToValueAtTime(cierra, t + dura);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(fuerza, t + Math.min(0.06, dura / 4)); g.gain.setTargetAtTime(0.0001, t + dura * 0.7, dura / 9);
+  if (temblor) { const l = ctx.createOscillator(), n = ctx.createGain(); l.type = "square"; l.frequency.value = temblor; n.gain.value = hondo / 2; pulso.gain.value = 1 - hondo / 2; l.connect(n).connect(pulso.gain); l.start(t); l.stop(t + dura); }
+  o.connect(filtro).connect(pulso).connect(g).connect(salida); o.start(t); o.stop(t + dura + 0.05);
+}
+const maullidoGrabado = (k, f) => poner("maullido" + (1 + Math.floor(Math.random() * 3)), { ritmo: k, fuerza: f });
+export const ronroneo = (k = 1, f = 0.35) => { if (!ctx) return; for (let i = 0; i < 2; i++) voz(i * 0.75, 0.65, [52 * k, 58 * k, 50 * k], { fuerza: f * (i ? 0.8 : 1), boca: 180, cierra: 150, temblor: 25 * k, hondo: 1 }); };
+const VOCES = [
+  maullidoGrabado,
+  (k, f) => ronroneo(k, f),
+  (k, f) => { voz(0, 0.12, [520 * k, 900 * k], { fuerza: f * 0.5, temblor: 28 }); voz(0.14, 0.18, [640 * k, 1150 * k], { fuerza: f * 0.55, temblor: 30 }); }, // trino: «prrr-uí»
+  (k, f) => { voz(0, 0.9, [150 * k, 190 * k, 120 * k], { fuerza: f * 0.45, boca: 500, cierra: 300, temblor: 19, hondo: 0.7 }); }, // gruñido bajito
+  (k) => { soplo(0, 0.55, 5200 * k, 0.28); soplo(0.02, 0.4, 2600 * k, 0.16); }, // bufido
+  (k, f) => { for (let i = 0; i < 6; i++) voz(i * 0.075, 0.045, [760 * k, 520 * k], { fuerza: f * 0.35, boca: 2200, tipo: "square" }); }, // castañeteo: «ek-ek-ek»
+  (k, f) => voz(0, 1.1, [380 * k, 620 * k, 560 * k, 300 * k], { fuerza: f * 0.45, boca: 900, cierra: 1900 }), // «miaaau» largo y quejón
+  (k, f) => voz(0, 0.22, [700 * k, 980 * k, 760 * k], { fuerza: f * 0.4, boca: 1800, cierra: 1200, tipo: "triangle" }), // «mip» cortito
+];
+let turno = 0;
 // un foco que chisporrotea antes de fallar
 export const chispa = () => { if (!ctx) return; for (let i = 0; i < 7; i++) soplo(Math.random() * 0.7, 0.03, 5200, 0.14); nota(100, 0, 0.8, 0.04, "sawtooth", 96); };
 // el rumor del estudio: gente de verdad conversando, que crece al acercarse
@@ -140,4 +165,19 @@ export function musica(estilo, s = 10) {
   const tema = temas[estilo] ?? temas.alegre;
   for (let i = 0; i * tema.paso < s; i++) tema.f(i, i * tema.paso);
   salida = real;
+}
+
+// el aire de radio antigua bajo la voz de Don Bigotes: siseo fino y chasquidos, solo mientras habla
+let estatica = null;
+export function radio(si) {
+  if (!ctx) return;
+  if (!estatica) {
+    if (!si) return;
+    const n = ctx.sampleRate * 4, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * 0.16 + (Math.random() > 0.9993 ? (Math.random() * 2 - 1) * 2.4 : 0);
+    const s = ctx.createBufferSource(), filtro = ctx.createBiquadFilter(); estatica = ctx.createGain();
+    s.buffer = b; s.loop = true; filtro.type = "bandpass"; filtro.frequency.value = 2100; filtro.Q.value = 0.7; estatica.gain.value = 0;
+    s.connect(filtro).connect(estatica).connect(salida); s.start();
+  }
+  estatica.gain.setTargetAtTime(si ? 0.11 : 0, ctx.currentTime, si ? 0.04 : 0.2);
 }

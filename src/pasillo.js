@@ -5,7 +5,7 @@ import { halo, sombra, charco, polvo } from "./efectos.js";
 import { colgarCartel } from "./posters.js";
 import { espejar } from "./espejo.js";
 import { pegarNotas } from "./notas.js";
-import { relojPie, percheroBarra } from "./enseres.js";
+import { relojPie, percheroBarra, puertaRelieve, estrellaPuerta, banderines } from "./enseres.js";
 import { empleado } from "./personal.js";
 import { platica } from "./senas.js";
 import { fusionar } from "./fusionar.js";
@@ -81,7 +81,7 @@ export function crearPasillo(grupo, X, animables) {
   }
 
   /* arcos que marcan la profundidad */
-  for (const dx of [-8.5, -3.6, 0.9, 4.1, 7.3]) {
+  for (const dx of [-9.15, -3.6, 0.9, 4.1, 7.3]) {
     for (const k of [-1, 1]) {
       caja(fijo, 0.22, 3.1, 0.2, 0x4a2a3e, X + dx, 1.55, k * 1.56, 0.02);
       caja(fijo, 0.3, 0.14, 0.26, ORO, X + dx, 0.07, k * 1.55, 0.012); caja(fijo, 0.3, 0.1, 0.26, ORO, X + dx, 2.5, k * 1.55, 0.012);
@@ -104,20 +104,14 @@ export function crearPasillo(grupo, X, animables) {
     caja(fijo, 1.28, 0.12, 0.18, ORO, x, 2.38, z + k * 0.04, 0.012);
     const eje = new THREE.Group(); eje.position.set(x - 0.49, 1.16, z + k * 0.03); grupo.add(eje);
     const hoja = new THREE.Group(); hoja.position.x = 0.49; eje.add(hoja);
-    caja(hoja, 0.97, 2.28, 0.05, color, 0, 0, 0, 0.012);
-    for (const y of [0.55, -0.15, -0.8]) caja(hoja, 0.7, y > 0 ? 0.62 : 0.5, 0.02, 0x2a1018, 0, y, -k * 0.035, 0.008);
-    bola(hoja, 0.045, ORO, 0.36, -0.12, -k * 0.07, 0.008);
-    for (const [y, h] of [[0.55, 0.62], [-0.15, 0.5], [-0.8, 0.5]]) { // molduras en relieve alrededor de cada tablero
-      for (const d of [-1, 1]) { caja(hoja, 0.74, 0.035, 0.05, LATON_M, 0, y + d * h / 2, -k * 0.045, 0.006); caja(hoja, 0.035, h, 0.05, LATON_M, d * 0.36, y, -k * 0.045, 0.006); }
-    }
-    caja(hoja, 0.9, 0.16, 0.03, LATON_M, 0, -1.04, -k * 0.045, 0.006); caja(hoja, 0.09, 0.22, 0.02, ORO, 0.36, -0.14, -k * 0.045, 0.005);
-    for (const y of [-0.85, 0, 0.85]) caja(hoja, 0.05, 0.14, 0.04, ORO, -0.47, y, -k * 0.04, 0.005);
+    // de bulto por las dos caras: la del pasillo con su estrella
+    puertaRelieve(hoja, color); estrellaPuerta(hoja, -k);
+    for (const y of [-0.85, 0, 0.85]) caja(hoja, 0.05, 0.14, 0.07, ORO, -0.47, y, 0, 0.005);
     for (const [y, w] of [[2.48, 1.4], [2.55, 1.52]]) caja(fijo, w, 0.07, 0.22, y > 2.5 ? ORO : CAOBA, x, y, z + k * 0.02, 0.01);
     for (const d of [-0.57, 0.57]) caja(fijo, 0.18, 0.2, 0.2, CAOBA, x + d, 0.1, z + k * 0.02, 0.012);
-    const estrella = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 + Math.PI / 2, r = i % 2 ? 0.055 : 0.13; estrella[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); }
-    const e = new THREE.Mesh(new THREE.ShapeGeometry(estrella), brillo(0xe8c050)); e.position.set(0, 0.62, -k * 0.065); e.rotation.y = k > 0 ? Math.PI : 0; hoja.add(e);
     pega(1.12, 0.3, new THREE.MeshBasicMaterial({ map: letrero(nombre, 520, 140, "#ffd890", "#21170f", 56) }), x, 2.72, z - k * 0.07, k > 0 ? Math.PI : 0);
     halo(grupo, x, 2.72, z - k * 0.2, 1.3, 0xffb060, 0.25); charco(grupo, x, k * 0.9, 1.2, 1.1, 0xffb060, 0.03, 0.3);
+    fusionar(hoja, true);
     const id = puertasDe(X).find((p) => p.x === x).id; hojas.push({ eje, id, k, abierta: 0 });
   };
   const lista = puertasDe(X);
@@ -135,8 +129,8 @@ export function crearPasillo(grupo, X, animables) {
   }
   // señalización de la casa
   const aviso = (texto, x, k, y, w = 0.9, color = "#ffd890", fondo = "#2b130d") => pega(w, w * 0.27, new THREE.MeshBasicMaterial({ map: letrero(texto, 520, 140, color, fondo, 58) }), X + x, y, k * 1.55, k > 0 ? Math.PI : 0);
-  aviso("SOLO PERSONAL AUTORIZADO", -8.5, -1, 2.1); aviso("PISO 3 · CAMERINOS", -8.5, 1, 2.45, 1.25, "#f4ecdc", "#271a0f"); aviso("SILENCIO · AL AIRE", 7.6, 1, 2.45, 1.15, "#ff6a7a");
-  aviso("UTILERÍA →", 2.4, -1, 2.62, 0.8, "#f7e2d0", "#271a0f");
+  aviso("SOLO PERSONAL AUTORIZADO", -7.75, -1, 2.1); aviso("PISO 3 · CAMERINOS", -8.52, 1, 2.45, 0.96, "#f4ecdc", "#271a0f"); aviso("SILENCIO · AL AIRE", 8.2, 1, 2.45, 1.15, "#ff6a7a");
+  aviso("UTILERÍA →", 1.42, -1, 2.4, 0.8, "#f7e2d0", "#271a0f");
 
   // foco rojo de «al aire»
   const alAire = bola(grupo, 0.09, 0xff3a4a, X + 9.15, 3.08, 0, 0.012); alAire.material = brillo(0xff3a4a);
@@ -146,14 +140,14 @@ export function crearPasillo(grupo, X, animables) {
   colgarCartel(grupo, 9, 0.62, X - 2.9, 1.9, -1.58, 0);
   colgarCartel(grupo, 10, 0.62, X + 2.9, 1.9, 1.58, Math.PI);
   colgarCartel(grupo, 16, 0.56, X - 4.0, 1.9, 1.58, Math.PI);
-  colgarCartel(grupo, 17, 0.56, X + 6.6, 1.95, -1.58, 0);
-  for (const [dx, k] of [[-0.6, 1], [4.6, -1]]) {
+  colgarCartel(grupo, 17, 0.56, X + 6.0, 1.95, -1.58, 0);
+  for (const [dx, k] of [[-0.6, 1], [5.3, -1]]) {
     caja(fijo, 0.62, 1.1, 0.04, ORO, X + dx, 1.85, k * 1.6, 0.01);
     espejar(pega(0.52, 1.0, new THREE.MeshBasicMaterial({ color: 0xb8a8d0 }), X + dx, 1.85, k * 1.575, k > 0 ? Math.PI : 0));
     halo(grupo, X + dx, 2.5, k * 1.45, 0.7, 0xffd890, 0.4);
   }
 
-  pegarNotas(grupo, 17, [[X - 7.35, 1.55, -1.575, 0], [X - 4.7, 1.38, 1.575, Math.PI], [X + 0.35, 1.72, -1.575, 0], [X + 3.25, 1.34, 1.575, Math.PI], [X + 5.9, 1.62, -1.575, 0]]);
+  pegarNotas(grupo, 17, [[X - 7.35, 1.55, -1.575, 0], [X - 4.7, 1.38, 1.575, Math.PI], [X + 0.35, 1.72, -1.575, 0], [X + 3.25, 1.34, 1.575, Math.PI], [X + 6.75, 1.32, -1.575, 0]]);
 
   /* portales entre tramo y tramo */
   for (const dx of [-6.05, -0.1, 4.75]) {
@@ -171,7 +165,7 @@ export function crearPasillo(grupo, X, animables) {
   tubo(fijo, 0.09, 0.09, 0.44, 0xc82838, X - 8.75, 0.55, 1.5, 0.012); tubo(fijo, 0.03, 0.05, 0.1, HIERRO, X - 8.75, 0.83, 1.5, 0.006);
   cartela(["ESCALERA DE SERVICIO", "no dejar pelucas"], 0.7, 0.34, X - 8.6, 1.9, 1.64, Math.PI);
   // tramo de las estrellas: mesitas con lámpara y flores, y sillas de espera
-  for (const [dx, k] of [[-3.6, -1], [-0.75, -1]]) {
+  for (const [dx, k] of [[-3.6, -1], [-1.7, -1]]) {
     const x = X + dx, z = k * 1.36;
     caja(fijo, 0.5, 0.05, 0.34, 0x8a5a30, x, 0.72, z, 0.01); for (const d of [-0.2, 0.2]) tubo(fijo, 0.022, 0.014, 0.7, CAOBA, x + d, 0.36, z, 0.004);
     tubo(fijo, 0.05, 0.07, 0.03, ORO, x - 0.12, 0.76, z, 0.006); tubo(fijo, 0.012, 0.012, 0.24, ORO, x - 0.12, 0.88, z, 0); tubo(fijo, 0.07, 0.13, 0.13, 0xe8c878, x - 0.12, 1.04, z, 0.01).material = brillo(0xe8c878); halo(grupo, x - 0.12, 1.04, z - k * 0.1, 0.9, 0xffb860, 0.6);
@@ -179,21 +173,20 @@ export function crearPasillo(grupo, X, animables) {
   }
   // tramo de producción: casilleros, tablero de escaleta, carrito de café y guiones
   for (let i = 0; i < 3; i++) { const x = X + 0.95 + i * 0.36; caja(fijo, 0.34, 1.7, 0.28, [0x3a6a70, 0x7a3a44, 0x6a6a44][i], x, 0.87, 1.47, 0.014); for (const y of [1.45, 1.53, 1.61]) caja(fijo, 0.2, 0.02, 0.02, HIERRO, x, y, 1.32, 0); bola(fijo, 0.022, ORO, x + 0.1, 0.95, 1.31, 0.004); cartela([["PELUSA", "VINILO", "CURITA"][i]], 0.24, 0.08, x, 1.25, 1.322, Math.PI); }
-  caja(fijo, 1.16, 0.82, 0.04, 0x8a5a30, X + 3.6, 1.75, -1.62, 0.012);
-  cartela(["ESCALETA DE HOY", "22:10  bienvenida", "22:25  ruleta", "22:40  llamada en vivo", "NO comerse el atrezo"], 1.04, 0.72, X + 3.6, 1.75, -1.595, 0);
+  caja(fijo, 0.62, 0.82, 0.04, 0x8a5a30, X + 3.66, 1.75, -1.62, 0.012);
+  cartela(["ESCALETA DE HOY", "22:10  bienvenida", "22:25  ruleta", "22:40  llamada en vivo", "NO comerse el atrezo"], 0.56, 0.72, X + 3.66, 1.75, -1.595, 0);
   { const x = X + 3.9, z = 1.38; caja(fijo, 0.7, 0.05, 0.38, 0x8a8494, x, 0.78, z, 0.01); caja(fijo, 0.66, 0.04, 0.34, 0x8a8494, x, 0.34, z, 0.006); for (const d of [-0.32, 0.32]) { tubo(fijo, 0.015, 0.015, 0.76, 0x8a8494, x + d, 0.4, z, 0.004); bola(fijo, 0.04, HIERRO, x + d, 0.04, z, 0.004); }
     tubo(fijo, 0.1, 0.11, 0.26, 0xd8dce8, x - 0.18, 0.94, z, 0.01); for (let i = 0; i < 4; i++) tubo(fijo, 0.04, 0.032, 0.09, i % 2 ? 0xf4ecdc : 0xc8486a, x + 0.03 + i * 0.09, 0.85, z - 0.06, 0.005); for (let i = 0; i < 4; i++) caja(fijo, 0.24, 0.012, 0.3, 0xf4ecdc, x + 0.1, 0.37 + i * 0.013, z, 0.004).rotation.y = i * 0.2; }
   // tramo del estudio: estuches de gira, cables enrollados, bandeja de cables y micrófonos
   for (const [dx, y, w, h, col] of [[7.0, 0.22, 0.62, 0.44, 0x17131e], [7.05, 0.6, 0.48, 0.3, 0x2a2638], [8.5, 0.28, 0.5, 0.56, 0x17131e]]) { caja(fijo, w, h, 0.36, col, X + dx, y, -1.42, 0.012); for (const d of [-1, 1]) { caja(fijo, 0.035, h + 0.02, 0.38, 0xc8ccd8, X + dx + d * (w / 2 - 0.02), y, -1.42, 0); } caja(fijo, w, 0.025, 0.38, 0xc8ccd8, X + dx, y + h / 2 - 0.03, -1.42, 0); }
   for (const [dx, y] of [[7.7, 1.7], [8.15, 1.55]]) { for (const r of [0.19, 0.14]) pieza(new THREE.TorusGeometry(r, 0.022, 6, 22), toon(HIERRO), { x: X + dx, y, z: 1.56, borde: 0.006, padre: fijo }); caja(fijo, 0.05, 0.1, 0.1, 0xe8c050, X + dx, y + 0.2, 1.58, 0.004); }
   for (const k of [-1, 1]) { caja(fijo, 4.4, 0.04, 0.22, HIERRO, X + 7.1, 2.98, k * 1.52, 0.006); for (const [d, col] of [[-0.05, 0x8a1c34], [0.02, 0x1e4a8a], [0.08, 0x17131e]]) tubo(fijo, 0.018, 0.018, 4.4, col, X + 7.1, 3.02, k * 1.52 + d, 0).rotation.z = Math.PI / 2; }
-  cartela(["SILENCIO", "estudio en vivo"], 0.66, 0.34, X + 6.9, 2.05, -1.64, 0, "#2a100a", "#ff8a96");
+  cartela(["SILENCIO", "estudio en vivo"], 0.66, 0.34, X + 8.2, 2.05, -1.64, 0, "#2a100a", "#ff8a96");
   // cada tramo con su temperatura, y cada puerta con su seña
   for (const [dx, col, f] of [[-8, 0xffa850, 0.34], [-3.2, 0xffb860, 0.28], [2.3, 0xe89030, 0.26], [7.2, 0xffc070, 0.32]]) { charco(grupo, X + dx, 0, 2.8, 3, col, 0.035, f); for (const k of [-1, 1]) halo(grupo, X + dx, 2.9, k * 1.4, 1.5, col, f); }
   tubo(fijo, 0.17, 0.15, 0.1, 0xe8c050, X - 5.2, 3.02, -1.5, 0.01); for (let i = 0; i < 5; i++) tubo(fijo, 0.001, 0.035, 0.12, 0xe8c050, X - 5.34 + i * 0.07, 3.12, -1.44, 0.004);
   
   for (let i = 0; i <= 8; i++) { const x = X + 1.92 + i * 0.17; bola(grupo, 0.035, [0xe89030, 0xfff0c0, 0xffc050][i % 3], x, 3.0 - Math.abs(Math.sin(i * 0.8)) * 0.1, -1.54, 0.004).material = brillo([0xe89030, 0xfff0c0, 0xffc050][i % 3]); }
-  for (let i = 0; i < 12; i++) bola(fijo, 0.03 + (i % 3) * 0.015, [0xe8c050, 0x2a6ac8, 0xc82848, 0x2c9a6a][i % 4], X + 5.0 + ((i * 37) % 13) * 0.1, 0.1 + ((i * 53) % 25) * 0.11, 1.59, 0).scale.z = 0.25;
 
   /* trastos de teatro */
   // reloj de pie detenido a las 22:10
@@ -203,19 +196,16 @@ export function crearPasillo(grupo, X, animables) {
   // perchero de vestuario
   percheroBarra(grupo, fijo, X + 4.3, 1.32, 1.15, 0, 0, 2);
   // baúles de gira apilados
-  for (const [dx, y, w, h, z, col] of [[-6.2, 0.21, 0.6, 0.42, 1.36, 0x2e3a5a], [-6.18, 0.57, 0.46, 0.3, 1.36, 0x6a3420], [7.9, 0.24, 0.78, 0.48, -1.28, 0x3a2438], [7.95, 0.62, 0.5, 0.28, -1.28, 0x2e5a56], [1.5, 0.18, 0.56, 0.36, -1.34, 0x5a2a3a]]) {
+  for (const [dx, y, w, h, z, col] of [[-6.75, 0.21, 0.6, 0.42, -1.36, 0x2e3a5a], [-6.73, 0.57, 0.46, 0.3, -1.36, 0x6a3420], [7.9, 0.24, 0.78, 0.48, -1.28, 0x3a2438], [7.95, 0.62, 0.5, 0.28, -1.28, 0x2e5a56], [1.5, 0.18, 0.56, 0.36, -1.34, 0x5a2a3a]]) {
     caja(fijo, w, h, 0.4, col, X + dx, y, z, 0.018);
     for (const d of [-1, 1]) caja(fijo, 0.05, h + 0.02, 0.42, ORO, X + dx + d * (w / 2 - 0.08), y, z, 0.006);
   }
   // teléfono de pared, banca, plantas y escalera
   caja(fijo, 0.3, 0.46, 0.14, 0x17131e, X + 1.9, 1.45, 1.52, 0.014); tubo(fijo, 0.05, 0.05, 0.34, 0x17131e, X + 1.9, 1.74, 1.46, 0.012).rotation.z = Math.PI / 2; bola(fijo, 0.08, ORO, X + 1.9, 1.48, 1.43, 0.008).scale.z = 0.3;
   caja(fijo, 1.1, 0.09, 0.34, MADERA, X - 3.6, 0.44, 1.38, 0.014); for (const d of [-0.45, 0.45]) caja(fijo, 0.08, 0.4, 0.28, CAOBA, X - 3.6 + d, 0.2, 1.38, 0.008); caja(fijo, 0.4, 0.12, 0.28, VINO, X - 3.75, 0.55, 1.38, 0.012);
-  for (const [dx, z] of [[-8.4, 1.25], [-8.4, -1.25], [8.4, 1.25], [4.1, -1.35]]) { tubo(fijo, 0.16, 0.11, 0.34, 0x8a4430, X + dx, 0.17, z); for (let i = 0; i < 8; i++) bola(fijo, 0.14, i % 2 ? 0x2c543e : 0x24463a, X + dx + Math.sin(i * 2.3) * 0.13, 0.45 + (i % 4) * 0.14, z + Math.cos(i * 1.7) * 0.08, 0.014).scale.set(0.5, 1.5, 0.45); }
+  for (const [dx, z] of [[-8.4, 1.25], [-8.4, -1.25], [8.4, 1.25], [3.62, -1.28]]) { tubo(fijo, 0.16, 0.11, 0.34, 0x8a4430, X + dx, 0.17, z); for (let i = 0; i < 8; i++) bola(fijo, 0.14, i % 2 ? 0x2c543e : 0x24463a, X + dx + Math.sin(i * 2.3) * 0.13, 0.45 + (i % 4) * 0.14, z + Math.cos(i * 1.7) * 0.08, 0.014).scale.set(0.5, 1.5, 0.45); }
   for (const d of [-0.22, 0.22]) tubo(fijo, 0.025, 0.025, 2.3, MADERA, X + 6.9 + d, 1.12, 1.42, 0.008).rotation.x = 0.16;
   for (let i = 0; i < 6; i++) caja(fijo, 0.44, 0.035, 0.07, MADERA, X + 6.9, 0.28 + i * 0.34, 1.24 + i * 0.055, 0.006);
-  // reflectores de pie
-  for (const [dx, z] of [[-1.1, 1.3], [7, -1.3]]) { for (const a of [0, 2.1, 4.2]) tubo(fijo, 0.012, 0.012, 0.9, 0x17131e, X + dx + Math.cos(a) * 0.14, 0.4, z + Math.sin(a) * 0.14, 0.004).rotation.set(Math.sin(a) * 0.3, 0, -Math.cos(a) * 0.3); tubo(fijo, 0.015, 0.015, 0.9, 0x8a8494, X + dx, 1.2, z, 0.004); tubo(fijo, 0.16, 0.1, 0.22, 0x17131e, X + dx, 1.74, z, 0.014).rotation.x = z > 0 ? -1.2 : 1.2; halo(grupo, X + dx, 1.72, z - Math.sign(z) * 0.16, 0.8, 0xfff0c0, 0.45); }
-
   /* un toque tétrico: telarañas, papeles tirados, una mirada en lo oscuro */
   const tela = dibujo(128, 128, (c) => { c.strokeStyle = "#e6d9ceaa"; c.lineWidth = 1.5; for (let i = 0; i <= 5; i++) { const a = (i / 5) * 1.571; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a) * 124, Math.sin(a) * 124); c.stroke(); } for (let r = 22; r < 120; r += 19) { c.beginPath(); for (let i = 0; i <= 5; i++) { const a = (i / 5) * 1.571; c[i ? "quadraticCurveTo" : "moveTo"](...(i ? [Math.cos(a - 0.16) * r * 0.84, Math.sin(a - 0.16) * r * 0.84] : []), Math.cos(a) * r, Math.sin(a) * r); } c.stroke(); } });
   for (const [dx, k] of [[-6.86, -1], [-3.46, 1], [1.04, -1], [4.24, 1], [7.44, -1]]) pega(0.75, 0.75, tela, X + dx + 0.35, 2.68, k * 1.55, k < 0 ? 0 : Math.PI);
@@ -224,7 +214,7 @@ export function crearPasillo(grupo, X, animables) {
   const ojos = pega(0.34, 0.12, dibujo(96, 32, (c) => { for (const x of [22, 74]) { c.fillStyle = "#ffd040"; c.beginPath(); c.ellipse(x, 16, 16, 11, 0, 0, 7); c.fill(); c.fillStyle = "#1d160f"; c.fillRect(x - 2, 7, 4, 18); } }), X + 7.9, 0.93, -1.08);
 
   /* el equipo: unos chismean, otros cargan cosas */
-  const turno = [["limpieza", -6.15, 1.12, 1.0], ["produccion", 0.15, -1.15, 1.0], ["seguridad", 7.9, 0.95, 1.08], ["vestuario", -2.9, -1.2, 1.0], ["tecnica", 5, -1.22, 1.02], ["limpieza", 1.2, 1.15, 0.98]]
+  const turno = [["limpieza", -6.15, 1.12, 1.0], ["produccion", 0.15, -1.15, 1.0], ["seguridad", 7.9, 0.95, 1.08], ["vestuario", -2.9, -1.2, 1.0], ["tecnica", 5, -1.22, 1.02], ["limpieza", 1.2, 0.92, 0.98]]
     .map(([rol, dx, z, alto]) => { const m = empleado(grupo, rol, alto, X + dx, 0, z); m.userData.sombra = sombra(grupo, X + dx, z, 0.62, 0.4, 0.03); return m; });
   const charlas = [
     platica(grupo, [[X - 6.15, 1.42, 1.12], [X - 2.9, 1.42, -1.2]], [[0, "¿Ya llegó?"], [1, "Ya. Y viene guapa."], [0, "Aviso al jefe."]], 3.2),

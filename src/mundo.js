@@ -21,7 +21,7 @@ const muebles = (X) => [ // lo que comparten los cuartos de los artistas
 const PROPIOS = {
   miaurcury: (X) => [caja(X - 4.3, X - 2.1, -3.5, -2.1), poste(X + 2.9, -3.3, 0.45), poste(X + 5.2, -2.3, 0.45)],
   gatlish: (X) => [caja(X - 4.5, X - 1.3, -2.6, -1.5), poste(X - 3.9, 4.6, 0.55), poste(X + 0.6, 5.1, 0.55)],
-  badgatito: (X) => [caja(X - 4.7, X - 2.1, 4.3, 5.1)],
+  badgatito: (X) => [caja(X - 5.9, X - 3.3, 4.3, 5.1)],
   taller: (X) => [caja(X - 0.8, X + 0.8, -3.6, -2.8), poste(X - 3.2, -2.2, 0.4), poste(X + 3.2, -2.2, 0.4), poste(X - 5.2, 2.6, 0.35)],
 };
 const camerino = (() => {
@@ -100,7 +100,7 @@ export function crearMundo({ plato, alas, llegada, S, pedirLlave }) {
         // todo el piso menos el hueco de la escalera
         pisos.push(caja(E + 1.05, E + 9.7, ESC.z1 + 0.05, Z - 0.3), caja(E + 1.05, E + 9.7, -Z + 0.3, ESC.z0 - 0.05), caja(E + 6.6, E + 9.7, ESC.z0 - 0.05, ESC.z1 + 0.05), caja(E + 1.05, E + 1.8, ESC.z0 - 0.05, ESC.z1 + 0.05));
         if (balcon > 0.6) pisos.push(caja(E + 9.5, E + 10.5, -0.82, 0.82));
-        pisos.push(caja(E + 10.25, E + 11.65, -2.05, 2.05));
+        pisos.push(caja(E + 10.25, E + 13.15, -3.6, 3.6));
         estorbos.push(...OBSTACULOS.arriba);
       }
     } else if (lugar === "pasillo") {

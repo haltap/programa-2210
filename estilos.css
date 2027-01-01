@@ -542,3 +542,4 @@ body.paseo #pasillo-menu button:disabled { opacity: .45; }
 .op .op-figura { height: min(68vh, 78vw); bottom: 8vh; }
 .op .op-figura canvas { inset: auto; left: -25%; bottom: 0; width: 150%; height: 130.6%; }
 .op.es-prensa .op-figura { height: min(52vh, 60vw); }
+.aviso-ia { display: block; text-align: center; font: 10px var(--maquina); color: #cdbfd8; opacity: .8; padding-top: 2px; }

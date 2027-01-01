@@ -69,11 +69,12 @@ function calle(g, fijo, vivos) {
   for (const k of [-1, 1]) muro(g, Z - 6.9, 11, "#3a3470", F + 0.005, 5.5, k * (6.9 + (Z - 6.9) / 2), Math.PI / 2);
   for (const z of [-7, -4.15, -1.62, 1.62, 4.15, 7]) { caja(fijo, 0.22, 10.4, 0.34, 0x8a84b0, F + 0.08, 5.2, z, 0.014); caja(fijo, 0.34, 0.34, 0.48, 0xb8a888, F + 0.1, 0.17, z, 0.012); caja(fijo, 0.34, 0.2, 0.46, ORO, F + 0.12, 3.4, z, 0.01);
     for (let i = 0; i < 3; i++) caja(fijo, 0.26, 0.5 - i * 0.1, 0.05, ORO, F + 0.14, 10.1 + i * 0.16, z + (i - 1) * 0.09, 0.006); }
-  for (const y of [3.55, 6.6, 9.95]) { caja(fijo, 0.34, 0.18, 14.4, 0x9a94c0, F + 0.12, y, 0, 0.012); caja(fijo, 0.4, 0.05, 14.5, ORO, F + 0.12, y + 0.12, 0, 0);
-    for (let i = -28; i <= 28; i++) caja(fijo, 0.14, 0.1, 0.12, 0x6a6490, F + 0.2, y - 0.14, i * 0.25, 0); }
+  for (const y of [3.55, 6.6, 9.95]) for (const [z, largo] of y === 6.6 ? [[-4.2, 6], [4.2, 6]] : [[0, 14.4]]) { // a la altura del balcón se corta en la puerta
+    caja(fijo, 0.34, 0.18, largo, 0x9a94c0, F + 0.12, y, z, 0.012); caja(fijo, 0.4, 0.05, largo + 0.1, ORO, F + 0.12, y + 0.12, z, 0);
+    for (let d = -largo / 2 + 0.2; d < largo / 2; d += 0.25) caja(fijo, 0.14, 0.1, 0.12, 0x6a6490, F + 0.2, y - 0.14, z + d, 0); }
   const LUCES = [1, 0, 0, 1, 0, 1, 1, 0, 0, 1];
   let v = 0;
-  for (const y of [5.05, 8.2]) for (const z of [-5.55, -2.9, 0, 2.9, 5.55]) {
+  for (const y of [5.05, 8.2]) for (const z of [-5.55, -2.9, 0, 2.9, 5.55]) { if (y > 8 && z === 0) { v++; continue; } // ahí va la puerta del balcón
     const prende = LUCES[v++];
     caja(fijo, 0.16, 1.62, 1.14, 0x14101e, F + 0.02, y, z, 0.014);
     plano(g, 0.9, 1.4, lienzo(90, 140, (c) => { const k = c.createLinearGradient(0, 0, 0, 140); k.addColorStop(0, prende ? "#ffe6a0" : "#2a3a6a"); k.addColorStop(1, prende ? "#c86a30" : "#0c1230"); c.fillStyle = k; c.fillRect(0, 0, 90, 140);
@@ -296,6 +297,10 @@ export function crearEdificio(escena) {
   const puertas = calle(g, fijo, vivos), auto = limusina(g, LIMO), lobby = vestibulo(g, fijo, vivos);
   Object.assign(lobby, segundo(g, fijo, vivos)); hueco(g, fijo);
   fusionar(fijo);
+  // también lo liso que quedó suelto (nada de eso se mueve)
+  const sueltas = new THREE.Group();
+  for (const o of [...g.children]) if (o.isMesh && o.material.isMeshToonMaterial && !o.material.map && !o.userData.vivo) sueltas.add(o);
+  g.add(sueltas); fusionar(sueltas);
   const luces = [[E + 5.4, 3.6, -0.4, 0xffb458, 15], [E + 4.4, 3, 5.6, 0xffa848, 11], [E + 5.4, 3, -6, 0xffa848, 9], [E + 5.4, 1.4, 7.6, 0xff8a30, 7], [E + 12.4, 3, 0, 0xffc480, 11], [E + 15, 4.6, -5, 0x9a7a50, 8],
     [E + 4, P2 + 2.4, 3, 0xffb050, 11], [E + 7, P2 + 2.4, -4.5, 0xffb050, 9], [E + 2, 3.4, -4, 0x5a3aff, 14], [E + 8.5, 3.4, 4.5, 0x7a40e0, 11]]
     .map(([x, y, z, col, f]) => { const l = new THREE.PointLight(col, f, 11, 1.5); l.position.set(x, y, z); l.visible = false; escena.add(l); return l; });

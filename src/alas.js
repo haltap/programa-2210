@@ -1,5 +1,5 @@
 // Las alas de artistas: cuatro camerinos amplios con su parodia gatuna, sus broncas y sus secretos.
-import { percheroBarra } from "./enseres.js";
+import { percheroBarra, banderines, florero } from "./enseres.js";
 import { espejar } from "./espejo.js";
 import { aro, borde, platica } from "./senas.js";
 import * as THREE from "three";
@@ -156,7 +156,7 @@ const PROPIOS = {
     tubo(g, 0.3, 0.3, 0.1, 0x17141f, X + 3.7, 1.02, -3.0, 0.012); for (const d of [-0.22, 0.22]) bola(g, 0.13, 0x9ad870, X + 3.7 + d, 1.16, -3.0, 0.012);
   },
   badgatito(g, sala, X) {
-    const x = X - 3.4, z = 4.7; caja(g, 2.4, 1.05, 0.6, 0x7a4a28, x, 0.52, z, 0.022); caja(g, 2.6, 0.09, 0.76, 0xe8c050, x, 1.08, z, 0.012); for (let i = 0; i < 11; i++) tubo(g, 0.06, 0.06, 1, 0xa87838, x - 1.08 + i * 0.216, 0.52, z - 0.31, 0.006);
+    const x = X - 4.6, z = 4.7; caja(g, 2.4, 1.05, 0.6, 0x7a4a28, x, 0.52, z, 0.022); caja(g, 2.6, 0.09, 0.76, 0xe8c050, x, 1.08, z, 0.012); for (let i = 0; i < 11; i++) tubo(g, 0.06, 0.06, 1, 0xa87838, x - 1.08 + i * 0.216, 0.52, z - 0.31, 0.006);
     for (let i = 0; i < 24; i++) tubo(g, 0.012, 0.07, 0.5, 0xc8a048, x - 1.15 + i * 0.1, 2.5, z - 0.2, 0.004); caja(g, 2.5, 0.08, 0.7, 0x7a4a28, x, 2.78, z, 0.01); for (const d of [-1.18, 1.18]) tubo(g, 0.04, 0.04, 1.7, 0x7a4a28, x + d, 1.95, z, 0.006);
     for (const d of [-0.6, 0.4]) { tubo(g, 0.09, 0.06, 0.2, 0xffd860, x + d, 1.23, z - 0.1, 0.008); tubo(g, 0.001, 0.12, 0.06, 0xe05a70, x + d + 0.05, 1.42, z - 0.1, 0.005); }
     const tabla = bola(g, 0.5, 0xe05a70, X - 5.65, 1.35, 1.9, 0.02); tabla.scale.set(0.14, 2.6, 0.66); caja(g, 0.02, 2.2, 0.09, 0xf4ecdc, X - 5.56, 1.35, 1.9, 0);
@@ -167,7 +167,7 @@ const PROPIOS = {
     for (let i = 0; i < 9; i++) { const x = X - 5.3 + i * 0.22, h = 0.8 + (i % 3) * 0.25; const l = caja(g, 0.07, h, 0.9, [0xe9dfc4, 0x2a5a9a, 0x9a2a40, 0xd8a840][i % 4], x, h / 2, -3.2, 0.01); l.rotation.z = -0.16; }
     const x = X - 5.2, z = 2.6; tubo(g, 0.24, 0.17, 0.66, 0x2a5a9a, x, 0.33, z, 0.016); for (let i = 0; i < 9; i++) { const a = i * 2.4, px = x + Math.cos(a) * 0.26, pz = z + Math.sin(a) * 0.26, py = 1.15 + (i % 4) * 0.16; tubo(g, 0.012, 0.012, py - 0.6, 0x2c7a54, px, (py + 0.6) / 2, pz, 0); bola(g, 0.14, 0xf0b828, px, py, pz, 0.01).scale.x = 0.45; bola(g, 0.06, 0x5a3418, px + 0.06, py, pz, 0.005); }
     for (const y of [1.6, 2.3]) { caja(g, 0.3, 0.05, 1.8, 0x6a4a2a, X + 5.82, y, 1.9 + 0.9, 0.006); for (let i = 0; i < 9; i++) { tubo(g, 0.07, 0.07, 0.24, [0x9a2a40, 0x2a5a9a, 0xd8a840, 0x2c7a54][i % 4], X + 5.8, y + 0.15, 2.05 + i * 0.19, 0.008); tubo(g, 0.05, 0.05, 0.04, 0x8a8494, X + 5.8, y + 0.3, 2.05 + i * 0.19, 0.004); } }
-    for (const d of [-0.28, 0.28]) tubo(g, 0.03, 0.03, 2.6, 0x8a6a3a, X + d - 0.6, 1.3, 5.6, 0.006); for (let i = 1; i < 8; i++) caja(g, 0.56, 0.04, 0.05, 0x8a6a3a, X - 0.6, i * 0.32, 5.6, 0.004);
+    for (const d of [-0.28, 0.28]) tubo(g, 0.03, 0.03, 2.6, 0x8a6a3a, X + d + 4.75, 1.3, 5.75, 0.006); for (let i = 1; i < 8; i++) caja(g, 0.56, 0.04, 0.05, 0x8a6a3a, X + 4.75, i * 0.32, 5.75, 0.004);
     for (let i = 0; i < 40; i++) tubo(g, 0.04 + (i % 4) * 0.025, 0.05 + (i % 4) * 0.025, 0.012, [0x9a2a40, 0x2a5a9a, 0xd8a840, 0x2c7a54][i % 4], X + Math.sin(i * 2.4) * (1 + (i % 7) * 0.6), 0.02 + (i % 3) * 0.002, 1 + Math.cos(i * 1.7) * 3.4, 0);
   },
 };
@@ -219,7 +219,9 @@ export function crearAlas(escena, globo) {
     plano(g, 4.4, 0.55, letrero(a.nombre.toUpperCase(), 1024, 128, 52), X, 3.65, -3.9);
     for (const k of [-1, 1]) {
       const z = k < 0 ? -0.6 : 0.2, x = X + k * 5.93;
-      caja(g, 0.06, 1.7, 1.2, ORO, x, 1.9, z, 0.012); caja(g, 0.07, 1.54, 1.04, 0x3a3a6a, x - k * 0.02, 1.9, z, 0);
+      if (k < 0) continue; // a la izquierda ya está el espejo del tocador
+      caja(g, 0.06, 1.7, 1.2, ORO, x, 1.9, z, 0.012);
+      espejar(plano(g, 1.04, 1.54, null, x - k * 0.02, 1.9, z, -Math.PI / 2));
       for (let i = 0; i < 5; i++) for (const d of [-0.68, 0.68]) bola(g, 0.035, ORO, x - k * 0.06, 1.25 + i * 0.33, z + d, 0.004).material = brillo(0xffe8b0);
       halo(g, x - k * 0.2, 1.9, z, 1.6, 0xffd890, 0.25);
     }
@@ -227,6 +229,8 @@ export function crearAlas(escena, globo) {
     // sofá
     caja(g, 2.2, 0.4, 0.9, 0x3a2446, X + 4.4, 0.3, 0.9).rotation.y = -Math.PI / 2; caja(g, 2.2, 0.7, 0.24, 0x3a2446, X + 4.9, 0.8, 0.9).rotation.y = -Math.PI / 2;
     DECOR[a.id](g, X);
+    banderines(g, X - 5.9, 3.55, 1, Math.PI / 2, 9); banderines(g, X + 5.9, 3.55, 1, -Math.PI / 2, 9); banderines(g, X, 3.6, 5.9, Math.PI, 10.5);
+    for (const [fx, fz] of [[-3.75, 5.6], [-1.05, 5.6], [5.55, 5.55], [-5.55, -3.55]]) florero(g, g, X + fx, 0, fz);
     amueblar(g, X, a.id);
     // los artistas, grandes y activos
     const artistas = [a.poster, a.otro].filter((i) => i !== undefined).map((i, n, todos) => {

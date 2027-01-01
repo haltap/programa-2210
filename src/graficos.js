@@ -29,6 +29,7 @@ const ACABADO = {
 export function crearGraficos(render, escena, camara, principal) {
   render.toneMapping = THREE.NeutralToneMapping; render.toneMappingExposure = 1.06;
   render.shadowMap.enabled = true; render.shadowMap.type = THREE.PCFSoftShadowMap;
+  render.shadowMap.autoUpdate = false; // las sombras se recalculan un cuadro sí y otro no: no se nota y pesa la mitad
   if (principal) {
     principal.castShadow = true;
     const s = principal.shadow; s.mapSize.set(1024, 1024); s.radius = 4; s.bias = -0.0015; s.normalBias = 0.03;
@@ -66,6 +67,8 @@ export function crearGraficos(render, escena, camara, principal) {
     pintar() {
       const ahora = performance.now(), dt = ahora - antes; antes = ahora;
       if (cuadro++ % 90 === 0) repartir();
+      calidad.cuadro = cuadro;
+      render.shadowMap.needsUpdate = cuadro % 2 === 0 || cuadro < 10;
       if (cuadro > 120 && dt < 500) lento = Math.max(0, lento + (dt > 42 ? 1 : -1));
       if (lento > 40) { // primero se quitan sombras y reflejo de la calle; si aún cuesta, el acabado
         if (calidad.ligera) directo = true;
