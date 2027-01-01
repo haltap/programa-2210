@@ -45,7 +45,7 @@ ${T(690, 30, "Estudio principal", "t")}${T(686, 222, "piso de reloj · 22:10", "
 ${T(558, 296, "balcón", "c")}${T(822, 296, "balcón", "c")}${T(690, 446, "cinco gradas", "c")}${T(566, 200, "entrada", "c")}
 ${cota(30, 340, 160, 340, "9 m")}${cota(146, 28, 306, 28, "12 m")}${cota(180, 206, 304, 206, "18 m")}${cota(540, 484, 840, 484, "23 m")}
 <g class="marca"><circle class="onda" r="7"/><circle class="yo" r="7"/></g>
-${T(66, 62, "22.10", "t")}${T(66, 80, "planta baja", "c")}
+${T(66, 62, "22.10", "t")}${T(66, 80, "3.er piso", "c")}
 </svg>`;
 }
 

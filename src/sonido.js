@@ -26,7 +26,25 @@ export const reir = () => { if (!ctx) return; for (let v = 0; v < 7; v++) { cons
 export const ooh = () => { if (!ctx) return; for (let v = 0; v < 6; v++) nota(250 + v * 47, v * 0.05, 1.3, 0.035, "sine", 320 + v * 52); };
 export const redoble = (s = 1.4) => { if (!ctx) return; for (let i = 0; i < s * 22; i++) soplo(i / 22, 0.06, 260, 0.2 + i / 90); soplo(s, 0.8, 5000, 0.25); };
 export const cortinilla = () => { if (!ctx) return; [392, 494, 587, 784, 740, 587, 784].forEach((f, i) => { nota(f, i * 0.17, 0.35, 0.13); nota(f / 2, i * 0.17, 0.35, 0.09, "sine"); }); };
-export const paso = () => { if (ctx) soplo(0, 0.08, 180, 0.3); };
+// cada piso suena distinto bajo los zapatos
+const SUELOS = { calle: [420, 0.3], marmol: [1100, 0.26], madera: [240, 0.34], alfombra: [120, 0.2] };
+export const paso = (suelo = "madera") => { if (!ctx) return; const [f, v] = SUELOS[suelo] ?? SUELOS.madera; soplo(0, 0.08, f, v); if (suelo === "marmol") nota(1500, 0.01, 0.05, 0.015, "sine", 900); };
+export const puerta = () => { if (!ctx) return; nota(190, 0, 0.5, 0.05, "sawtooth", 120); soplo(0.5, 0.16, 140, 0.5); };
+export const reja = () => { if (!ctx) return; for (let i = 0; i < 9; i++) soplo(i * 0.09, 0.05, 2600 - i * 120, 0.16); soplo(0.85, 0.14, 220, 0.4); };
+export const motor = (s = 6) => { if (!ctx) return; nota(52, 0, s, 0.09, "sawtooth", 66); nota(104, 0, s, 0.03, "square", 118); for (let i = 0; i < s * 2; i++) soplo(i * 0.5, 0.06, 900, 0.07); nota(1320, s, 0.7, 0.07, "sine"); };
+// el murmullo del estudio: un rumor continuo que crece al acercarse
+let rumor = null;
+export function murmullo(fuerza) {
+  if (!ctx) return;
+  if (!rumor) {
+    const n = ctx.sampleRate * 3, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+    for (let i = 0, ola = 0; i < n; i++) { ola = ola * 0.96 + (Math.random() * 2 - 1) * 0.2; d[i] = ola * (0.6 + 0.4 * Math.sin((i / n) * Math.PI * 14) * Math.sin((i / n) * Math.PI * 6)); }
+    const s = ctx.createBufferSource(), filtro = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = b; s.loop = true; filtro.type = "bandpass"; filtro.frequency.value = 420; filtro.Q.value = 0.7; g.gain.value = 0;
+    s.connect(filtro).connect(g).connect(salida); s.start(); rumor = g;
+  }
+  rumor.gain.setTargetAtTime(fuerza * 0.5, ctx.currentTime, 0.4);
+}
 
 // música de cada entrada, hecha nota por nota
 let sonando = [];

@@ -40,7 +40,7 @@ function edificio() {
   // vecino de la derecha, con un cartel enorme
   poli([[690, 130], [960, 96], [960, 478], [690, 478]], grad(690, 0, 960, 0, "#241838", "#140e26"), L, 3);
   ladrillos(694, 136, 956, 470, 7);
-  rect(730, 176, 166, 240, "#0d0a14"); rect(734, 180, 158, 232, ORO); dibujarPoster(c, 3, 737, 183, 152);
+  rect(730, 176, 166, 240, "#0d0a14"); rect(734, 180, 158, 232, ORO); dibujarPoster(c, 2, 737, 183, 152);
   for (const x of [752, 813, 874]) { rect(x - 7, 160, 14, 8, "#6a5a48"); luz(x, 186, 44, "#ffd89055"); }
   // costados en perspectiva: el edificio tiene fondo
   poli([[34, 118], [96, 84], [96, 478], [34, 462]], grad(34, 0, 96, 0, "#1a0e1e", "#2c1628"), L, 3);

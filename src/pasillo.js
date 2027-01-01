@@ -2,16 +2,15 @@
 import * as THREE from "three";
 import { toon, brillo, pieza, caja, bola, tubo, lienzo, tapiz, tablas } from "./tinta.js";
 import { halo, sombra, charco, polvo } from "./efectos.js";
-import { colgar } from "./carteles.js";
-import { colgarObra } from "./parodias.js";
-import { actor } from "./elenco.js";
+import { colgarCartel } from "./posters.js";
+import { empleado } from "./personal.js";
 import { fusionar } from "./fusionar.js";
 
 const ORO = 0xc9a44c, VINO = 0x6c1e36, CAOBA = 0x3a1a22, MADERA = 0x6a3420;
 
 // de un extremo al otro: su camerino, cuatro de artistas, el equipo que chismea y el plató
 export const puertasDe = (X) => [
-  { id: "camerino", x: X - 8.7, z: 0, radio: 1.3, texto: "Entrar a su camerino" },
+  { id: "camerino", x: X - 7.2, z: 1.2, radio: 1.1, texto: "Entrar a su camerino" },
   { id: "miaurcury", x: X - 5.2, z: -1.2, radio: 1.1, texto: "Entrar: F. Miaurcury" },
   { id: "gatlish", x: X - 2, z: 1.2, radio: 1.1, texto: "Entrar: Billie Gatlish" },
   { id: "equipo", x: X + 0.4, z: -0.9, radio: 0.9, texto: "Oír al equipo" },
@@ -50,7 +49,7 @@ export function crearPasillo(grupo, X, animables) {
   }
 
   /* arcos que marcan la profundidad */
-  for (const dx of [-7, -3.6, 0.9, 4.1, 7.3]) {
+  for (const dx of [-8.5, -3.6, 0.9, 4.1, 7.3]) {
     for (const k of [-1, 1]) {
       caja(fijo, 0.22, 3.1, 0.2, 0x4a2a3e, X + dx, 1.55, k * 1.56, 0.02);
       caja(fijo, 0.3, 0.14, 0.26, ORO, X + dx, 0.07, k * 1.55, 0.012); caja(fijo, 0.3, 0.1, 0.26, ORO, X + dx, 2.5, k * 1.55, 0.012);
@@ -81,11 +80,11 @@ export function crearPasillo(grupo, X, animables) {
     hojas.push({ eje, x, k, abierta: 0 });
   };
   const lista = puertasDe(X);
-  const NOMBRES = { miaurcury: "F. MIAURCURY", gatlish: "BILLIE GATLISH", badgatito: "BAD GATITO", taller: "FRIDA & VAN" };
-  lista.filter((p) => NOMBRES[p.id]).forEach((p, i) => puerta(p.x, Math.sign(p.z), NOMBRES[p.id], [0x6a2438, 0x2e5a56, 0x4a3a7a, 0x7a4a24][i]));
+  const NOMBRES = { camerino: "★ EMILIA ★", miaurcury: "F. MIAURCURY", gatlish: "BILLIE GATLISH", badgatito: "BAD GATITO", taller: "FRIDA & VAN" };
+  lista.filter((p) => NOMBRES[p.id]).forEach((p, i) => puerta(p.x, Math.sign(p.z), NOMBRES[p.id], [0x9a2c58, 0x6a2438, 0x2e5a56, 0x4a3a7a, 0x7a4a24][i]));
 
   // los dos extremos: su camerino a un lado y el plató al otro
-  for (const [x, k, texto, color] of [[X - 9.4, 1, "★ EMILIA ★", "#ff8ab0"], [X + 9.4, -1, "AL PLATÓ", "#ffd890"]]) {
+  for (const [x, k, texto, color] of [[X + 9.4, -1, "AL PLATÓ", "#ffd890"]]) {
     const ry = k > 0 ? Math.PI / 2 : -Math.PI / 2;
     pega(3.4, 3.6, toon(0xffffff, tapiz("#3a1c3e", "rayas", "#5a2c5c", 10, 5)), x, 1.8, 0, ry);
     caja(fijo, 0.08, 2.5, 1.5, ORO, x + k * 0.05, 1.25, 0, 0.012);
@@ -93,15 +92,23 @@ export function crearPasillo(grupo, X, animables) {
     pega(1.4, 0.38, new THREE.MeshBasicMaterial({ map: letrero(texto, 600, 164, color, "#1a0c18", 66) }), x + k * 0.12, 2.78, 0, ry);
     halo(grupo, x + k * 0.3, 2.78, 0, 2, k > 0 ? 0xff5a96 : 0xffc860, 0.35); charco(grupo, x + k * 0.9, 0, 1.8, 2, 0xffb860, 0.03, 0.35);
   }
+  // señalización de la casa
+  const aviso = (texto, x, k, y, w = 0.9, color = "#ffd890", fondo = "#2a0e16") => pega(w, w * 0.27, new THREE.MeshBasicMaterial({ map: letrero(texto, 520, 140, color, fondo, 58) }), X + x, y, k * 1.55, k > 0 ? Math.PI : 0);
+  aviso("SOLO PERSONAL", -8.5, -1, 2.1); aviso("PISO 3 · CAMERINOS", -8.5, 1, 2.45, 1.25, "#f4ecdc", "#101826"); aviso("SILENCIO · AL AIRE", 7.6, 1, 2.45, 1.15, "#ff6a7a");
+  aviso("UTILERÍA →", 2.4, -1, 2.62, 0.8, "#c8e0ff", "#101826");
+
   // foco rojo de «al aire»
   const alAire = bola(grupo, 0.09, 0xff3a4a, X + 9.15, 3.08, 0, 0.012); alAire.material = brillo(0xff3a4a);
   const haloAire = halo(grupo, X + 9.05, 3.08, 0, 1.1, 0xff3a4a, 0.6);
 
-  /* entre puertas: cuadros, carteles y parodias */
-  [[-7.9, -1, 0], [-7.9, 1, 1], [-3.6, -1, 2], [-3.6, 1, 3], [-0.6, 1, 4], [1.2, 1, 5], [4.1, -1, 6], [4.1, 1, 7], [7.4, -1, 8], [7.4, 1, 0]].forEach(([dx, k, n], i) => {
-    const x = X + dx + (dx === -0.6 || dx === 1.2 ? 0 : 0.62), ry = k < 0 ? 0 : Math.PI, l = (i % 2 ? 1 : -1) * 0.03;
-    if (i % 3 === 1) colgar(grupo, i, 0.56, x, 1.85, k * 1.57, ry, l); else colgarObra(grupo, n, 0.56, x, 1.85, k * 1.56, ry, l);
-  });
+  /* solo dos carteles de la colección; entre puertas, espejos de paso */
+  colgarCartel(grupo, 9, 0.62, X - 2.9, 1.9, -1.58, 0);
+  colgarCartel(grupo, 10, 0.62, X + 2.9, 1.9, 1.58, Math.PI);
+  for (const [dx, k] of [[-0.6, 1], [4.6, -1]]) {
+    caja(fijo, 0.62, 1.1, 0.04, ORO, X + dx, 1.85, k * 1.6, 0.01);
+    pega(0.52, 1.0, new THREE.MeshBasicMaterial({ color: 0x3a3a6a }), X + dx, 1.85, k * 1.575, k > 0 ? Math.PI : 0);
+    halo(grupo, X + dx, 2.5, k * 1.45, 0.7, 0xffd890, 0.4);
+  }
 
   /* trastos de teatro */
   // reloj de pie detenido a las 22:10
@@ -140,7 +147,8 @@ export function crearPasillo(grupo, X, animables) {
   const ojos = pega(0.34, 0.12, dibujo(96, 32, (c) => { for (const x of [22, 74]) { c.fillStyle = "#ffd040"; c.beginPath(); c.ellipse(x, 16, 16, 11, 0, 0, 7); c.fill(); c.fillStyle = "#17101c"; c.fillRect(x - 2, 7, 4, 18); } }), X + 7.9, 0.93, -1.08);
 
   /* el equipo: unos chismean, otros cargan cosas */
-  for (const [i, dx, z, alto] of [[17, 0.15, -1.15, 1.0], [4, 0.75, -1.2, 0.95], [10, -2.9, -1.2, 1.0], [19, 5, -1.22, 0.9], [13, 1.1, 1.18, 0.95]]) { actor(grupo, i, alto, X + dx, 0, z); sombra(grupo, X + dx, z, 0.55, 0.45, 0.035); }
+  const turno = [["botones", -6.15, 1.12, 1.0], ["produccion", 0.15, -1.15, 1.0], ["seguridad", 7.9, 0.95, 1.08], ["vestuario", -2.9, -1.2, 1.0], ["tecnica", 5, -1.22, 1.02], ["limpieza", 1.2, 1.15, 0.98]]
+    .map(([rol, dx, z, alto]) => { const m = empleado(grupo, rol, alto, X + dx, 0, z); m.userData.sombra = sombra(grupo, X + dx, z, 0.62, 0.4, 0.03); return m; });
   const globo = pega(0.5, 0.34, dibujo(160, 110, (c) => { c.fillStyle = "#f2e8d0"; c.strokeStyle = "#17101c"; c.lineWidth = 5; c.beginPath(); c.ellipse(80, 48, 72, 40, 0, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(60, 84); c.lineTo(44, 106); c.lineTo(88, 87); c.fill(); c.stroke(); c.fillStyle = "#17101c"; for (const x of [52, 80, 108]) { c.beginPath(); c.arc(x, 48, 6, 0, 7); c.fill(); } }), X + 0.45, 1.32, -1.1);
 
   /* candiles que se mecen y vigas */
@@ -161,6 +169,7 @@ export function crearPasillo(grupo, X, animables) {
     const titila = Math.sin(t * 23) > 0.93 || (Math.sin(t * 3.1) > 0.985); // uno de los candiles falla
     candiles[2].h.visible = !titila;
     const late = 0.6 + Math.sin(t * 4) * 0.4; haloAire.scale.setScalar(0.8 + late * 0.5); alAire.scale.setScalar(0.9 + late * 0.2);
+    turno.forEach((m, i) => { m.position.y = Math.abs(Math.sin(t * 2.1 + i * 1.9)) * 0.018; m.rotation.z = Math.sin(t * 1.4 + i) * 0.02; });
     ojos.visible = (t % 6) > 0.18 && (t % 11) < 7.5; globo.position.y = 1.32 + Math.sin(t * 2.2) * 0.02; globo.visible = (t % 7) < 5;
   });
 

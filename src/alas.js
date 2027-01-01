@@ -1,8 +1,7 @@
 // Las alas de artistas: cuatro camerinos amplios con su parodia gatuna, sus broncas y sus secretos.
 import * as THREE from "three";
 import { toon, brillo, caja, bola, tubo, lienzo, tapiz, tablas } from "./tinta.js";
-import { colgar, figura } from "./carteles.js";
-import { actor } from "./elenco.js";
+import { figura } from "./carteles.js";
 import { halo, sombra, charco, polvo } from "./efectos.js";
 
 const ORO = 0xb79a5b, T = "#120c16";
@@ -51,7 +50,8 @@ const DECOR = {
     for (let i = 0; i < 12; i++) tubo(g, 0.06, 0.07, 0.24, 0xe9dfc4, X + 2.6 + (i % 4) * 0.18, 0.94 + Math.floor(i / 4) * 0.02, -2.4 + Math.floor(i / 4) * 0.18, 0.008);
     caja(g, 1.1, 0.08, 0.8, 0x5a2a22, X + 2.9, 0.78, -2.2); tubo(g, 0.05, 0.1, 0.74, ORO, X + 2.9, 0.38, -2.2);
     tubo(g, 0.025, 0.025, 1.9, 0xb89a60, X - 1.5, 0.95, -0.3).rotation.z = 0.25; bola(g, 0.14, 0x3a3644, X - 1.74, 1.9, -0.3);
-    for (let i = 0; i < 9; i++) actor(g, [4, 6, 12][i % 3], 0.5, X - 4.4 + i * 0.42, 0, 2.4 + (i % 2) * 0.4);
+    // sus cosas de escenario, sin comparsas: fundas, partituras y el micrófono de pie
+    for (let i = 0; i < 3; i++) { caja(g, 0.9, 0.5, 0.5, [0x2a1a2a, 0x3a2030, 0x1c2438][i], X - 3.9 + i * 0.5, 0.26 + (i % 2) * 0.5, 2.3); for (const d of [-0.32, 0.32]) caja(g, 0.04, 0.52, 0.52, ORO, X - 3.9 + i * 0.5 + d, 0.26 + (i % 2) * 0.5, 2.3, 0.004); }
   },
   gatlish(g, X) {
     caja(g, 3.2, 0.5, 2, 0x2c4a30, X - 2.4, 0.35, -2.2); caja(g, 3.2, 1.2, 0.2, 0x1c3020, X - 2.4, 0.9, -3.3); for (const k of [-0.8, 0.5]) caja(g, 0.8, 0.22, 0.5, 0x8ac870, X - 2.4 + k, 0.7, -2.8, 0.02);
@@ -64,7 +64,8 @@ const DECOR = {
     for (const [dx, col] of [[-0.5, 0xd8607a], [0.6, 0xd8bd7a]]) { const d = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.1, 10, 24), toon(col)); d.rotation.x = Math.PI / 2; d.position.set(X - 2.4 + dx, 0.52, -1.5); g.add(d); }
     for (const x of [X - 4.4, X + 4.4]) { tubo(g, 0.1, 0.16, 2.6, 0x7a4a28, x, 1.3, -2.8); for (let i = 0; i < 6; i++) { const h = bola(g, 0.4, 0x2c5c42, x + Math.cos(i * 1.05) * 0.55, 2.65, -2.8 + Math.sin(i * 1.05) * 0.55, 0.02); h.scale.set(1.5, 0.22, 0.5); h.rotation.y = -i * 1.05; } }
     for (const x of [X + 1.9, X + 3.4]) { caja(g, 0.8, 1.5, 0.6, 0x17141f, x, 0.75, -3.4); for (const y of [0.45, 1.05]) tubo(g, 0.24, 0.24, 0.05, 0x3a3548, x, y, -3.07).rotation.x = Math.PI / 2; }
-    for (let i = 0; i < 7; i++) actor(g, [5, 10, 17, 4][i % 4], 0.8, X + 0.8 + i * 0.6, 0, 1.6 + (i % 2) * 0.7);
+    for (let i = 0; i < 12; i++) tubo(g, 0.045, 0.035, 0.16, [0xe05a70, 0xe8c050, 0x50c8b0][i % 3], X + 1 + (i % 6) * 0.22, 0.86 + Math.floor(i / 6) * 0.02, 1.7 + Math.floor(i / 6) * 0.24, 0.006);
+    caja(g, 1.6, 0.08, 0.8, 0x3a2a20, X + 1.55, 0.74, 1.8); for (const d of [-0.7, 0.7]) caja(g, 0.08, 0.72, 0.6, 0x2a1a14, X + 1.55 + d, 0.36, 1.8);
   },
   taller(g, X) {
     for (const [dx, tono] of [[-3.2, ["#1c2c6a", "#e8c850"]], [3.2, ["#1e5a4a", "#c83a54"]]]) {
@@ -86,7 +87,12 @@ export function crearAlas(escena) {
     const suelo = new THREE.Mesh(new THREE.PlaneGeometry(12, 10), toon(0xffffff, tablas(a.piso, [8, 7]))); suelo.rotation.x = -Math.PI / 2; suelo.position.set(X, 0, 1); g.add(suelo);
     caja(g, 12, 0.14, 0.08, ORO, X, 1.0, -3.96, 0.008);
     plano(g, 4.4, 0.55, letrero(a.nombre.toUpperCase(), 1024, 128, 52), X, 3.65, -3.9);
-    colgar(g, a.poster, 1.15, X - 5.94, 2.1, -0.6, Math.PI / 2, 0.03); colgar(g, a.otro ?? (a.poster + 1) % 8, 1.05, X + 5.94, 2.1, 0.2, -Math.PI / 2, -0.04);
+    for (const k of [-1, 1]) {
+      const z = k < 0 ? -0.6 : 0.2, x = X + k * 5.93;
+      caja(g, 0.06, 1.7, 1.2, ORO, x, 1.9, z, 0.012); caja(g, 0.07, 1.54, 1.04, 0x3a3a6a, x - k * 0.02, 1.9, z, 0);
+      for (let i = 0; i < 5; i++) for (const d of [-0.68, 0.68]) bola(g, 0.035, ORO, x - k * 0.06, 1.25 + i * 0.33, z + d, 0.004).material = brillo(0xffe8b0);
+      halo(g, x - k * 0.2, 1.9, z, 1.6, 0xffd890, 0.25);
+    }
     for (let i = 0; i <= 30; i++) { const x = X - 5.8 + i * 0.386; bola(g, 0.04, ORO, x, 3.25 - Math.abs(Math.sin(i * 0.5)) * 0.2, -3.9, 0.004).material = brillo(0xffdfa0); }
     // sofá
     caja(g, 2.2, 0.4, 0.9, 0x3a2446, X + 4.4, 0.3, 0.9).rotation.y = -Math.PI / 2; caja(g, 2.2, 0.7, 0.24, 0x3a2446, X + 4.9, 0.8, 0.9).rotation.y = -Math.PI / 2;
@@ -103,7 +109,11 @@ export function crearAlas(escena) {
       g.add(m); sombra(g, m.position.x, m.position.z, 1.4, 0.9, 0.02);
       return { m, cuadros, x: m.position.x, y: m.position.y, n };
     });
-    actor(g, 9, 0.9, X - 4.6, 0, 0.6); actor(g, 13, 0.9, X + 3.2, 0, -0.9);
+    // utilería de producción común: perchero, guiones y estuche
+    for (const d of [-0.6, 0.6]) tubo(g, 0.022, 0.022, 1.7, ORO, X - 4.7 + d * 0.5, 0.85, 0.9 + d * 0.5, 0.006);
+    for (let i = 0; i < 5; i++) tubo(g, 0.06, 0.2, 0.9, [0xc8486a, 0x2e5a56, 0xd8a840, 0x74629f, 0xe9dfc4][i], X - 4.9 + i * 0.1, 1.15, 0.6 + i * 0.15, 0.012).scale.x = 0.5;
+    for (let i = 0; i < 6; i++) caja(g, 0.3, 0.012, 0.4, 0xe9dfc4, X + 3.6 + (i % 2) * 0.04, 0.5 + i * 0.014, -2.6, 0.004).rotation.y = i * 0.2;
+    caja(g, 0.5, 0.48, 0.5, 0x4a2a20, X + 3.6, 0.24, -2.6, 0.012);
     const chiste = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 1.1), new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.5 }));
     chiste.position.set(X + 0.4, 2.72, -1.5); g.add(chiste);
     const textos = a.chistes.map(viñeta);

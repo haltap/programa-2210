@@ -1,18 +1,17 @@
 // Los tres lugares: el camerino (x=-30), el pasillo (x=-18) y el plató (x=0).
-import { dibujarPoster } from "./posters.js";
+import { colgarCartel } from "./posters.js";
 import { cielo as cieloNocturno, torres } from "./ciudad.js";
 import * as THREE from "three";
 import { toon, brillo, pieza, caja, bola, tubo, lienzo, tapiz, tablas, ajedrez } from "./tinta.js";
-import { colgar } from "./carteles.js";
 import { dibujarElla, CONJUNTOS, AN, AL } from "./ella.js";
 import { actor, ELENCO } from "./elenco.js";
+import { empleado } from "./personal.js";
 import { crearPresentador } from "./presentador.js";
 import { crearPublico } from "./publico.js";
 import { halo, sombra, charco, reflector, polvo } from "./efectos.js";
 import { dibujarGato, gato2d } from "./gatos.js";
 import { decorar } from "./escenografia.js";
 import { crearPasillo } from "./pasillo.js";
-import { colgarObra } from "./parodias.js";
 
 const ORO = 0xc9a44c, VINO = 0x6c1e36, MADERA = 0x8a4a26, TINTA = 0x0d0812;
 export const CAMERINO = -60, PASILLO = -36;
@@ -113,26 +112,16 @@ export function crearPlato(escena) {
       puertas.forEach((p2, i) => (p2.rotation.y = (i ? 1 : -1) * abierto * 2.05));
     });
 
-    // carteles de artistas gatunos
-    colgar(camerino, 0, 0.46, X - 2.36, 2.55, -2.36, 0, 0.05);
-    colgar(camerino, 4, 0.44, X + 1.74, 2.28, -2.36, 0, -0.03);
-    colgar(camerino, 3, 0.46, X + 2.22, 1.55, -2.36, 0, 0.04);
-    colgar(camerino, 1, 0.42, X - 0.93, 2.55, -2.36, 0, -0.04);
-    colgarObra(camerino, 1, 0.62, X - 4.13, 1.7, -0.9, Math.PI / 2);
-    colgar(camerino, 2, 0.7, X - 4.14, 1.9, 0.1, Math.PI / 2, 0.04);
-    colgarObra(camerino, 7, 0.62, X + 4.13, 1.9, -1.1, -Math.PI / 2, -0.03);
     // rincón de descanso: ventana a la ciudad, sillón, neverita, trofeos y espejo de pie
     plano(camerino, 1.5, 1.2, lienzo(300, 240, (c) => { const g = c.createLinearGradient(0, 0, 0, 240); g.addColorStop(0, "#0c0a22"); g.addColorStop(1, "#43215a"); c.fillStyle = g; c.fillRect(0, 0, 300, 240); c.fillStyle = "#ece0c0"; c.beginPath(); c.arc(226, 52, 24, 0, 7); c.fill(); for (let i = 0; i < 7; i++) { const h = 60 + ((i * 53) % 90); c.fillStyle = "#1a1234"; c.fillRect(i * 44, 240 - h, 36, h); c.fillStyle = "#ffd070"; for (let y = 248 - h; y < 232; y += 16) for (let x = i * 44 + 6; x < i * 44 + 30; x += 12) if ((x * y) % 3) c.fillRect(x, y, 5, 8); } c.strokeStyle = "#c9a44c"; c.lineWidth = 12; c.strokeRect(6, 6, 288, 228); c.lineWidth = 6; c.beginPath(); c.moveTo(150, 0); c.lineTo(150, 240); c.stroke(); }), X + 3.1, 2.15, -2.37);
     halo(camerino, X + 3.1, 2.2, -2.3, 2, 0x8a9aff, 0.18);
     caja(camerino, 1.5, 0.34, 0.7, 0x2e5a62, X + 3, 0.3, -1.85); caja(camerino, 1.5, 0.62, 0.2, 0x2e5a62, X + 3, 0.72, -2.15);
     for (const k of [-1, 1]) caja(camerino, 0.2, 0.62, 0.72, 0x244850, X + 3 + k * 0.76, 0.42, -1.85);
     for (const [dx, col] of [[-0.4, 0xc8486a], [0.35, 0xd8a840]]) caja(camerino, 0.34, 0.3, 0.12, col, X + 3 + dx, 0.66, -1.98).rotation.z = dx * 0.5;
-    actor(camerino, 16, 0.72, X + 3.15, 0.45, -1.72);
     caja(camerino, 0.62, 0.95, 0.55, 0xd8d0c8, X - 3.5, 0.48, -1.9); caja(camerino, 0.04, 0.3, 0.04, 0x8a8494, X - 3.24, 0.62, -1.6);
     for (let n = 0; n < 3; n++) { const y = 2.02 + (n % 2) * 0.5, x = X - 3.7 + n * 0.5; caja(camerino, 0.42, 0.04, 0.22, MADERA, x, y, -2.28); tubo(camerino, 0.08, 0.04, 0.16, ORO, x, y + 0.17, -2.28); tubo(camerino, 0.035, 0.06, 0.06, ORO, x, y + 0.06, -2.28, 0.008); }
     caja(camerino, 0.78, 1.95, 0.08, ORO, X - 2.85, 1.05, -1.6).rotation.y = 0.45;
     const espejo = plano(camerino, 0.64, 1.8, lienzo(128, 360, (c) => { const g = c.createLinearGradient(0, 0, 128, 360); g.addColorStop(0, "#514a7c"); g.addColorStop(0.5, "#242440"); g.addColorStop(1, "#4a3458"); c.fillStyle = g; c.fillRect(0, 0, 128, 360); c.strokeStyle = "#ffffff35"; c.lineWidth = 9; c.beginPath(); c.moveTo(16, 210); c.lineTo(104, 60); c.stroke(); }), X - 2.83, 1.05, -1.55, 0.45);
-    actor(camerino, 7, 0.9, X + 2.5, 0, -0.7); actor(camerino, 14, 0.85, X - 2.35, 0, -0.55);
     sombra(camerino, X + 3, -1.7, 2, 1.1, 0.04);
     // puerta con estrella
     caja(camerino, 0.08, 2.4, 1.05, 0x5a2a3a, X + 4.14, 1.2, 0.5);
@@ -155,17 +144,14 @@ export function crearPlato(escena) {
     for (let i = 0; i < 4; i++) caja(camerino, 0.035, 0.36, 0.36, [0x2e5a56, 0x8a6aa0, 0xd8a840, VINO][i], X - 1.72 + i * 0.05, 0.19, -1.5).rotation.z = -0.12;
     tubo(camerino, 0.2, 0.15, 0.36, 0x8a4430, X + 2.15, 0.18, -1.5);
     for (let i = 0; i < 9; i++) bola(camerino, 0.17, i % 2 ? 0x2c543e : 0x24463a, X + 2.15 + Math.sin(i * 2.3) * 0.18, 0.5 + (i % 5) * 0.13, -1.5 + Math.cos(i * 1.7) * 0.13, 0.016).scale.set(0.55, 1.5, 0.45);
-    actor(camerino, 8, 0.86, X + 1.5, 0, -1.25); sombra(camerino, X + 1.5, -1.25, 0.6, 0.4, 0.045);
 
     // de espaldas al tocador también hay cuarto: pared, techo, carteles y sus cosas
     pared("#4a2250", "damasco", "#7a4070", 9, 3.8, X, 1.9, 3.4, Math.PI);
     const techo = new THREE.Mesh(new THREE.PlaneGeometry(9, 8.4), new THREE.MeshBasicMaterial({ color: 0x1c1024 })); techo.rotation.x = Math.PI / 2; techo.position.set(X, 3.72, 1.7); camerino.add(techo);
-    const cartel = (i, x, y, z, ry, w = 0.72) => {
-      const alto = w * 440 / 300, marco = caja(camerino, w + 0.08, alto + 0.08, 0.03, ORO, x, y, z, 0.006); marco.rotation.y = ry;
-      plano(camerino, w, alto, lienzo(300, 440, (c) => dibujarPoster(c, i)), x + Math.sin(ry) * 0.025, y, z + Math.cos(ry) * 0.025, ry);
-    };
-    cartel(0, X - 2.7, 1.9, 3.37, Math.PI); cartel(1, X - 1.65, 1.75, 3.37, Math.PI); cartel(3, X + 2.6, 1.85, 3.37, Math.PI);
-    cartel(2, X - 4.17, 1.8, 0.9, Math.PI / 2, 0.68); cartel(5, X - 4.17, 1.95, 2.1, Math.PI / 2, 0.6); cartel(4, X + 4.17, 1.9, 2.3, -Math.PI / 2, 0.68);
+
+    colgarCartel(camerino, 6, 0.76, X - 2.4, 1.9, 3.36, Math.PI);
+    colgarCartel(camerino, 7, 0.72, X - 4.15, 1.85, 0.4, Math.PI / 2);
+    colgarCartel(camerino, 8, 0.72, X + 4.15, 1.9, -0.9, -Math.PI / 2);
     // perchero con vestidos y sombreros
     const PZ = 3.05;
     for (const k of [-1, 1]) { tubo(camerino, 0.022, 0.022, 1.75, ORO, X + 0.4 + k * 0.8, 0.88, PZ); tubo(camerino, 0.14, 0.16, 0.04, ORO, X + 0.4 + k * 0.8, 0.02, PZ); }
@@ -178,7 +164,6 @@ export function crearPlato(escena) {
     for (let i = 0; i < 14; i++) bola(camerino, 0.06, [0xc8486a, 0xe8e0d0, 0xff9ac0, 0xd8a840][i % 4], X + 2.4 + Math.sin(i * 2.4) * 0.15, 0.94 + (i % 4) * 0.055, 2.7 + Math.cos(i * 2.4) * 0.11, 0.01);
     plano(camerino, 0.3, 0.19, letrero("Rómpase una pata", 360, 228, "#27245a", "#f0e6d0", 38), X + 2.22, 0.75, 2.45, Math.PI);
     caja(camerino, 0.7, 0.42, 0.28, 0x8a4430, X + 3.4, 0.21, 2.95); caja(camerino, 0.72, 0.06, 0.3, 0xc9a44c, X + 3.4, 0.3, 2.95, 0.006);
-    actor(camerino, 3, 0.7, X - 2.1, 0.46, 2.85); actor(camerino, 18, 0.9, X + 1.5, 0, 3);
     for (let i = 0; i <= 30; i++) { const x = X - 3.9 + i * 0.26, y = 3.38 - Math.abs(Math.sin(i * 0.63)) * 0.2, col = [0xffd890, 0xff9ac0, 0xa8c8ff][i % 3]; bola(camerino, 0.028, ORO, x, y, 3.3, 0.004).material = brillo(col); halo(camerino, x, y, 3.24, 0.18, col, 0.55); }
     sombra(camerino, X - 2.5, 2.9, 1.9, 0.9, 0.045); charco(camerino, X, 2.4, 3, 2, 0xffb0c8, 0.05, 0.18);
     // candil
@@ -300,7 +285,7 @@ export function crearPlato(escena) {
   for (const z of [0.45, 1.75]) { caja(plato, 6.6, 0.02, 0.03, ORO, -7.4, 0.1, z, 0); for (let i = 0; i < 6; i++) { const x = -10 + i * 1.15; halo(plato, x, 0.14, z, 0.26, 0xffb860, 0.6); } }
   // barra de café con su barista
   caja(plato, 0.7, 1.05, 2.8, 0x74391c, 8.2, 0.52, 2.8); caja(plato, 0.84, 0.08, 2.94, 0xa86a34, 8.2, 1.08, 2.8);
-  actor(plato, 1, 1.35, 8.85, 0.3, 2.6).rotation.y = -Math.PI / 2;
+  empleado(plato, "produccion", 1.35, 8.85, 0.3, 2.6).rotation.y = -Math.PI / 2;
   for (let i = 0; i < 4; i++) { tubo(plato, 0.06, 0.05, 0.12, [0xece8e0, 0xc8486a][i % 2], 8.05, 1.18, 1.8 + i * 0.55); tubo(plato, 0.18, 0.18, 0.08, 0x7a1e38, 7.35, 0.75, 1.8 + i * 0.7); tubo(plato, 0.03, 0.12, 0.7, ORO, 7.35, 0.36, 1.8 + i * 0.7); }
   plano(plato, 1.9, 0.52, letrero("CAFÉ Y MIGAJAS", 620, 170, "#8af0e0", "#0e1c20", 62), 9.4, 2.15, 2.8, -Math.PI / 2);
   actor(plato, 5, 1.15, 7.35, 0.4, 3.9);
@@ -308,7 +293,7 @@ export function crearPlato(escena) {
   caja(plato, 3.2, 1.9, 0.5, 0x24183a, -10.2, 4.9, -3.9).rotation.y = 0.6;
   const cabina = new THREE.Group(); cabina.position.set(-10.04, 4.9, -3.66); cabina.rotation.y = 0.6; plato.add(cabina);
   plano(cabina, 2.8, 1.5, lienzo(320, 170, (c) => { c.fillStyle = "#10283a"; c.fillRect(0, 0, 320, 170); for (let i = 0; i < 24; i++) { c.fillStyle = ["#ff5a96", "#8af04a", "#ffd040", "#6ac8ff"][i % 4]; c.fillRect(14 + i * 12.6, 140, 7, 14); } for (let i = 0; i < 3; i++) { c.fillStyle = "#6aa0d0"; c.fillRect(20 + i * 100, 24, 82, 54); c.fillStyle = "#123"; c.fillRect(26 + i * 100, 30, 70, 42); } }), 0, 0, 0.02);
-  actor(cabina, 2, 1.1, -0.5, -0.72, 0.06); actor(cabina, 14, 1.05, 0.6, -0.72, 0.07);
+  empleado(cabina, "tecnica", 1.1, -0.5, -0.72, 0.06); empleado(cabina, "produccion", 1.05, 0.6, -0.72, 0.07);
   plano(plato, 1.4, 0.4, letrero("EN VIVO", 420, 130, "#ff4a5a", "#240a10", 74), -9.6, 6.2, -3.3, 0.6);
   // paredes laterales con carteles y apliques
   for (const k of [-1, 1]) {
@@ -321,7 +306,8 @@ export function crearPlato(escena) {
   }
   // cámara de televisión con su operador
   for (const k of [-1, 0, 1]) tubo(plato, 0.018, 0.018, 1.05, 0x3a3644, 4.5 + k * 0.18, 0.5, 4.7 + (k ? 0 : 0.18), 0.006).rotation.z = k * 0.2;
-  actor(plato, 10, 1.25, 5.4, 0, 4.9);
+  empleado(plato, "tecnica", 1.25, 5.4, 0, 4.9);
+  empleado(plato, "seguridad", 1.3, -8.7, 0, 5.4);
   const equipo = new THREE.Group(); equipo.position.set(4.5, 1.12, 4.7); equipo.rotation.y = 2.4; plato.add(equipo);
   caja(equipo, 0.32, 0.26, 0.48, 0x24202c, 0, 0, 0);
   tubo(equipo, 0.1, 0.08, 0.18, 0x14101c, 0, 0, 0.32).rotation.x = Math.PI / 2;
@@ -334,7 +320,7 @@ export function crearPlato(escena) {
     bola(plato, 0.09, ORO, x, 5.86, -1.45, 0).material = brillo(0xffe2a0);
   }
   // detalles del escritorio: foto enmarcada y flores
-  colgar(plato, 6, 0.16, -0.3, 1.09, -0.55, 0.3);
+  colgarCartel(plato, 11, 0.9, 11.25, 2.3, 1.2, -Math.PI / 2);
   tubo(plato, 0.05, 0.035, 0.13, 0x3a5a8a, 1.85, 1.02, -0.75);
   for (const [dx, dy, col] of [[-0.04, 0.11, 0xc8486a], [0.04, 0.13, 0xd8a840], [0, 0.18, 0xe8e0d0]]) bola(plato, 0.04, col, 1.85 + dx, 1.02 + dy, -0.75, 0.008);
   
@@ -393,14 +379,14 @@ export function crearPlato(escena) {
   for (let i = 0; i <= 60; i++) bola(plato, 0.06, ORO, -9 + i * 0.3, 5.6 - Math.abs(Math.sin(i * 0.4)) * 0.4, 11.95, 0.006).material = brillo([0xffd890, 0xff9ac0, 0xa8c8ff][i % 3]);
 
   /* ---------- luces ---------- */
-  const cielo = new THREE.HemisphereLight(0xa494d8, 0x35182a, 1.25); escena.add(cielo);
+  const cielo = new THREE.HemisphereLight(0xa494d8, 0x2a1020, 1.05); escena.add(cielo);
   const contra = new THREE.DirectionalLight(0x6a7cff, 0.9); contra.position.set(3, 3, -4); escena.add(contra);
   const principal = new THREE.DirectionalLight(0xffd0a0, 1.7); principal.position.set(-2, 5, 4); escena.add(principal);
   const sala = [], porLugar = { camerino: [], pasillo: [], plato: [] };
   for (const [x, y, z, color, f] of [[-1.7, 2.8, 1, 0xffb870, 5], [6.4, 2.8, -1, 0x6a8aff, 5], [-9, 2.6, 1.4, 0xffb070, 5], [1, 2.8, 0.4, 0xffc890, 4], [CAMERINO - 1.7, 2.3, -1.1, 0xffd8a0, 4], [CAMERINO + 2.8, 2.4, -0.8, 0xffb880, 4], [PASILLO, 2.8, 0, 0xffc080, 5], [PASILLO + 5.5, 2.6, 0, 0xff6a96, 4], [PASILLO - 5.5, 2.6, 0, 0x8a9aff, 4]]) {
-    const l = new THREE.PointLight(color, f, 7, 1.6); l.position.set(x, y, z); escena.add(l);
+    const l = new THREE.PointLight(color, f * 1.25, 7, 1.6); l.position.set(x, y, z); escena.add(l);
     porLugar[x > -20 ? "plato" : x > PASILLO - 12 ? "pasillo" : "camerino"].push(l);
-    if (x > -20) sala.push([l, l.color.clone(), f]);
+    if (x > -20) sala.push([l, l.color.clone(), f * 1.25]);
   }
   animables.push((dt, t, camara) => {
     presentador.animar(dt, camara);
@@ -419,7 +405,7 @@ export function crearPlato(escena) {
     iluminar(lugar) { for (const [k, ls] of Object.entries(porLugar)) for (const l of ls) l.visible = k === lugar; },
     // tiñe la sala; sin argumentos vuelve a la normalidad
     tenir(color = null, oscuro = false) {
-      cielo.intensity = oscuro ? 0.28 : 1.25; principal.intensity = oscuro ? 0.35 : 1.7; contra.intensity = oscuro ? 1.4 : 0.9;
+      cielo.intensity = oscuro ? 0.28 : 1.05; principal.intensity = oscuro ? 0.35 : 1.6; contra.intensity = oscuro ? 1.4 : 0.9;
       for (const [l, propio, f] of sala) { if (color === null) l.color.copy(propio); else l.color.setHex(color); l.intensity = oscuro ? f * 0.25 : f; }
     },
     celebrar: publico.celebrar,

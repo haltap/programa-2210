@@ -38,7 +38,14 @@
     <p class="pie">Mejor en horizontal y con sonido.</p>
   </div>
 
-  <div id="llegada" hidden><canvas role="img" aria-label="Emilia llega en limusina, pasa por recepción y un gato la acompaña a su camerino"></canvas><button type="button">Saltar la llegada</button></div>
+  <div id="anuncio" role="status" hidden><small></small><b></b><span></span><i></i></div>
+  <div id="gradas" hidden><p>Su respuesta</p><div></div></div>
+  <div id="llegada" hidden>
+    <div class="velo"></div>
+    <p class="piso" aria-live="polite"></p>
+    <div class="voz" hidden><small></small><p aria-live="polite"></p></div>
+    <button type="button">Saltar la llegada</button>
+  </div>
 
   <section id="camerino" class="panel" hidden aria-label="Camerino">
     <div id="pestanas" role="tablist">

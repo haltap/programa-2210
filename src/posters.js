@@ -1,24 +1,147 @@
-// Carteles de cine gatunos: parodias hechas en casa para la fachada, la recepción y el camerino.
+// La colección del 22.10: doce carteles, seis de gatos y seis de camarones. Cada uno cuelga una sola vez.
+import * as THREE from "three";
+
 const T = "#140c16";
 
-// cabeza de gato de cartel: orejas, ojos grandes y hocico
+// trazo suelto: puntos alrededor de (x, y), medidos en r
+const poli = (c, x, y, r, pts, col, g = 0.07) => {
+  c.beginPath(); pts.forEach(([px, py], i) => (i ? c.lineTo(x + px * r, y + py * r) : c.moveTo(x + px * r, y + py * r))); c.closePath();
+  c.fillStyle = col; c.fill(); if (g) { c.strokeStyle = T; c.lineWidth = r * g; c.stroke(); }
+};
+const ovalo = (c, x, y, rx, ry, col, g = 0, giro = 0) => { c.beginPath(); c.ellipse(x, y, rx, ry, giro, 0, 7); c.fillStyle = col; c.fill(); if (g) { c.strokeStyle = T; c.lineWidth = g; c.stroke(); } };
+const linea = (c, d, col = T, g = 4) => { c.strokeStyle = col; c.lineWidth = g; c.stroke(new Path2D(d)); };
+const figura = (c, d, col, g = 4) => { const p = new Path2D(d); c.fillStyle = col; c.fill(p); if (g) { c.strokeStyle = T; c.lineWidth = g; c.stroke(p); } };
+
+// cabeza de gato de cartel: orejas, ojos grandes con brillo y hocico
 export function cabezaGato(c, x, y, r, pelo, ojo = "#ffd040") {
-  const forma = (d, col, g = r * 0.07) => { c.beginPath(); d.forEach(([px, py], i) => (i ? c.lineTo(x + px * r, y + py * r) : c.moveTo(x + px * r, y + py * r))); c.closePath(); c.fillStyle = col; c.fill(); if (g) { c.lineWidth = g; c.strokeStyle = T; c.lineJoin = "round"; c.stroke(); } };
-  const disco = (px, py, rx, ry, col) => { c.beginPath(); c.ellipse(x + px * r, y + py * r, rx * r, ry * r, 0, 0, 7); c.fillStyle = col; c.fill(); };
-  for (const k of [-1, 1]) { forma([[k * 0.95, -0.2], [k * 0.82, -1.15], [k * 0.22, -0.72]], pelo); forma([[k * 0.75, -0.42], [k * 0.72, -0.9], [k * 0.4, -0.68]], "#8a4a62", 0); }
-  disco(0, 0, 1.06, 0.9, T); disco(0, 0, 1, 0.84, pelo);
-  for (const k of [-1, 1]) { disco(k * 0.42, -0.08, 0.3, 0.32, T); disco(k * 0.42, -0.08, 0.24, 0.26, ojo); disco(k * 0.4, -0.06, 0.08, 0.2, T); disco(k * 0.34, -0.17, 0.07, 0.07, "#fff"); }
-  disco(-0.18, 0.4, 0.22, 0.16, "#e8dcd0"); disco(0.18, 0.4, 0.22, 0.16, "#e8dcd0"); forma([[-0.1, 0.25], [0.1, 0.25], [0, 0.36]], "#c05a74", 0);
-  c.strokeStyle = "#f4ecdc"; c.lineWidth = Math.max(1, r * 0.035); for (const k of [-1, 1]) for (const d of [-0.1, 0.1, 0.28]) { c.beginPath(); c.moveTo(x + k * 0.4 * r, y + (0.38 + d * 0.3) * r); c.lineTo(x + k * 1.35 * r, y + (0.32 + d) * r); c.stroke(); }
+  for (const k of [-1, 1]) {
+    poli(c, x, y, r, [[k * 0.96, -0.2], [k * 0.84, -1.18], [k * 0.22, -0.72]], pelo);
+    poli(c, x, y, r, [[k * 0.76, -0.42], [k * 0.73, -0.92], [k * 0.4, -0.68]], "#c06a80", 0);
+  }
+  ovalo(c, x, y, r * 1.04, r * 0.88, pelo, r * 0.07);
+  for (const k of [-1, 1]) {
+    ovalo(c, x + k * r * 0.42, y - r * 0.08, r * 0.27, r * 0.29, ojo, r * 0.05);
+    ovalo(c, x + k * r * 0.41, y - r * 0.06, r * 0.1, r * 0.21, T);
+    ovalo(c, x + k * r * 0.34, y - r * 0.18, r * 0.07, r * 0.07, "#fff");
+  }
+  for (const k of [-1, 1]) ovalo(c, x + k * r * 0.17, y + r * 0.4, r * 0.22, r * 0.16, "#efe4d8");
+  poli(c, x, y, r, [[-0.1, 0.25], [0.1, 0.25], [0, 0.37]], "#c05a74", 0);
+  c.strokeStyle = "#f4ecdcaa"; c.lineWidth = Math.max(1, r * 0.03);
+  for (const k of [-1, 1]) for (const d of [-0.06, 0.12]) { c.beginPath(); c.moveTo(x + k * r * 0.4, y + r * (0.38 + d * 0.5)); c.lineTo(x + k * r * 1.3, y + r * (0.3 + d * 1.6)); c.stroke(); }
 }
 
+// camarón: cuerpo en curva hecho de segmentos, cola, antenas y ojos saltones
+export function camaron(c, x, y, r, col = "#f0785a", o = {}) {
+  c.save(); c.translate(x, y); c.rotate(o.giro ?? 0); c.scale(o.espejo ? -r / 100 : r / 100, r / 100);
+  c.lineJoin = c.lineCap = "round";
+  // antenas y patitas, por detrás
+  linea(c, "M44 -62C70 -130 10 -150 -70 -132", col, 5); linea(c, "M58 -56C110 -110 100 -140 66 -156", col, 5);
+  for (const [px, py] of [[30, 4], [6, 20], [-20, 26], [-44, 20]]) linea(c, `M${px} ${py}q10 26 -6 40`, col, 8);
+  // cola en abanico
+  for (const d of [-34, 0, 34]) figura(c, `M-62 44Q${-96 + d * 0.4} ${78 + Math.abs(d) * 0.3} ${-70 + d} 104Q${-44 + d * 0.4} 84 -46 52Z`, col);
+  // segmentos, de la cola a la cabeza
+  for (const [px, py, rx, ry, a] of [[-54, 38, 24, 20, 2.3], [-44, 12, 30, 27, 1.9], [-22, -12, 36, 33, 2.4], [8, -30, 42, 38, 2.8], [42, -40, 46, 42, 3.1]]) {
+    ovalo(c, px, py, rx, ry, col, 4.5, a);
+    linea(c, `M${px - rx * 0.4} ${py - ry * 0.65}q${rx * 0.5} ${ry * 0.1} ${rx * 0.7} ${ry * 0.6}`, "#ffffff66", 5);
+  }
+  figura(c, "M70 -66Q112 -78 134 -56Q104 -56 82 -36Z", col); // rostro en punta
+  for (const [ex, ey] of [[46, -62], [74, -50]]) { ovalo(c, ex, ey, 17, 19, "#fffaf0", 4); ovalo(c, ex + 4, ey + 2, 7, 9, T); ovalo(c, ex + 7, ey - 3, 3, 3, "#fff"); }
+  if (o.boca !== false) linea(c, "M50 -24q16 14 32 2", T, 4.5);
+  c.restore();
+}
+
+const estrellas = (c, n, col = "#ffffffcc") => { for (let i = 0; i < n; i++) ovalo(c, (i * 89) % 300, (i * 53) % 300 + 20, 1 + (i % 3) * 0.5, 1 + (i % 3) * 0.5, col); };
+const rayos = (c, x, y, col, n = 20) => { c.fillStyle = col; for (let i = 0; i < n; i++) { const a = (i / n) * 6.283; c.beginPath(); c.moveTo(x, y); c.arc(x, y, 420, a, a + 3.14 / n); c.fill(); } };
+
 const CARTELES = [
-  { titulo: ["EL", "PADRIGATO"], lema: "Una oferta de atún que no rechazará", fondo: ["#1a0f14", "#3a1a20"], letra: "#e8d8b0", arte(c) { cabezaGato(c, 150, 218, 66, "#3a3440"); c.fillStyle = "#0e0a10"; c.fillRect(70, 276, 160, 80); c.fillStyle = "#f0e8dc"; c.beginPath(); c.moveTo(126, 276); c.lineTo(174, 276); c.lineTo(150, 330); c.fill(); c.fillStyle = "#c8203c"; c.beginPath(); c.arc(190, 304, 13, 0, 7); c.fill(); } },
-  { titulo: ["MIAUTRIX"], lema: "¿Croqueta roja o croqueta azul?", fondo: ["#02140a", "#0a3a1c"], letra: "#8affa0", arte(c) { c.font = "16px monospace"; c.fillStyle = "#3adc6a66"; for (let i = 0; i < 90; i++) c.fillText("ﾐ01ｱ7ﾆ"[i % 7], 14 + (i * 53) % 272, 110 + (i * 37) % 250); cabezaGato(c, 150, 225, 70, "#16181c", "#8affa0"); c.fillStyle = "#050608"; for (const k of [-1, 1]) { c.beginPath(); c.ellipse(150 + k * 30, 218, 26, 15, 0, 0, 7); c.fill(); } c.fillRect(140, 214, 20, 5); c.fillStyle = "#d8304c"; c.fillRect(80, 320, 40, 20); c.fillStyle = "#3a80e0"; c.fillRect(180, 320, 40, 20); } },
-  { titulo: ["SARDINA"], lema: "Vamos a necesitar una lata más grande", fondo: ["#7ac0d8", "#0c2c5a"], letra: "#ffffff", arte(c) { c.fillStyle = "#0c2c5acc"; c.fillRect(0, 190, 300, 180); cabezaGato(c, 150, 168, 38, "#c8803c"); c.fillStyle = "#c8d4dc"; c.beginPath(); c.moveTo(70, 370); c.quadraticCurveTo(90, 250, 150, 222); c.quadraticCurveTo(210, 250, 230, 370); c.fill(); c.fillStyle = "#fff"; for (let i = 0; i < 7; i++) { c.beginPath(); c.moveTo(108 + i * 12, 268); c.lineTo(114 + i * 12, 288); c.lineTo(120 + i * 12, 268); c.fill(); } c.fillStyle = "#101820"; c.beginPath(); c.arc(116, 250, 8, 0, 7); c.arc(184, 250, 8, 0, 7); c.fill(); } },
-  { titulo: ["VOLVER", "AL SOFÁ"], lema: "Salió a las 22:10 y todavía no llega", fondo: ["#1a1440", "#c8541c"], letra: "#ffd040", arte(c) { c.strokeStyle = "#ffd04088"; c.lineWidth = 5; for (let i = 0; i < 12; i++) { c.beginPath(); c.moveTo(150, 240); c.lineTo(150 + Math.cos(i * 0.524) * 200, 240 + Math.sin(i * 0.524) * 200); c.stroke(); } c.fillStyle = "#f0e8d0"; c.beginPath(); c.arc(150, 240, 96, 0, 7); c.fill(); c.strokeStyle = T; c.lineWidth = 7; c.stroke(); cabezaGato(c, 150, 252, 56, "#8a8698", "#f08030"); c.beginPath(); c.moveTo(150, 240); c.lineTo(112, 180); c.moveTo(150, 240); c.lineTo(174, 168); c.strokeStyle = "#14101866"; c.stroke(); } },
-  { titulo: ["LA GUERRA DE", "LOS BIGOTES"], lema: "Que la siesta lo acompañe", fondo: ["#05061a", "#1c1440"], letra: "#ffe070", arte(c) { c.fillStyle = "#fff"; for (let i = 0; i < 60; i++) c.fillRect((i * 97) % 300, (i * 61) % 400, 2, 2); for (const [x, col] of [[60, "#5ac8ff"], [240, "#ff5a6a"]]) { c.strokeStyle = col; c.lineWidth = 9; c.shadowColor = col; c.shadowBlur = 16; c.beginPath(); c.moveTo(150, 330); c.lineTo(x, 130); c.stroke(); c.shadowBlur = 0; } cabezaGato(c, 150, 240, 62, "#e8dcc8", "#5ac8ff"); cabezaGato(c, 232, 310, 30, "#2a2630", "#ff5a6a"); } },
-  { titulo: ["CANTANDO", "BAJO EL SILLÓN"], lema: "Nadie lo va a sacar de ahí", fondo: ["#e8b848", "#7a2a4a"], letra: "#1a0c14", arte(c) { c.fillStyle = "#c8203c"; c.beginPath(); c.arc(150, 190, 90, Math.PI, 0); c.fill(); c.strokeStyle = T; c.lineWidth = 5; c.stroke(); c.beginPath(); c.moveTo(150, 190); c.lineTo(150, 290); c.stroke(); cabezaGato(c, 150, 262, 54, "#d8a860", "#3a8a5a"); c.fillStyle = "#4a1c34"; c.fillRect(40, 312, 220, 34); c.fillRect(34, 290, 30, 60); c.fillRect(236, 290, 30, 60); } },
+  { titulo: ["EL", "PADRIGATO"], lema: "Una oferta de atún que no rechazará", fondo: ["#1a0f14", "#3a1a20"], letra: "#e8d8b0", arte(c) {
+    figura(c, "M60 400Q74 290 150 282Q226 290 240 400Z", "#0c080c"); figura(c, "M120 296L150 380L180 296Z", "#efe6d4");
+    figura(c, "M128 292l22 12l22-12v24l-22-12l-22 12z", "#16101a", 3);
+    cabezaGato(c, 150, 224, 60, "#4a4248", "#d8a040");
+    linea(c, "M96 192Q150 150 204 192", "#1a1216", 16); // el pelo para atrás
+    ovalo(c, 206, 340, 15, 15, "#b8263c", 3); ovalo(c, 206, 340, 6, 6, "#e8506a"); linea(c, "M206 355v30", "#3a6a3a", 5);
+  } },
+  { titulo: ["CAMARÓN", "PARK"], lema: "65 millones de años en remojo", fondo: ["#d8901c", "#3a1408"], letra: "#fff0c8", arte(c) {
+    ovalo(c, 150, 244, 112, 112, "#f0b030", 8);
+    camaron(c, 158, 256, 78, "#2a1410", { boca: false });
+    for (const x of [16, 44, 250, 280]) figura(c, `M${x} 400Q${x - 26} 300 ${x + 4} 262Q${x + 2} 330 ${x + 22} 400Z`, "#1c0c06", 0);
+    figura(c, "M40 372h220v26H40z", "#1c0c06", 0); linea(c, "M52 385h196", "#f0b030", 3);
+  } },
+  { titulo: ["MIAUTRIX"], lema: "¿Croqueta roja o croqueta azul?", fondo: ["#02140a", "#0a3a1c"], letra: "#8affa0", arte(c) {
+    c.font = "15px monospace"; c.textAlign = "center";
+    for (let x = 12; x < 300; x += 20) for (let y = 110 + (x % 60); y < 400; y += 18) { c.fillStyle = `rgba(110,255,140,${0.12 + ((x * y) % 7) / 16})`; c.fillText("ﾐﾆｬｱｰﾝﾉﾄ10"[(x + y * 3) % 10], x, y); }
+    figura(c, "M52 400Q80 286 150 282Q220 286 248 400Z", "#0a0e0a");
+    cabezaGato(c, 150, 228, 62, "#26222a", "#8affa0");
+    for (const [k, col] of [[-1, "#e84050"], [1, "#4878f0"]]) { ovalo(c, 150 + k * 27, 222, 24, 15, "#08080c", 3); ovalo(c, 150 + k * 33, 218, 7, 4, col); }
+    linea(c, "M123 220h54", T, 4);
+  } },
+  { titulo: ["LA MONA", "CAMARONA"], lema: "Sonríe, pero solo de lado", fondo: ["#6a5a2a", "#24200e"], letra: "#f0e0a8", arte(c) {
+    figura(c, "M44 114h212v280H44z", "#8a6a2a", 5); figura(c, "M58 128h184v252H58z", "#5a6a48", 4);
+    figura(c, "M58 250Q110 214 150 244Q196 204 242 236V380H58Z", "#3a4a30", 0); linea(c, "M58 300q60 -30 90 8t94 -12", "#a8b878", 3);
+    figura(c, "M88 380Q96 300 150 292Q206 300 214 380Z", "#2a1a14");
+    camaron(c, 146, 264, 66, "#d87850", { boca: false });
+    figura(c, "M104 188Q150 150 206 190L214 300Q196 240 190 210Q150 184 116 214Q108 250 92 296Z", "#3a2214", 3);
+    linea(c, "M170 250q14 7 28 0", T, 4);
+  } },
+  { titulo: ["EL CAMARÓN", "QUE SE DURMIÓ"], lema: "…y se lo llevó la corriente", fondo: ["#1a6a8a", "#04182c"], letra: "#c8f4ff", arte(c) {
+    for (let y = 130; y < 400; y += 36) linea(c, `M0 ${y}q38 -18 75 0t75 0t75 0t75 0`, "#ffffff2a", 5);
+    camaron(c, 158, 262, 80, "#f08060", { giro: -0.35, boca: false });
+    figura(c, "M150 188Q196 118 250 146Q238 172 216 170Q200 200 174 214Z", "#4a5ac8"); ovalo(c, 252, 148, 10, 10, "#f4ecdc", 3); // gorro de dormir
+    c.fillStyle = "#c8f4ff"; for (const [x, y, s] of [[62, 176, 22], [86, 150, 30], [118, 126, 38]]) { c.font = `700 ${s}px "Playfair Display", serif`; c.fillText("z", x, y); }
+    for (const [x, y, r] of [[48, 340, 9], [62, 312, 6], [246, 356, 11], [262, 322, 5]]) { c.beginPath(); c.arc(x, y, r, 0, 7); c.strokeStyle = "#c8f4ffaa"; c.lineWidth = 2.5; c.stroke(); }
+  } },
+  { titulo: ["VOLVER", "AL SOFÁ"], lema: "Salió a las 22:10 y todavía no llega", fondo: ["#1a1440", "#c8541c"], letra: "#ffd040", arte(c) {
+    estrellas(c, 40);
+    for (const [y, g] of [[330, 16], [360, 10]]) { linea(c, `M-10 ${y + 40}Q90 ${y - 10} 210 ${y - 60}`, "#ff8a28", g); linea(c, `M-10 ${y + 40}Q90 ${y - 10} 210 ${y - 60}`, "#fff0a0", g / 3); }
+    figura(c, "M120 262q0 -38 40 -38h60q40 0 40 38v40h-140z", "#7a2a4a"); figura(c, "M100 270q26 -14 30 14v40h-34z", "#5a1a36"); figura(c, "M280 270q-26 -14 -30 14v40h34z", "#5a1a36"); figura(c, "M112 302h156v30H112z", "#8a3458");
+    cabezaGato(c, 190, 224, 42, "#c8803c", "#8ae0ff");
+    linea(c, "M132 218a26 26 0 1 0 1 0M132 218v-16M132 244l13 10", "#fff4d8", 4);
+  } },
+  { titulo: ["NOCHE DE", "CAMARONES"], lema: "Van Camarón, óleo sobre salsa", fondo: ["#16245a", "#060a22"], letra: "#ffe890", arte(c) {
+    for (const [x, y, n] of [[70, 150, 5], [214, 134, 4], [140, 214, 6], [262, 228, 3]]) for (let i = n; i > 0; i--) { c.beginPath(); c.arc(x, y, i * 9, i * 0.9, i * 0.9 + 5); c.strokeStyle = ["#ffe060", "#8ab8ff", "#4a78d8"][i % 3]; c.lineWidth = 5; c.stroke(); }
+    figura(c, "M0 330Q80 290 150 322Q230 282 300 316V400H0Z", "#0e1a38");
+    for (let i = 0; i < 9; i++) { figura(c, `M${i * 34} 372v-${18 + (i * 7) % 22}l14 -12l14 12v${18 + (i * 7) % 22}z`, "#101428", 3); ovalo(c, i * 34 + 14, 362, 4, 5, "#ffd040"); }
+    figura(c, "M52 396Q20 300 50 196Q66 262 74 240Q96 300 80 396Z", "#0a2418");
+    camaron(c, 190, 276, 58, "#f89040", { giro: -0.2 });
+  } },
+  { titulo: ["LA GUERRA DE", "LOS BIGOTES"], lema: "Que la siesta lo acompañe", fondo: ["#05061a", "#1c1440"], letra: "#ffe070", arte(c) {
+    estrellas(c, 70);
+    linea(c, "M44 130L226 372", "#5affc8", 11); linea(c, "M44 130L226 372", "#eafff8", 4); linea(c, "M256 130L74 372", "#ff5a6a", 11); linea(c, "M256 130L74 372", "#ffeaee", 4);
+    cabezaGato(c, 150, 252, 62, "#8a8494", "#6ad8ff");
+    for (const k of [-1, 1]) { ovalo(c, 150 + k * 60, 190, 20, 30, "#3a2a1a", 4, k * 0.5); }
+    ovalo(c, 248, 176, 24, 24, "#a8a4b4", 3); ovalo(c, 240, 170, 6, 6, "#5a5668");
+  } },
+  { titulo: ["CÓCTEL DE", "MEDIANOCHE"], lema: "Nadie sale vivo de la salsa rosa", fondo: ["#3a2a3a", "#08060a"], letra: "#f0f0f0", arte(c) {
+    c.fillStyle = "#ffffff12"; for (let y = 120; y < 400; y += 26) { c.beginPath(); c.moveTo(0, y + 50); c.lineTo(300, y - 40); c.lineTo(300, y - 28); c.lineTo(0, y + 62); c.fill(); } // sombra de persiana
+    figura(c, "M74 262h152q-6 74 -66 84v38h34v14h-88v-14h34v-38q-60 -10 -66 -84z", "#6a7a8a");
+    figura(c, "M84 272h132q-12 52 -66 56q-54 -4 -66 -56z", "#b8263c", 3);
+    camaron(c, 148, 228, 62, "#e8785a", { boca: false });
+    figura(c, "M136 172Q196 138 246 180Q220 186 200 180Q170 178 142 188Z", "#17141c"); figura(c, "M160 166Q170 122 214 134Q232 150 230 172Q196 154 160 166Z", "#17141c"); linea(c, "M164 160q34 -12 66 6", "#8a2a3a", 7); // sombrero
+    linea(c, "M214 212l34 8", "#f4ecdc", 5); ovalo(c, 252, 221, 4, 4, "#ff9040"); linea(c, "M256 216q14 -20 -2 -34t4 -34", "#ffffff66", 3);
+  } },
+  { titulo: ["CANTANDO", "BAJO EL SILLÓN"], lema: "Nadie lo va a sacar de ahí", fondo: ["#e8b848", "#7a2a4a"], letra: "#1a0c14", arte(c) {
+    for (let i = 0; i < 44; i++) linea(c, `M${(i * 47) % 300} ${120 + (i * 31) % 250}l-7 18`, "#fff4d888", 2.5);
+    figura(c, "M50 190Q150 96 250 190Q216 172 184 190Q150 172 116 190Q84 172 50 190Z", "#c82838"); linea(c, "M150 150V306q0 22 20 18", T, 6);
+    cabezaGato(c, 128, 290, 52, "#2a2630", "#ffd040");
+    figura(c, "M40 344h220v34H40z", "#5a1c30"); for (const x of [56, 232]) figura(c, `M${x} 378h14v24h-14z`, "#2a1410");
+    for (const [x, y] of [[226, 246], [248, 292]]) { ovalo(c, x, y, 9, 7, T); linea(c, `M${x + 8} ${y}v-28l14 6`, T, 4); }
+  } },
+  { titulo: ["ROCAMARÓN"], lema: "Quince asaltos con la parrilla", fondo: ["#c8382c", "#3a0a10"], letra: "#ffe8b0", arte(c) {
+    rayos(c, 150, 250, "#ffffff16");
+    camaron(c, 150, 262, 84, "#f89a6a", { boca: false });
+    linea(c, "M196 246q10 -6 22 2", T, 5);
+    figura(c, "M112 180Q170 142 232 188L226 202Q170 164 118 196Z", "#f4f0e8", 3);
+    for (const [x, y, k] of [[76, 294, -1], [236, 300, 1]]) { ovalo(c, x, y, 32, 28, "#b81828", 4.5, k * 0.4); figura(c, `M${x - 14} ${y + 24}h28v18h-28z`, "#f4f0e8", 3); ovalo(c, x - 10, y - 10, 8, 5, "#ff8a8a"); }
+    figura(c, "M30 378h240v24H30z", "#e8c050"); linea(c, "M40 390h220", "#8a6a20", 3);
+  } },
+  { titulo: ["EL MIAU"], lema: "Alguien cerró la puerta del cuarto", fondo: ["#e8682c", "#1c2a5a"], letra: "#fff0d8", arte(c) {
+    for (let y = 104; y < 236; y += 20) linea(c, `M0 ${y}q40 -22 90 0t100 -4t120 6`, ["#f0a030", "#d83a28", "#f8c850"][(y / 20 | 0) % 3], 13);
+    figura(c, "M0 262L300 190V400H0Z", "#3a2a3a", 0); for (let i = 0; i < 6; i++) linea(c, `M0 ${280 + i * 22}L300 ${208 + i * 34}`, "#8a4a3a", 7);
+    figura(c, "M104 400Q96 316 150 304Q208 316 196 400Z", "#241c2c");
+    cabezaGato(c, 150, 262, 56, "#8a7a92", "#fff8e0");
+    ovalo(c, 150, 298, 15, 24, "#2a0a12", 4);
+    for (const k of [-1, 1]) figura(c, `M${150 + k * 40} 336Q${150 + k * 84} 306 ${150 + k * 60} 264Q${150 + k * 46} 270 ${150 + k * 52} 282Q${150 + k * 62} 306 ${150 + k * 28} 322Z`, "#8a7a92", 3.5);
+  } },
 ];
 export const CUANTOS = CARTELES.length;
 
@@ -27,12 +150,40 @@ export function dibujarPoster(c, i, x = 0, y = 0, w = 300) {
   const p = CARTELES[i % CARTELES.length];
   c.save(); c.translate(x, y); c.scale(w / 300, w / 300);
   c.beginPath(); c.rect(0, 0, 300, 440); c.clip();
+  c.lineJoin = c.lineCap = "round";
   const g = c.createLinearGradient(0, 0, 0, 440); g.addColorStop(0, p.fondo[0]); g.addColorStop(1, p.fondo[1]); c.fillStyle = g; c.fillRect(0, 0, 300, 440);
+  c.textAlign = "center"; c.textBaseline = "alphabetic";
   p.arte(c);
-  c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillStyle = p.letra;
-  c.font = '15px "Special Elite", monospace'; c.fillText("SALA 22.10 PRESENTA", 150, 30, 270);
-  p.titulo.forEach((t, k) => { c.font = `${p.titulo.length > 1 ? 40 : 58}px "Anton", Impact, sans-serif`; c.fillText(t, 150, 74 + k * 44, 272); });
-  c.fillStyle = "#0a0610cc"; c.fillRect(0, 376, 300, 64); c.fillStyle = "#f0e6d0"; c.font = 'italic 17px "Playfair Display", Georgia, serif'; c.fillText(p.lema, 150, 402, 280); c.font = '11px "Special Elite", monospace'; c.fillText("★ ★ ★ ★ ★   APTA PARA TODO MININO", 150, 424, 270);
-  c.strokeStyle = "#e8d8b0"; c.lineWidth = 6; c.strokeRect(9, 9, 282, 422);
+  c.textAlign = "center"; c.fillStyle = p.letra; c.shadowColor = p.fondo[1]; c.shadowBlur = 6;
+  const doble = p.titulo.length > 1;
+  p.titulo.forEach((t, k) => { c.font = `${doble ? 40 : 58}px "Anton", Impact, sans-serif`; c.fillText(t, 150, (doble ? 52 : 70) + k * 42, 272); });
+  c.font = 'italic 500 17px "Playfair Display", serif'; c.fillText(p.lema, 150, 420, 270);
+  c.shadowBlur = 0;
+  // papel de cartel: viñeta, dobleces y doble filete
+  const v = c.createRadialGradient(150, 220, 120, 150, 220, 290); v.addColorStop(0, "#0000"); v.addColorStop(1, "#0007"); c.fillStyle = v; c.fillRect(0, 0, 300, 440);
+  c.fillStyle = "#ffffff0d"; c.fillRect(0, 147, 300, 2); c.fillRect(0, 293, 300, 2); c.fillRect(149, 0, 2, 440);
+  c.strokeStyle = p.letra; c.lineWidth = 2.5; c.strokeRect(9, 9, 282, 422); c.lineWidth = 1; c.strokeRect(15, 15, 270, 410);
   c.restore();
+}
+
+const hechos = new Map();
+function textura(i) {
+  if (!hechos.has(i)) {
+    const l = document.createElement("canvas"); l.width = 450; l.height = 660;
+    dibujarPoster(l.getContext("2d"), i, 0, 0, 450);
+    const t = new THREE.CanvasTexture(l); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    hechos.set(i, t);
+  }
+  return hechos.get(i);
+}
+
+// enmarcado y con su lamparita, listo para la pared
+export function colgarCartel(padre, i, ancho, x, y, z, ry = 0) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; padre.add(g);
+  const alto = ancho * (440 / 300);
+  for (const [m, d, col] of [[0.12, 0.03, 0x8a6a30], [0.06, 0.045, 0xe0bc6a], [0.02, 0.05, 0x17101c]]) g.add(new THREE.Mesh(new THREE.BoxGeometry(ancho + m, alto + m, d), new THREE.MeshBasicMaterial({ color: col })));
+  const hoja = new THREE.Mesh(new THREE.PlaneGeometry(ancho, alto), new THREE.MeshBasicMaterial({ map: textura(i), color: 0xe4dce0 })); hoja.position.z = 0.028;
+  const lampara = new THREE.Mesh(new THREE.BoxGeometry(ancho * 0.55, 0.035, 0.11), new THREE.MeshBasicMaterial({ color: 0xffe0a0 })); lampara.position.set(0, alto / 2 + 0.13, 0.09);
+  g.add(hoja, lampara);
+  return g;
 }

@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { toon, brillo, pieza, caja, bola, tubo, lienzo } from "./tinta.js";
 import { halo, sombra, charco, reflector } from "./efectos.js";
 import { actor } from "./elenco.js";
-import { colgarObra } from "./parodias.js";
+import { empleado } from "./personal.js";
 import { fusionar } from "./fusionar.js";
 
 const ORO = 0xb79a5b, ORO2 = 0x8a6a34, VINO = 0x6c1e36, VINO2 = 0x4a1228, NOGAL = 0x4a2418, PIEDRA = 0x2a2242, NEGRO = 0x17131e, CREMA = 0xe4dcc4;
@@ -60,7 +60,9 @@ export function decorar(plato) {
       for (const o of [-1, 1]) tubo(fijo, 0.001, 0.045 * s, 0.11 * s, ORO, x + o * 0.07 * s, y + 0.56 * s, -4.75, 0.008);
       toro(fijo, 0.14 * s, 0.022, ORO, x + 0.14 * s, y + 0.1 * s, -4.75, Math.PI * 1.4, 0.006);
     }
-    colgarObra(plato, k < 0 ? 0 : 1, 1.05, x0, 4.05, -4.85);
+    toro(fijo, 0.42, 0.05, ORO, x0, 4.05, -4.85, Math.PI * 2, 0.012);
+    for (let i = 0; i < 12; i++) bola(fijo, 0.04, ORO, x0 + Math.cos(i * 0.524) * 0.56, 4.05 + Math.sin(i * 0.524) * 0.56, -4.85, 0.006);
+    halo(plato, x0, 4.05, -4.75, 1.3, 0xffb860, 0.3);
   }
 
   /* candiles con lágrimas */
@@ -127,8 +129,8 @@ export function decorar(plato) {
     foco(g, 0.1, 0.16, 0.22, 0.028, 0xff3050);
   };
   camaraTV(-6.1, 4.3, 2.0);
-  actor(plato, 15, 1.1, -7.0, 0, 4.5);
-  const pide = actor(plato, 19, 1.15, 2.9, 0, 4.5); pide.rotation.y = Math.PI;
+  empleado(plato, "tecnica", 1.15, -7.0, 0, 4.5);
+  const pide = empleado(plato, "produccion", 1.15, 2.9, 0, 4.5); pide.rotation.y = Math.PI;
   const cartel = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.42), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, map: lienzo(256, 134, (c) => { c.fillStyle = "#e9dfc4"; c.fillRect(0, 0, 256, 134); c.strokeStyle = "#14101a"; c.lineWidth = 9; c.strokeRect(5, 5, 246, 124); c.fillStyle = "#7c2238"; c.font = '700 52px "Special Elite", monospace'; c.textAlign = "center"; c.fillText("APLAUDA", 128, 84, 226); }) }));
   cartel.position.set(2.9, 1.35, 4.44); cartel.rotation.y = Math.PI; plato.add(cartel);
 
@@ -137,8 +139,10 @@ export function decorar(plato) {
     caja(fijo, 0.08, 0.9, 16, NOGAL, k * 11.33, 0.45, 4, 0.01); caja(fijo, 0.1, 0.07, 16, ORO, k * 11.31, 0.93, 4, 0);
     for (let i = 0; i < 22; i++) caja(fijo, 0.1, 0.62, 0.48, i % 2 ? 0x5a2c1c : NOGAL, k * 11.31, 0.45, -3.7 + i * 0.72, 0.008);
   }
-  const GALERIA = [[-1, 2, -2.5, 1.9], [-1, 3, 4.5, 1.9], [-1, 4, 7.6, 2.7], [1, 5, -2.4, 1.9], [1, 6, 0.6, 3.6], [1, 7, 5.9, 2.4], [1, 8, 8.8, 3.2], [-1, 5, 10.3, 3.4]];
-  for (const [k, i, z, y] of GALERIA) colgarObra(plato, i, 1.35, k * 11.28, y, z, -k * Math.PI / 2, (i % 2 ? 1 : -1) * 0.025);
+  for (const [k, z, y] of [[-1, -2.5, 2], [-1, 4.5, 2], [-1, 7.6, 2.8], [1, -2.4, 2], [1, 5.9, 2.5], [1, 8.8, 3.2]]) {
+    caja(fijo, 0.1, 0.5, 0.14, ORO, k * 11.3, y, z, 0.012);
+    for (const d of [-0.22, 0.22]) { bola(plato, 0.07, ORO, k * 11.15, y + 0.34, z + d, 0.006).material = brillo(0xffe2a0); halo(plato, k * 11.1, y + 0.34, z + d, 0.7, 0xffb860, 0.5); }
+  }
 
   /* ---------- el cielo vivo ---------- */
   const globo = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1), new THREE.MeshBasicMaterial({ transparent: true, map: lienzo(480, 200, (c) => {

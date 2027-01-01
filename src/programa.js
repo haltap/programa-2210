@@ -5,7 +5,7 @@ import { crearElla, foto, dibujarElla, posar, AN, AL, choques, CONJUNTOS, PEINAD
 import { ENTRADAS, PUERTA, CENTRO } from "./entradas.js";
 import { precalentar } from "./elenco.js";
 import { crearAlas, ALAS, secretos } from "./alas.js";
-import { analizar, mover, leer, nivel, REMATES } from "./rating.js";
+import { analizar, mover, leer, nivel, REMATES, GRADAS } from "./rating.js";
 import { ruleta, duelo, llamada, preguntaElla, revista, blooper } from "./dinamicas.js";
 import { crearMapa } from "./mapa.js";
 import { puertasDe } from "./pasillo.js";
@@ -322,7 +322,7 @@ function caminar(dt) {
   p.x = THREE.MathUtils.clamp(p.x + (dx / largo) * paso, x0, x1); p.z = THREE.MathUtils.clamp(p.z + (dz / largo) * paso, z0, z1);
   if (destino && Math.hypot(p.x - antesX, p.z - antesZ) < paso * 0.2) destino = null; // topó con algo
   ella.rumbo = Math.atan2(dx, dz);
-  if ((pisadas += dt) > 0.36) { pisadas = 0; S.paso(); }
+  if ((pisadas += dt) > 0.36) { pisadas = 0; S.paso(lugar === "pasillo" ? "alfombra" : "madera"); }
 }
 // tocar el piso para ir hasta allí
 const piso = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -393,7 +393,7 @@ function ofrecer() {
   if (hallado) boton(m, hallado.texto, () => usar(hallado.id), "claro");
 }
 // su pase ya lleva su nombre: solo hay que entrar
-const llegada = crearLlegada($("#llegada"), ella.cfg);
+const llegada = crearLlegada({ escena, camara, plato });
 const completa = () => document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.("landscape")).catch(() => {});
 $("#completa").hidden = !document.documentElement.requestFullscreen;
 $("#completa").onclick = () => (document.fullscreenElement ? document.exitFullscreen().catch(() => {}) : completa());
@@ -403,7 +403,7 @@ $("#entrar").onclick = () => {
   llegada.abrir(() => {
     $("#plano-ver").hidden = false;
     pasear("camerino", CAMERINO + 2.9, 1.7, -2.3);
-    decir("Su camerino, señorita. El armario está al fondo: acérquese cuando quiera cambiarse.", "Pelusa"); despues(6, () => fase === "vestidor" && ($("#dialogo").hidden = true));
+    decir("Ya está en su camerino, señorita. El armario está al fondo, por si quiere cambiarse. Cuando esté lista, salga al pasillo y siga las luces rojas hasta el plató.", "Pelusa"); despues(10, () => fase === "vestidor" && ($("#dialogo").hidden = true));
   });
   $("#portada").hidden = true;
 };
@@ -460,11 +460,11 @@ function sentarse() {
   fase = "entrevista"; lugar = "plato"; corte = 0; tCorte = 0; dirigir.antes = null; ponerLibre(false); $("#camara").hidden = false;
   $("#saltar").hidden = true; $("#grito").hidden = $("#flash").hidden = true; $("#vumetro").hidden = false;
   presentador.atender({ x: SOFA.x });
-  decir("Bienvenida. Póngase cómoda, que el sofá casi no muerde.");
-  despues(3.8, () => preguntar(0));
+  decir("Bienvenida, Emilia. Póngase cómoda, que el sofá casi no muerde. Aquí se pregunta, se contesta y, si las gradas se ponen intensas, también preguntan ellas.");
+  despues(7.5, () => preguntar(0));
 }
 $("#saltar").onclick = () => {
-  tareas = []; tramos.length = 0; S.callar(); plato.tenir(); document.body.classList.remove("cine");
+  tareas = []; tramos.length = 0; S.callar(); $("#anuncio").hidden = $("#gradas").hidden = true; plato.tenir(); document.body.classList.remove("cine");
   $("#cartel").hidden = true; sentarse();
 };
 
@@ -510,12 +510,12 @@ $("#responder").onsubmit = (ev) => {
   decir(audio ? "(escucha su audio con mucha atención)" : "Ajá… ajá…"); gesticular("intriga", 1.8);
   despues(2.2, () => {
     const m = REMATES[r.tema ?? "otro"] ?? REMATES.otro;
-    decir(m.lineas[nivel()]); gesticular(m.cara, 3);
+    decir(m.lineas[nivel()]); gesticular(m.cara, 4);
     plato.celebrar(3, m.publico, 0.5 + nivel() * 0.4);
     ({ risa: S.reir, ooh: S.ooh, aplauso: () => S.aplaudir(2), fiesta: () => S.aplaudir(3.5), flashes: () => { S.ooh(); S.aplaudir(1.5); }, abucheo: S.ooh })[m.publico]();
     ella.hacer({ pena: "pena", picante: "pena", secreto: "piensa", risa: "risa", plano: "piensa", usted: "saludo" }[r.tema] ?? "aplauso", 2.2);
     publicoHasta = tiempo + 2.4; tCorte = 0;
-    despues(3.6, () => premio(r));
+    despues(Math.max(4.4, m.lineas[nivel()].length * 0.05), () => premio(r));
   });
 };
 function premio(r) {
@@ -530,18 +530,49 @@ function reclamar() {
   if (!s) return siguiente();
   s.usado = true; mover(10);
   decir(s.linea); gesticular("incomodo", 3.4); ella.hacer("pena", 2.6); plato.celebrar(2.8, "flashes"); S.ooh();
-  despues(5.2, siguiente);
+  despues(6, siguiente);
 }
-const ENTRE = { 1: ruleta, 3: duelo, 4: () => llamada(() => { S.paso(); S.cortinilla(); }), 6: preguntaElla };
+// antes de cada cosa nueva, una pantallita avisa qué viene y cuánto falta
+function anunciar(ceja, titulo, texto, seguir) {
+  const a = $("#anuncio");
+  a.querySelector("small").textContent = ceja; a.querySelector("b").textContent = titulo; a.querySelector("span").textContent = texto;
+  a.hidden = false; a.classList.remove("corre"); void a.offsetWidth; a.classList.add("corre");
+  $("#dialogo").hidden = true; S.redoble(0.7);
+  despues(3.2, () => { a.hidden = true; seguir(); });
+}
+const ENTRE = {
+  1: ["Entre preguntas", "La ruleta del 22.10", "Gire la rueda: el reto que caiga, se cumple.", ruleta],
+  3: ["Juego rápido", "Duelo de gustos", "Cinco pares. Elija sin pensar y veamos en qué coinciden.", duelo],
+  4: ["Interrupción", "Llamada en vivo", "Alguien marcó al teléfono del escritorio.", () => llamada(() => { S.paso(); S.cortinilla(); })],
+  6: ["Antes de cerrar", "Su turno de preguntar", "Esta vez la pregunta la pone usted.", preguntaElla],
+};
+// un gato de las gradas levanta la pata
+function desdeLasGradas(seguir) {
+  const g = GRADAS[n], panel = $("#gradas"), fila = panel.querySelector("div");
+  anunciar("Micrófono al público", "Preguntan las gradas", g.quien + " levantó la pata.", () => {
+    publicoHasta = tiempo + 600; tCorte = 0; plato.celebrar(2, "ooh"); S.ooh();
+    decir(g.pregunta, g.quien); $("#responder").hidden = true;
+    fila.replaceChildren();
+    for (const [texto, replica, cierre, sube] of g.opciones) boton(fila, texto, () => {
+      panel.hidden = true; mover(sube); ella.hacer(sube > 0 ? "risa" : "pena", 2.2);
+      extras.push({ titulo: g.pregunta, texto, sube });
+      decir(replica, g.quien); plato.celebrar(3, sube > 8 ? "fiesta" : sube > 0 ? "aplauso" : "abucheo"); (sube > 0 ? S.aplaudir : S.reir)(2);
+      despues(5.5, () => { publicoHasta = 0; tCorte = 0; decir(cierre); gesticular(sube > 0 ? "aplaude" : "ceja", 2.5); despues(3.6, seguir); });
+    }, "claro");
+    panel.hidden = false;
+  });
+}
 function siguiente() {
   const juego = ENTRE[n];
   const seguir = () => (n + 1 < PREGUNTAS.length ? preguntar(n + 1) : despedir());
+  if (GRADAS[n]) return desdeLasGradas(seguir);
   if (!juego) return seguir();
-  ENTRE[n] && juego().then((res) => {
+  const [ceja, titulo, texto, abrir] = juego;
+  anunciar(ceja, titulo, texto, () => abrir().then((res) => {
     extras.push(res); mover(res.sube);
     gesticular(res.sube > 4 ? "aplaude" : res.sube < 0 ? "ceja" : "ironia", 2.4); plato.celebrar(2.4, res.sube < 0 ? "abucheo" : "aplauso"); S.aplaudir(1.4);
     despues(1.6, seguir);
-  });
+  }));
 }
 $("#grabar").onclick = async () => {
   if (grabadora) return grabadora.stop();
@@ -591,6 +622,13 @@ $("#silencio").onclick = () => { const no = S.silenciar(); poner($("#silencio"),
 let cadaPlano = 1;
 function avanzar(dt) {
   tiempo += dt; tCorte += dt; sacude = Math.max(0, sacude - dt * 4);
+  if (llegada.activa) { // la llegada lleva su propia cámara
+    for (const t of tareas.filter((t) => t.cuando <= tiempo)) { tareas.splice(tareas.indexOf(t), 1); t.f(); }
+    ella.malla.visible = false; pisada.visible = false; alas.mostrar(null);
+    plato.animar(dt, tiempo, camara); llegada.animar(dt, tiempo);
+    return;
+  }
+  pisada.visible = true;
   for (const t of tareas.filter((t) => t.cuando <= tiempo)) { tareas.splice(tareas.indexOf(t), 1); t.f(); }
   for (const m of [...tramos]) {
     m.t += dt; const k = Math.min(1, m.t / m.dura);
@@ -600,6 +638,7 @@ function avanzar(dt) {
     if (k >= 1) { tramos.splice(tramos.indexOf(m), 1); ella.camina = false; m.alLlegar?.(); }
   }
   if (paseando()) { caminar(dt); ofrecer(); }
+  S.murmullo(lugar === "plato" ? (fase === "entrevista" ? 0.07 : 0.4) : lugar === "pasillo" ? 0.12 + 0.35 * THREE.MathUtils.clamp((ella.raiz.position.x - PASILLO + 9) / 18, 0, 1) : 0.05);
   if (lugar === "pasillo") plato.corredor.acercar(ella.raiz.position.x, dt);
   // solo se dibuja el lugar donde está
   for (const [nombre, g] of Object.entries(plato.lugares)) g.visible = nombre === lugar;
