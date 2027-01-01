@@ -105,7 +105,7 @@ export function crearMundo({ plato, alas, llegada, S, pedirLlave }) {
       }
     } else if (lugar === "pasillo") {
       ascensor(3);
-      pisos.push(caja(P - 9.45, P + 8.9, -1.4, 1.4));
+      pisos.push(caja(P - 9.45, P + 8.9, -1.52, 1.52));
       for (const [dx, z, rx, rz] of [[0.95, 1.47, 0.2, 0.16], [1.31, 1.47, 0.2, 0.16], [1.67, 1.47, 0.2, 0.16], [3.9, 1.38, 0.36, 0.2], [7, -1.42, 0.35, 0.2], [8.5, -1.42, 0.28, 0.2], [4.3, 1.32, 0.6, 0.16],
         [-6.2, 1.36, 0.3, 0.2], [7.9, -1.28, 0.4, 0.2], [1.5, -1.34, 0.28, 0.2], [-3.6, 1.38, 0.56, 0.18], [-3.6, -1.36, 0.26, 0.18], [-0.75, -1.36, 0.26, 0.18], [-0.6, -1.42, 0.28, 0.16], [6.9, 1.36, 0.26, 0.14]])
         estorbos.push(caja(P + dx - rx, P + dx + rx, z - rz, z + rz));
@@ -141,7 +141,7 @@ export function crearMundo({ plato, alas, llegada, S, pedirLlave }) {
     if (sala && (lugar === "pasillo" || lugar === sala)) {
       const k = Math.sign(puertaDe(sala).z);
       if (lugar === "pasillo" && y * k > 1.78) nuevo = sala;
-      else if (lugar === sala && y * k < 1.6) nuevo = "pasillo";
+      else if (lugar === sala && y * k < 1.5) nuevo = "pasillo";
     }
     return { x, z: y, lugar: nuevo };
   }
