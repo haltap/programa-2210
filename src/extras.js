@@ -84,6 +84,7 @@ export function dibujarExtra(tipo, i) {
 
 const texturas = new Map();
 export function extra(padre, tipo, i, alto, x, y, z) {
+  alto *= 1.28;
   const clave = tipo + i;
   let t = texturas.get(clave);
   if (!t) { t = new THREE.CanvasTexture(dibujarExtra(tipo, i)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; texturas.set(clave, t); }

@@ -24,13 +24,15 @@ export function toon(color, mapa = null) {
           return mix(mix(mix(azar3(i),azar3(i+vec3(1,0,0)),f.x), mix(azar3(i+vec3(0,1,0)),azar3(i+vec3(1,1,0)),f.x), f.y),
                      mix(mix(azar3(i+vec3(0,0,1)),azar3(i+vec3(1,0,1)),f.x), mix(azar3(i+vec3(0,1,1)),azar3(i+vec3(1,1,1)),f.x), f.y), f.z); }`)
       .replace("#include <dithering_fragment>", `#include <dithering_fragment>
-        float mugre = ruido3(vMundo * 2.6); // una sola capa: la mitad de trabajo por píxel
-        gl_FragColor.rgb *= .78 + .44 * mugre;
+        float mugre = ruido3(vMundo * 2.6);
+        float pincel = ruido3(vMundo * vec3(5., 24., 5.) + mugre * 3.); // brochazos alargados
+        gl_FragColor.rgb *= (.76 + .4 * mugre) * (.9 + .2 * smoothstep(.25, .75, pincel));
         float borde = pow(clamp(1. - abs(dot(normalize(normal), normalize(vViewPosition))), 0., 1.), 3.);
         gl_FragColor.rgb += vec3(.05, .09, .28) * step(.45, borde) * .6;
         float luz = dot(gl_FragColor.rgb, vec3(.299,.587,.114));
         float trazo = step(.66, fract((gl_FragCoord.x + gl_FragCoord.y) / 7.));
         float cruce = step(.66, fract((gl_FragCoord.x - gl_FragCoord.y) / 7.));
+        gl_FragColor.rgb += vec3(.007, .002, .018) * (1. - smoothstep(0., .1, luz)); // sombras violetas, nunca negro plano
         gl_FragColor.rgb *= 1. - .4 * trazo * smoothstep(.05, .012, luz) - .35 * cruce * smoothstep(.016, .002, luz);`);
   };
   cache.set(clave, m);

@@ -72,6 +72,7 @@ function textura(rol) {
 
 // un empleado parado en la escena
 export function empleado(padre, rol, alto, x, y, z) {
+  alto *= 1.18;
   const geo = new THREE.PlaneGeometry(alto * 0.75, alto); geo.translate(0, alto / 2, 0);
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: textura(rol), transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, color: 0xece4ec }));
   m.position.set(x, y, z); padre.add(m);

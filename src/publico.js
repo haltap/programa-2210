@@ -154,6 +154,7 @@ export function crearPublico(plato) {
         v.userData.sale = 0.15 + i * 0.22 + Math.random() * 0.2;
       });
     },
+    despejar(si) { vendedor.visible = !si; }, // el de las golosinas deja libre el pasillo para quien pregunta
     get euforia() { return euforia; },
     animar(dt, t) {
       euforia = Math.max(0, euforia - dt);

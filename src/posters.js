@@ -1,5 +1,6 @@
 // La colección del 22.10: doce carteles, seis de gatos y seis de camarones. Cada uno cuelga una sola vez.
 import * as THREE from "three";
+import { dibujarGato } from "./gatos.js";
 
 const T = "#140c16";
 
@@ -12,22 +13,13 @@ const ovalo = (c, x, y, rx, ry, col, g = 0, giro = 0) => { c.beginPath(); c.elli
 const linea = (c, d, col = T, g = 4) => { c.strokeStyle = col; c.lineWidth = g; c.stroke(new Path2D(d)); };
 const figura = (c, d, col, g = 4) => { const p = new Path2D(d); c.fillStyle = col; c.fill(p); if (g) { c.strokeStyle = T; c.lineWidth = g; c.stroke(p); } };
 
-// cabeza de gato de cartel: orejas, ojos grandes con brillo y hocico
+// cabeza de gato de cartel: la misma cara expresiva de la casa (ojeras, orejas gastadas, sonrisa cosida)
+const cabezas = new Map();
 export function cabezaGato(c, x, y, r, pelo, ojo = "#ffd040") {
-  for (const k of [-1, 1]) {
-    poli(c, x, y, r, [[k * 0.96, -0.2], [k * 0.84, -1.18], [k * 0.22, -0.72]], pelo);
-    poli(c, x, y, r, [[k * 0.76, -0.42], [k * 0.73, -0.92], [k * 0.4, -0.68]], "#c06a80", 0);
-  }
-  ovalo(c, x, y, r * 1.04, r * 0.88, pelo, r * 0.07);
-  for (const k of [-1, 1]) {
-    ovalo(c, x + k * r * 0.42, y - r * 0.08, r * 0.27, r * 0.29, ojo, r * 0.05);
-    ovalo(c, x + k * r * 0.41, y - r * 0.06, r * 0.1, r * 0.21, T);
-    ovalo(c, x + k * r * 0.34, y - r * 0.18, r * 0.07, r * 0.07, "#fff");
-  }
-  for (const k of [-1, 1]) ovalo(c, x + k * r * 0.17, y + r * 0.4, r * 0.22, r * 0.16, "#efe4d8");
-  poli(c, x, y, r, [[-0.1, 0.25], [0.1, 0.25], [0, 0.37]], "#c05a74", 0);
-  c.strokeStyle = "#f4ecdcaa"; c.lineWidth = Math.max(1, r * 0.03);
-  for (const k of [-1, 1]) for (const d of [-0.06, 0.12]) { c.beginPath(); c.moveTo(x + k * r * 0.4, y + r * (0.38 + d * 0.5)); c.lineTo(x + k * r * 1.3, y + r * (0.3 + d * 1.6)); c.stroke(); }
+  const clave = pelo + ojo;
+  if (!cabezas.has(clave)) { const l = document.createElement("canvas"); l.width = 384; l.height = 512; const g = l.getContext("2d"); g.lineJoin = g.lineCap = "round"; dibujarGato(g, 0, { pelo, ojo, semilla: 11 + cabezas.size * 3, sinBrazos: true }); cabezas.set(clave, l); }
+  const k = r / 82;
+  c.drawImage(cabezas.get(clave), 40, 0, 304, 282, x - 152 * k, y - 176 * k, 304 * k, 282 * k);
 }
 
 // camarón: cuerpo en curva hecho de segmentos, cola, antenas y ojos saltones
@@ -159,6 +151,10 @@ export function dibujarPoster(c, i, x = 0, y = 0, w = 300) {
   p.titulo.forEach((t, k) => { c.font = `${doble ? 40 : 58}px "Anton", Impact, sans-serif`; c.fillText(t, 150, (doble ? 52 : 70) + k * 42, 272); });
   c.font = 'italic 500 17px "Playfair Display", serif'; c.fillText(p.lema, 150, 420, 270);
   c.shadowBlur = 0;
+  // tinta de imprenta: trama de puntos, haz de luz y reparto al pie
+  c.fillStyle = "#00000026"; for (let py = 110; py < 390; py += 9) for (let px = (py % 18) / 2; px < 300; px += 9) { const d = Math.hypot(px - 150, py - 240) / 190; if (d > 0.45) { c.beginPath(); c.arc(px, py, Math.min(3, (d - 0.45) * 5), 0, 7); c.fill(); } }
+  const haz = c.createLinearGradient(0, 0, 220, 300); haz.addColorStop(0, "#fff4d830"); haz.addColorStop(1, "#fff4d800"); c.fillStyle = haz; c.beginPath(); c.moveTo(0, 0); c.lineTo(80, 0); c.lineTo(260, 380); c.lineTo(100, 400); c.fill();
+  c.fillStyle = p.letra; c.globalAlpha = 0.75; c.font = '700 9px "Special Elite", monospace'; c.textAlign = "center"; c.fillText("UNA PRODUCCIÓN 22.10  ·  CON GATOS DE VERDAD  ·  SIN RATONES", 150, 400, 260); c.globalAlpha = 1;
   // papel de cartel: viñeta, dobleces y doble filete
   const v = c.createRadialGradient(150, 220, 120, 150, 220, 290); v.addColorStop(0, "#0000"); v.addColorStop(1, "#0007"); c.fillStyle = v; c.fillRect(0, 0, 300, 440);
   c.fillStyle = "#ffffff0d"; c.fillRect(0, 147, 300, 2); c.fillRect(0, 293, 300, 2); c.fillRect(149, 0, 2, 440);

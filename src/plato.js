@@ -411,6 +411,7 @@ export function crearPlato(escena) {
       for (const [l, propio, f] of sala) { if (color === null) l.color.copy(propio); else l.color.setHex(color); l.intensity = oscuro ? f * 0.25 : f; }
     },
     celebrar: publico.celebrar,
+    despejar: publico.despejar,
     animar: (dt, t, camara) => animables.forEach((f) => f(dt, t, camara)),
   };
 }

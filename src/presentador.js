@@ -3,17 +3,19 @@
 import * as THREE from "three";
 import { lapiz } from "./gatos.js";
 import { guardaCuadros } from "./cuadros.js";
+import { FLACOS, dibujarFlaco } from "./presentador2.js";
 
 const T = "#0d0812", ORO = "#e0bc5c";
 
-// cuatro vestuarios para el mismo anfitrión; se prueban con ?bigotes=1..4
+// cuatro vestuarios del primer anfitrión y cinco anfitriones delgados; se prueban con ?bigotes=1..9
 export const DISENOS = [
   { nombre: "El Mago de Medianoche", pelo: "#262230", mascara: "#e8e2d4", abrigo: "#1b1c3e", manga: "#222a58", camisa: "#d8d0c0", solapa: "#0f1030", capa: ["#120c1c", "#5c1830"], ancho: 1, largo: 1, ojos: "ambar", iris: "#ffc94a", bigote: "cera", sombrero: "chistera", monoculo: true },
   { nombre: "El Enterrador", pelo: "#a9a3ae", mascara: "#efe9dc", abrigo: "#15131a", manga: "#1c1a22", camisa: "#8a8690", solapa: "#08070c", capa: ["#08070c", "#26222e"], ancho: 0.82, largo: 1.13, ojos: "huecos", iris: "#dff6ff", bigote: "caido", sombrero: "ala" },
   { nombre: "El Muñeco Cosido", pelo: "#5a4668", mascara: "#d8c8a8", abrigo: "#3a2028", manga: "#4a2834", camisa: "#e0d4bc", solapa: "#6a1c30", capa: null, ancho: 1.14, largo: 0.93, ojos: "boton", iris: "#b8e860", bigote: "hilos", sombrero: "mechon", cosido: true },
   { nombre: "La Sombra de Gala", pelo: "#0b0910", mascara: null, abrigo: "#3a1650", manga: "#4a2064", camisa: "#17101e", solapa: "#1c0a2a", capa: null, ancho: 0.95, largo: 1.04, ojos: "rendija", iris: "#6cf0d0", bigote: "finos", sombrero: "cuernos", antifaz: true },
+  ...FLACOS,
 ];
-export let diseno = Math.min(3, Math.max(0, (Number(new URLSearchParams(globalThis.location?.search).get("bigotes")) || 1) - 1));
+export let diseno = Math.min(DISENOS.length - 1, Math.max(0, (Number(new URLSearchParams(globalThis.location?.search).get("bigotes")) || 1) - 1));
 
 // cada cara: cejas [izq, der] (altura, inclinación), párpado, pupilas, ojos y boca
 const CARAS = {
@@ -27,7 +29,9 @@ const CARAS = {
   rie: { cejas: [[-10, 0], [-10, 0]], ojos: "arco", boca: "abierta" },
 };
 export function dibujarPresentador(c, pose = "quieto", t = 0, cuadro = 0, parpadeo = false, mira = 0, cual = diseno) {
-  const cara = CARAS[pose] ?? {}, D = DISENOS[cual], PELO = D.pelo, AZUL = D.manga, BLANCO = cual === 3 ? "#d8d0e4" : "#e8e2d4";
+  const cara = CARAS[pose] ?? {}, D = DISENOS[cual];
+  if (D.extra) return dibujarFlaco(c, D, cara, pose, t, cuadro, parpadeo, mira);
+  const PELO = D.pelo, AZUL = D.manga, BLANCO = cual === 3 ? "#d8d0e4" : "#e8e2d4";
   const { forma, linea, ovalo, punto, miembro, relleno } = lapiz(c, cuadro + 11);
   const { borde } = lapiz(c, cuadro + 11);
   const M = (p) => p.map(([x, y]) => [512 - x, y]);

@@ -226,34 +226,54 @@ export function dibujarElla(c, cfg, pose = posar("quieta"), { espalda = false, c
     else calzado(f[0], f[1] + 3, k);
   });
 
-  /* sentada: el muslo viene hacia el frente (o hacia un lado), la rodilla sobresale y la espinilla cae */
+  /* sentada: cada pierna es una sola silueta (primero toda la tinta, luego toda la tela), así no hay cortes */
+  const hueso = (a, b, ra, rb) => { // un tramo redondeado, de radio ra a rb
+    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]), d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, q = Math.acos(Math.max(-1, Math.min(1, (ra - rb) / d))), p = new Path2D();
+    p.arc(a[0], a[1], ra, ang + q, ang - q + Math.PI * 2); p.arc(b[0], b[1], rb, ang - q, ang + q); p.closePath(); return p;
+  };
+  const silueta = (tramos) => {
+    c.save(); c.strokeStyle = TINTA; c.lineWidth = 9; c.lineJoin = "round";
+    for (const [p] of tramos) c.stroke(p);
+    for (const [p, col, x] of tramos) {
+      c.fillStyle = col; c.fill(p);
+      c.save(); c.clip(p); const g = c.createLinearGradient(x - 34, 0, x + 34, 0); g.addColorStop(0, "#ffffff30"); g.addColorStop(0.5, "#0000"); g.addColorStop(1, "#08020c70"); c.fillStyle = g; c.fillRect(0, 300, 512, 468); c.restore();
+    }
+    c.restore();
+  };
   const regazo = () => {
     if (!conPiernas) return;
     const telaMuslo = o.falda === "larga" ? tela : o.falda === "cuadros" ? "#8c2234" : o.falda === "olanes" ? "#37323f" : colorP;
     const telaPierna = o.falda === "larga" ? tela : colorP;
-    const tramo = (a, b, wa, wb, col) => {
-      const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / d, ny = (b[0] - a[0]) / d;
-      forma([[a[0] + nx * wa, a[1] + ny * wa], [b[0] + nx * wb, b[1] + ny * wb], [b[0] - nx * wb, b[1] - ny * wb], [a[0] - nx * wa, a[1] - ny * wa]], col, { sombra: 0.7, grosor: 4 });
-    };
-    const perfil = pose.perfil || 0, post = pose.postura, v = pose.vaiven || 0;
+    const perfil = pose.perfil || 0, post = pose.postura, v = pose.vaiven || 0, x = X + pose.lado;
+    const cruza = post === "cruzada" || post === "barbilla";
     const lados = perfil ? [-perfil, perfil] : [-1, 1];
-    lados.forEach((k) => {
-      let a = [X + k * 30 + pose.lado, 556], r = [X + k * 66 + pose.lado, 590], f = [X + k * 62, 722], giro = k;
-      if (perfil) { const fondo = k === perfil ? 10 : -12; a = [X + pose.lado - perfil * 10, 552 + fondo * 0.4]; r = [X + perfil * 104 + fondo, 566 + fondo]; f = [X + perfil * 100 + fondo * 1.6, 718 + fondo * 0.4]; giro = perfil; }
-      const cruza = post === "cruzada" || post === "barbilla";
-      if (cruza && k === lados[1]) {
-        if (perfil) { r = [X + perfil * 92, 532]; f = [X + perfil * 162 + v * 8, 640 + v * 14]; }
-        else { r = [X - 30, 586]; f = [X - 82 - v * 10, 668 + v * 10]; giro = -1; }
+    const patas = lados.map((k, i) => {
+      let cad = [x + k * 27, 560], rod = [x + k * 46, 600], tob = [X + k * 50, 704], giro = k;
+      if (perfil) { const fondo = i ? 8 : -12; cad = [x - perfil * 8, 556 + fondo * 0.4]; rod = [x + perfil * 88 + fondo, 572 + fondo * 0.6]; tob = [x + perfil * 92 + fondo * 1.4, 704 + fondo * 0.4]; giro = perfil; }
+      if (post === "columpia") { tob = [tob[0] + v * 9, tob[1] - Math.max(0, v * k) * 12]; }
+      const encima = cruza && i === 1;
+      if (encima) {
+        if (perfil) { rod = [x + perfil * 84, 546]; tob = [x + perfil * 138 + v * 6, 636 + v * 8]; }
+        else { rod = [x - k * 30, 592]; tob = [x - k * 78 - v * 7, 672 + v * 7]; giro = -k; }
       }
-      if (post === "columpia") { f = [f[0] + v * k * 12, f[1] - 14 - Math.max(0, v * k) * 30]; }
-      // filo de luz para que las piernas se lean aunque la ropa sea oscura
-      const luz = (p1, p2, w) => linea([[p1[0] - w, p1[1]], [p2[0] - w * 0.7, p2[1]]], 3.5, "#b8aecf", 1, 0.55);
-      // muslo y pierna en una sola tela; si cambia de color (falda), la falda cae encima sin rótula
-      if (telaMuslo === telaPierna) extremidad(a, r, f, [62, 52, 26], telaPierna, true, 1);
-      else { extremidad([r[0], r[1] - 6], [(r[0] + f[0]) / 2, (r[1] + f[1]) / 2], f, [40, 32, 25], telaPierna, false); extremidad(a, [(a[0] + r[0]) / 2, (a[1] + r[1]) / 2], [r[0], r[1] + 12], [60, 52, 46], telaMuslo, false); }
-      luz(r, f, 13);
-      calzado(f[0], f[1], giro);
+      return { cad, rod, tob, giro, encima };
     });
+    const dibuja = (grupo) => {
+      c.save(); c.beginPath(); c.rect(0, 546, 512, 222); c.clip(); // nada sube por encima del borde del abrigo
+      const tramos = [];
+      for (const p of grupo) tramos.push([hueso(p.rod, p.tob, 25, 15), telaPierna, (p.rod[0] + p.tob[0]) / 2]);
+      for (const p of grupo) tramos.push([hueso(p.cad, p.rod, 33, 29), telaMuslo, (p.cad[0] + p.rod[0]) / 2]);
+      silueta(tramos);
+      for (const p of grupo) { // la rodilla se dibuja con un par de pliegues, no con un corte
+        linea([[p.rod[0] - 17, p.rod[1] + 6], [p.rod[0], p.rod[1] + 16], [p.rod[0] + 16, p.rod[1] + 7]], 3, TINTA, 0.6, 0.55);
+        linea([[p.rod[0] - 11, p.rod[1] - 14], [p.rod[0] + 4, p.rod[1] - 19]], 4, "#c4d4f0", 0.6, 0.45);
+        linea([[p.rod[0] - 17, p.rod[1] + 22], [p.tob[0] - 12, p.tob[1] - 26]], 2.5, "#b8aecf", 0.6, 0.5);
+      }
+      c.restore();
+      for (const p of grupo) calzado(p.tob[0], p.tob[1] + 2, p.giro);
+    };
+    if (cruza) { dibuja([patas[0]]); dibuja([patas[1]]); }
+    else { dibuja(patas); if (!perfil) linea([[x, 556], [x + 1, 582], [x, 600]], 3.5, TINTA, 0.5, 0.8); }
   };
   if (!sentada) piernas();
 

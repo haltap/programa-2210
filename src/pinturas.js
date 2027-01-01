@@ -1,0 +1,130 @@
+// Ocho pinturas famosas, versión gato. Composiciones de dominio público, dibujadas aquí desde cero.
+import * as THREE from "three";
+import { dibujarGato } from "./gatos.js";
+
+const T = "#140c16";
+const forma = (c, d, col, g = 4) => { const p = new Path2D(d); if (col) { c.fillStyle = col; c.fill(p); } if (g) { c.strokeStyle = T; c.lineWidth = g; c.stroke(p); } };
+const ovalo = (c, x, y, rx, ry, col, g = 0, a = 0) => { c.beginPath(); c.ellipse(x, y, rx, ry, a, 0, 7); c.fillStyle = col; c.fill(); if (g) { c.strokeStyle = T; c.lineWidth = g; c.stroke(); } };
+const degradado = (c, paradas, x0 = 0, y0 = 0, x1 = 0, y1 = 520) => { const g = c.createLinearGradient(x0, y0, x1, y1); paradas.forEach((col, i) => g.addColorStop(i / (paradas.length - 1), col)); c.fillStyle = g; c.fillRect(0, 0, 420, 520); };
+const brochazos = (c, cols, n, y0, y1, l = 26, g = 7, ang = 0) => { c.lineCap = "round"; for (let i = 0; i < n; i++) { const x = (i * 149) % 420, y = y0 + ((i * 83) % Math.max(1, y1 - y0)), a = ang + Math.sin(i) * 0.4; c.strokeStyle = cols[i % cols.length]; c.lineWidth = g * (0.5 + (i % 3) / 3); c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); } };
+// un gato completo: centro de la cabeza en (x, y); k = escala
+const gato = (c, x, y, k, o, { espejo = false, giro = 0, cabeza = false } = {}) => {
+  const l = document.createElement("canvas"); l.width = 384; l.height = 512;
+  const g = l.getContext("2d"); g.lineJoin = g.lineCap = "round"; dibujarGato(g, 0, { sinBrazos: true, ...o }, o.cerrados);
+  c.save(); c.translate(x, y); c.rotate(giro); c.scale(espejo ? -k : k, k);
+  if (cabeza) c.drawImage(l, 40, 0, 304, 282, -152, -180, 304, 282); else c.drawImage(l, -192, -180);
+  c.restore();
+};
+
+const PINTURAS = [
+  ["La gata de la perla", "Vermiau, 1665", (c) => {
+    degradado(c, ["#0c1210", "#16201a", "#080a0a"]);
+    gato(c, 214, 236, 1.18, { pelo: "#c8a880", ojo: "#6aa0c8", semilla: 21 });
+    forma(c, "M90 178Q96 66 214 62Q330 70 338 176Q290 132 214 138Q140 134 90 178Z", "#2858a8"); // turbante
+    forma(c, "M296 110Q386 130 370 250Q360 330 318 372Q344 280 320 196Q314 140 296 110Z", "#e0b848");
+    forma(c, "M96 176Q214 118 332 176L326 150Q214 96 102 150Z", "#3a6ac0", 3);
+    forma(c, "M104 520Q124 372 214 358Q320 372 346 520Z", "#8a6a2a"); forma(c, "M168 362Q214 408 268 362L250 392Q214 420 184 392Z", "#e9e4d8", 3);
+    ovalo(c, 306, 326, 15, 18, "#dce4f0", 3); ovalo(c, 301, 320, 5, 6, "#fff"); forma(c, "M306 292v18", null, 3);
+  }],
+  ["La gran ola de leche", "Hokumiau, 1831", (c) => {
+    degradado(c, ["#f0e4c4", "#d8c8a0", "#a89870"]);
+    forma(c, "M214 380L272 306L330 380Z", "#3a4a6a"); forma(c, "M248 336L272 306L296 336L284 330L272 344L260 330Z", "#fff", 2);
+    forma(c, "M0 520V200Q30 90 150 66Q250 56 300 130Q244 112 226 146Q268 160 262 200Q206 160 176 210Q140 276 196 350Q260 420 420 372V520Z", "#1c3a6a");
+    for (let i = 0; i < 26; i++) { const a = i / 25, x = 22 + a * 274, y = 190 - Math.sin(a * 2.6) * 124; ovalo(c, x, y, 15 - (i % 3) * 3, 12, "#f8f4e8", 2.5); ovalo(c, x + 8, y + 16, 5, 6, "#f8f4e8", 2); }
+    for (let i = 0; i < 7; i++) forma(c, `M0 ${270 + i * 34}q70 -40 140 0t140 6t140 -12`, null, 5);
+    forma(c, "M96 424Q230 474 372 416L350 462Q230 496 120 466Z", "#8a5a30");
+    gato(c, 186, 404, 0.34, { pelo: "#c87838", semilla: 22 }, { giro: -0.12 }); gato(c, 262, 408, 0.3, { pelo: "#4a4450", semilla: 23, entornados: true }, { giro: 0.2 });
+  }],
+  ["Napoleón cruzando la sala", "Jacques-Louis Bigoté, 1801", (c) => {
+    degradado(c, ["#4a5070", "#8a7a70", "#3a2a22"]); brochazos(c, ["#c8c0b040", "#2a2a4050"], 220, 0, 300, 44, 16, -0.6);
+    forma(c, "M0 520L0 420L150 360L420 470V520Z", "#5a4430");
+    forma(c, "M92 372Q70 300 150 288L300 300Q366 316 352 378Q300 420 180 410Q116 408 92 372Z", "#b82838"); // la aspiradora
+    ovalo(c, 150, 412, 34, 34, "#1a1418", 5); ovalo(c, 150, 412, 12, 12, "#8a8494"); ovalo(c, 306, 416, 30, 30, "#1a1418", 5); ovalo(c, 306, 416, 11, 11, "#8a8494");
+    forma(c, "M330 316Q404 240 380 152L402 148Q430 262 346 344Z", "#5a5a6a");
+    forma(c, "M244 148Q380 130 404 246Q330 216 292 300L214 300Q210 200 244 148Z", "#c83a28"); // capa al viento
+    gato(c, 196, 178, 0.66, { pelo: "#8a8490", ojo: "#e0b040", semilla: 24 }, { giro: -0.12 });
+    forma(c, "M126 110Q192 20 272 96Q232 90 198 104Q166 88 126 110Z", "#14101c"); forma(c, "M196 54l10 18l-22 0z", "#e8c050", 3);
+    forma(c, "M150 238L72 140L92 130L170 226Z", "#2a3a6a"); ovalo(c, 78, 132, 18, 18, "#e9dfc4", 3);
+  }],
+  ["La creación del atún", "Miauel Ángel, 1512", (c) => {
+    degradado(c, ["#d8ccb4", "#c0ac8c", "#8a7458"]); brochazos(c, ["#ffffff30", "#6a503830"], 260, 0, 520, 30, 11);
+    forma(c, "M0 520V330Q100 300 190 400L190 520Z", "#5a6a3a");
+    gato(c, 92, 224, 0.6, { pelo: "#c8a078", semilla: 25, entornados: true }, { giro: 0.2 });
+    forma(c, "M244 110Q400 40 416 200Q420 330 300 320Q214 300 230 200Q224 130 244 110Z", "#9a2438");
+    gato(c, 320, 190, 0.55, { pelo: "#d8d4cc", ojo: "#a87830", semilla: 26 }, { giro: -0.16 });
+    forma(c, "M108 318Q160 280 202 268L214 288Q170 318 122 356Z", "#c8a078"); forma(c, "M304 296Q268 280 232 272L226 294Q262 308 292 330Z", "#d8d4cc");
+    forma(c, "M196 262Q214 244 238 262Q252 252 262 240L258 274L264 298Q250 288 238 280Q214 300 188 280Q206 272 196 262Z", "#5a8aa8"); ovalo(c, 206, 266, 3.5, 3.5, T);
+  }],
+  ["El beso... de buenas noches", "Gustav Klimiau, 1908", (c) => {
+    degradado(c, ["#7a5a20", "#a8842c", "#4a3a18"]); brochazos(c, ["#ffe07070", "#c8a03870", "#5a461870"], 520, 0, 520, 7, 6);
+    forma(c, "M60 520Q40 300 130 170Q220 70 320 170Q390 300 356 520Z", "#e0b840", 5);
+    for (let i = 0; i < 90; i++) { const x = 84 + ((i * 67) % 250), y = 250 + ((i * 41) % 260); if (i % 2) forma(c, `M${x} ${y}h16v24h-16z`, i % 4 === 1 ? T : "#f4ecdc", 2); else ovalo(c, x, y, 10, 10, ["#b82838", "#2a7a5a", "#3a4a9a"][i % 3], 2.5); }
+    gato(c, 160, 176, 0.66, { pelo: "#3a3440", semilla: 27, cerrados: true }, { giro: 0.34, cabeza: true });
+    gato(c, 264, 218, 0.6, { pelo: "#e0d0b8", semilla: 28, cerrados: true }, { giro: -0.44, espejo: true, cabeza: true });
+    for (let i = 0; i < 18; i++) ovalo(c, 96 + ((i * 53) % 230), 96 + ((i * 29) % 40), 7, 7, ["#d8607a", "#f4ecdc", "#6a9ac8"][i % 3], 2);
+  }],
+  ["Gótico gatuno", "Grant Wool, 1930", (c) => {
+    degradado(c, ["#a8c0d0", "#d8d4c0", "#8a9a6a"]);
+    forma(c, "M70 250L210 70L350 250V420H70Z", "#e9e0cc"); forma(c, "M60 256L210 62L360 256L338 262L210 98L82 262Z", "#8a3a2a");
+    forma(c, "M186 190Q186 150 210 134Q234 150 234 190V228H186Z", "#3a4a5a"); forma(c, "M210 138v90M188 188h44", null, 3);
+    gato(c, 138, 270, 0.62, { pelo: "#8a6a4a", ojo: "#c8a040", semilla: 29, entornados: true });
+    gato(c, 290, 246, 0.66, { pelo: "#b8b4bc", semilla: 30, entornados: true });
+    forma(c, "M82 520Q90 372 138 356Q198 372 204 520Z", "#3a2c38"); forma(c, "M224 520Q226 356 290 340Q372 356 380 520Z", "#1c2436"); forma(c, "M262 346L290 392L318 346L304 520H276Z", "#e9e4d8", 3);
+    forma(c, "M226 246h128M250 246v-6M330 246v-6", null, 3); for (const x of [268, 314]) { c.beginPath(); c.arc(x, 250, 19, 0, 7); c.strokeStyle = T; c.lineWidth = 3; c.stroke(); }
+    forma(c, "M216 520V262M190 296V262M242 296V262M190 296H242", null, 9); for (const x of [190, 216, 242]) forma(c, `M${x} 262v-44`, null, 6); // la raspa en vez del tridente
+    forma(c, "M196 292q20 16 40 0", "#5a8aa8", 3);
+  }],
+  ["La ronda de madrugada", "Rembigote van Rijn, 1642", (c) => {
+    degradado(c, ["#140c08", "#2a1a10", "#0a0604"]);
+    const luz = c.createRadialGradient(210, 330, 20, 210, 330, 250); luz.addColorStop(0, "#ffd88080"); luz.addColorStop(1, "#ffd88000"); c.fillStyle = luz; c.fillRect(0, 0, 420, 520);
+    for (let i = 0; i < 9; i++) forma(c, `M${20 + i * 46} 300L${40 + i * 44 + ((i % 3) - 1) * 40} 40`, null, 5);
+    [[66, 220, 0.4, "#5a4a42"], [156, 190, 0.38, "#8a8490"], [262, 196, 0.4, "#c87838"], [360, 226, 0.4, "#3a3440"]].forEach(([x, y, k, pelo], i) => { gato(c, x, y, k, { pelo, semilla: 31 + i }); forma(c, `M${x - 44} ${y - 36}q44 -54 88 0z`, "#1a1210", 3); forma(c, `M${x - 56} 520q-6 -220 56 -236q62 16 56 236z`, "#2a1c14", 3); });
+    gato(c, 150, 296, 0.58, { pelo: "#4a3a34", semilla: 36 }); forma(c, "M82 520Q84 390 150 372Q218 388 224 520Z", "#17101a"); forma(c, "M104 400L214 452L202 472L96 424Z", "#b82838", 3);
+    gato(c, 282, 318, 0.5, { pelo: "#e0d0b0", semilla: 37 }); forma(c, "M228 520Q232 404 282 390Q336 404 340 520Z", "#d8b450"); forma(c, "M238 236Q282 190 326 236Z", "#e8c860", 3);
+  }],
+  ["El nacimiento del camarón", "Miau Botticelli, 1485", (c) => {
+    degradado(c, ["#a8d0d8", "#d8e4d8", "#3a8a8a"]); brochazos(c, ["#ffffff60", "#2a6a7060"], 180, 300, 520, 30, 4, 0);
+    forma(c, "M210 506Q30 470 44 340Q80 356 92 330Q120 348 142 320Q172 344 210 312Q248 344 278 320Q300 348 328 330Q340 356 376 340Q390 470 210 506Z", "#f0b8b0", 5);
+    for (const x of [60, 100, 150, 210, 270, 320, 360]) forma(c, `M210 500Q${(210 + x) / 2} 420 ${x} 344`, null, 3);
+    c.save(); c.translate(210, 262);
+    for (const [px, py, r, a] of [[-6, 118, 30, 0.6], [-22, 78, 40, 0.3], [-28, 28, 50, 0], [-14, -26, 58, -0.4], [16, -74, 66, -0.8]]) { ovalo(c, px, py, r, r * 0.8, "#f08868", 5, a); forma(c, `M${px - r * 0.5} ${py - r * 0.4}q${r * 0.5} ${-r * 0.2} ${r} ${r * 0.1}`, null, 3); }
+    for (const d of [-40, 0, 40]) forma(c, `M-4 140Q${d - 20} 170 ${d} 196Q${d + 22} 170 12 142Z`, "#f08868");
+    forma(c, "M30 -130C40 -230 -80 -240 -150 -180M48 -126C100 -210 160 -190 150 -130", null, 5);
+    for (const ex of [6, 58]) { ovalo(c, ex, -104, 24, 27, "#fffaf0", 4); ovalo(c, ex + 4, -100, 10, 13, T); ovalo(c, ex + 8, -108, 4, 5, "#fff"); forma(c, `M${ex - 22} -130q22 -14 44 0`, null, 5); }
+    forma(c, "M14 -58q20 18 44 0", null, 5); c.restore();
+    gato(c, 62, 118, 0.36, { pelo: "#c8a880", semilla: 38, cerrados: true }, { giro: 0.5 }); for (let i = 0; i < 6; i++) forma(c, `M104 ${120 + i * 13}q50 ${-8 + i * 5} 96 ${i * 8}`, null, 2.5);
+    for (let i = 0; i < 14; i++) ovalo(c, 280 + ((i * 47) % 130), 60 + ((i * 71) % 210), 8, 6, "#d8607a", 2, i);
+  }],
+];
+export const CUANTAS = PINTURAS.length;
+
+const hechos = new Map();
+export function lienzoPintura(i) {
+  const [titulo, autor, arte] = PINTURAS[i % PINTURAS.length];
+  const l = document.createElement("canvas"); l.width = 420; l.height = 520;
+  const c = l.getContext("2d"); c.lineJoin = c.lineCap = "round";
+  arte(c);
+  // óleo viejo: barniz, grietas finas y viñeta
+  brochazos(c, ["#ffffff10", "#00000014", "#ffd89010"], 700, 0, 520, 14, 3, 0.7);
+  c.strokeStyle = "#1a100830"; c.lineWidth = 1;
+  for (let n = 0; n < 130; n++) { let x = (n * 131) % 420, y = (n * 89) % 520; c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 4; k++) { x += ((n * 7 + k * 13) % 19) - 9; y += ((n * 11 + k * 5) % 17) - 6; c.lineTo(x, y); } c.stroke(); }
+  const v = c.createRadialGradient(210, 250, 150, 210, 260, 360); v.addColorStop(0, "#c8902010"); v.addColorStop(1, "#0a0402b0"); c.fillStyle = v; c.fillRect(0, 0, 420, 520);
+  // placa de latón
+  c.fillStyle = "#d8b45a"; c.fillRect(54, 466, 312, 46); c.strokeStyle = T; c.lineWidth = 3; c.strokeRect(54, 466, 312, 46); c.strokeStyle = "#8a6a28"; c.lineWidth = 1; c.strokeRect(59, 471, 302, 36);
+  c.fillStyle = "#2a1408"; c.textAlign = "center"; c.font = '700 20px "Special Elite", monospace'; c.fillText(titulo, 210, 488, 296); c.font = '18px "Caveat", cursive'; c.fillText(autor, 210, 505, 296);
+  return l;
+}
+function textura(i) {
+  if (!hechos.has(i)) { const t = new THREE.CanvasTexture(lienzoPintura(i)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; hechos.set(i, t); }
+  return hechos.get(i);
+}
+// marco dorado tallado, con esquineros
+export function colgarPintura(padre, i, ancho, x, y, z, ry = 0) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; padre.add(g);
+  const alto = ancho * (520 / 420), m = (col) => new THREE.MeshBasicMaterial({ color: col });
+  const pon = (geo, col, px, py, pz) => { const o = new THREE.Mesh(geo, m(col)); o.position.set(px, py, pz); g.add(o); return o; };
+  for (const [d, h, col] of [[0.2, 0.03, 0x2a160c], [0.17, 0.05, 0xc8a048], [0.1, 0.062, 0x8a6224], [0.06, 0.07, 0xe8c870], [0.012, 0.074, 0x17101c]]) pon(new THREE.BoxGeometry(ancho + d, alto + d, h), col, 0, 0, 0);
+  for (const a of [-1, 1]) for (const b of [-1, 1]) { pon(new THREE.SphereGeometry(0.045, 10, 8), 0xe8c870, a * (ancho / 2 + 0.07), b * (alto / 2 + 0.07), 0.035); for (const k of [1, 2]) { pon(new THREE.SphereGeometry(0.028 - k * 0.005, 8, 6), 0xd8b45a, a * (ancho / 2 + 0.07 - k * 0.065), b * (alto / 2 + 0.07), 0.035); pon(new THREE.SphereGeometry(0.028 - k * 0.005, 8, 6), 0xd8b45a, a * (ancho / 2 + 0.07), b * (alto / 2 + 0.07 - k * 0.065), 0.035); } }
+  pon(new THREE.PlaneGeometry(ancho, alto), 0xffffff, 0, 0, 0.039).material = new THREE.MeshBasicMaterial({ map: textura(i), color: 0xe8e0dc });
+  return g;
+}

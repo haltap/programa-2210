@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { toon, brillo, caja, bola, tubo, lienzo } from "./tinta.js";
 import { halo, charco, sombra } from "./efectos.js";
+import { suyoExtra } from "./mobiliario.js";
 
 const ORO = 0xb79a5b, NOGAL = 0x3a2016, HUESO = 0xe9dfc4, TINTA = "#17101c";
 let s = 5;
@@ -135,6 +136,7 @@ export function vestir(grupo, sala, X, semilla, [c1, c2, c3]) {
 
 // el de ella: el mismo cariño, a la medida de su cuarto
 export function vestirSuyo(g, X) {
+  suyoExtra(g, X);
   s = 977;
   for (const k of [-1, 1]) { cortina(g, 1.3, 3.7, "#6a2450", X + k * 3.55, 1.9, -2.28); caja(g, 1.36, 0.08, 0.1, ORO, X + k * 3.55, 1.25, -2.18, 0.006); }
   cortina(g, 8.4, 0.5, "#3a1a48", X, 3.52, -2.24); caja(g, 8.4, 0.05, 0.06, ORO, X, 3.27, -2.16, 0);

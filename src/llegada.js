@@ -12,7 +12,8 @@ const OESTE = -Math.PI / 2, ESTE = Math.PI / 2; // hacia dónde mira
 
 // [segundo, x, z, rumbo, alzada de la vista, altura del ojo]; entre dos marcas se camina con suavidad
 const ENTRADA = [
-  [7, LIMO + 0.25, 0, OESTE + 1.35, -0.08, ASIENTO],  // dentro: el chofer tras la mampara
+  [7, LIMO + 0.2, 0, -0.04, -0.04, ASIENTO],  // dentro: el chofer tras la mampara
+  [8.1, LIMO + 0.2, 0, -0.1, -0.02, ASIENTO],
   [8.8, LIMO + 0.25, 0, OESTE - 0.5, -0.2, ASIENTO],  // el minibar
   [10.4, LIMO + 0.25, 0, OESTE, 0.02, ASIENTO],
   [11.6, LIMO - 0.1, 0, OESTE, 0.04, ASIENTO],
@@ -71,7 +72,7 @@ export function crearLlegada({ escena, camara, plato }) {
       // el auto viene rodando por la carretera y frena frente al teatro
       const k = tope(s / 7), zAuto = -42 * (1 - k) ** 2.2;
       edificio.auto.pos(zAuto); edificio.auto.abrir(suave(tope((s - 10.6) / 1.1)));
-      if (s < 3.8) vista = [V3(LIMO + 3.4 - s * 0.12, 0.75 + s * 0.08, zAuto + 4.6 - s * 0.5), V3(LIMO, 0.95, zAuto - 0.3), 52]; // a ras del asfalto, con las ruedas girando
+      if (s < 3.8) vista = [V3(LIMO + 5.6 - s * 0.2, 1.05 + s * 0.1, zAuto + 7 - s * 0.6), V3(LIMO, 1.05, zAuto), 50]; // a ras del asfalto, con las ruedas girando
       else if (s < 7) vista = [V3(LIMO + 5.2, 3.4 - (s - 3.8) * 0.35, 9.5 - (s - 3.8) * 0.9), V3(LIMO - 4, 2.1, zAuto * 0.6), 58]; // llega al teatro
       if (s < 12) { z = 0; y = ojo; }
       edificio.puertas.abrir(suave(tope((s - 17.8) / 1.4)) * (1 - tope((s - 22.4) / 1)));

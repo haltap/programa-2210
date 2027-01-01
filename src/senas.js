@@ -75,7 +75,7 @@ export function burbuja(padre, x, y, z, ancho = 1.25) {
 export function platica(padre, cabezas, turnos, cada = 3.4, desfase = 0) {
   const globos = cabezas.map(([x, y, z]) => burbuja(padre, x, y, z));
   return (t) => {
-    const u = (t + desfase) / cada, n = Math.floor(u) % turnos.length, [quien, texto] = turnos[n];
+    const u = Math.max(0, (t + desfase) / cada) || 0, [quien, texto] = turnos[Math.floor(u) % turnos.length]; // nunca un turno inexistente: detendría la animación
     globos.forEach((g, i) => {
       g.visible = i === quien && u % 1 < 0.74;
       if (g.visible && g.material.map !== mapaDe(texto)) { g.material.map = mapaDe(texto); g.material.needsUpdate = true; }

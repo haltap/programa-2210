@@ -206,8 +206,8 @@ const TOMAS = [
   { a: V(-7, 4.6, 4.6), b: V(-5, 5, 6), mira: V(1, 1, -1), fov: 56 },                    // desde el balcón
   { arco: [V(-0.4, 0, -0.4), 7, 4.4, -0.55, 0.55], mira: V(0, 1.4, -2), fov: 58 },       // todo el plató
 ];
-const PEDESTAL_EN = V(0.1, 0, 2.7);
-const TOMA_PEDESTAL = { a: V(1.5, 2.05, 6.5), b: V(-0.5, 1.9, 5.9), mira: V(0.1, 1.55, 2.7), fov: 40 };
+const PEDESTAL_EN = V(0, 0.08, 6.7); // en el pasillo central de las gradas, entre el público
+const TOMA_PEDESTAL = { a: V(1.7, 2.5, 2.8), b: V(-0.9, 2.2, 3.4), mira: V(0, 1.75, 6.7), fov: 46 };
 const TOMA_PUBLICO = { a: V(2.6, 2.9, 2.4), b: V(-2.6, 2.6, 2.8), mira: V(0, 1.4, 8.4), fov: 58 };
 function ponerCamara(pos, objetivo, fov, k) {
   camara.position.lerp(pos, k); mira.lerp(objetivo, k); camara.lookAt(mira);
@@ -625,18 +625,19 @@ const pedestal = new THREE.Group(); pedestal.position.set(PEDESTAL_EN.x, -3.2, P
 let pedestalArriba = false, preguntona = null, quienPregunta = 0;
 tubo(pedestal, 0.5, 0.64, 0.18, 0x2a1830, 0, 0.09, 0); tubo(pedestal, 0.34, 0.42, 0.62, 0x5a1c34, 0, 0.48, 0); tubo(pedestal, 0.54, 0.46, 0.12, 0xc9a44c, 0, 0.84, 0);
 for (let i = 0; i < 10; i++) { const a = i * 0.628; bola(pedestal, 0.035, 0xc9a44c, Math.cos(a) * 0.52, 0.86, Math.sin(a) * 0.52, 0).material = brillo(0xffe8a0); }
-reflector(pedestal, V(0, 4.6, 0.8), V(0, 0.9, 0), 0.95, 0xffe2a8, 0.2);
-halo(pedestal, 0, 1.6, -0.3, 2.6, 0xffc870, 0.3);
+reflector(pedestal, V(0, 4.6, -0.8), V(0, 0.9, 0), 0.95, 0xffe2a8, 0.2);
+halo(pedestal, 0, 1.6, 0.3, 2.6, 0xffc870, 0.3);
 function subirPedestal(i) {
   if (preguntona) pedestal.remove(preguntona);
-  quienPregunta = i; preguntona = actor(pedestal, i, 1.35, 0, 0.9, 0.04, "saluda");
+  quienPregunta = i; preguntona = actor(pedestal, i, 1.35, 0, 0.9, -0.04, "saluda");
+  preguntona.rotation.y = Math.PI; plato.despejar(true); // de cara al escenario
   pedestalArriba = true; pedestal.visible = true; tCorte = 0; ponerLibre(false);
 }
 const posarPregunton = (pose) => { preguntona.material.map = texturaGato(quienPregunta, pose); };
 function animarPedestal(dt) {
   if (!pedestal.visible) return;
   pedestal.position.y += ((pedestalArriba ? 0 : -3.2) - pedestal.position.y) * Math.min(1, dt * 3.5);
-  if (!pedestalArriba && pedestal.position.y < -3) pedestal.visible = false;
+  if (!pedestalArriba && pedestal.position.y < -3) { pedestal.visible = false; plato.despejar(false); }
   preguntona.position.y = 0.9 + Math.abs(Math.sin(tiempo * 5)) * 0.05; preguntona.rotation.z = Math.sin(tiempo * 2.5) * 0.04;
 }
 function desdeLasGradas(seguir) {

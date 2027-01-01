@@ -108,6 +108,7 @@ export function precalentar() {
 
 // un gato del elenco parado en la escena; mira a la cámara
 export function actor(padre, i, alto, x, y, z, pose = "quieto") {
+  alto *= 1.16; // los gatos, de buena estatura
   const geo = new THREE.PlaneGeometry(alto * 0.75, alto); geo.translate(0, alto / 2, 0);
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: texturaGato(i, pose), transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, color: 0xe8dee8 }));
   m.position.set(x, y, z); padre.add(m);
