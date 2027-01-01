@@ -2,16 +2,19 @@
 import * as THREE from "three";
 import { dibujarGato } from "./gatos.js";
 import { materia } from "./materia.js";
+import { camaron } from "./camaron.js";
+import { figura, ovalo as pintaOvalo, modelar, manchar, rayarBordes, envejecer, nube } from "./grabado.js";
 
 const T = "#140c16";
-const forma = (c, d, col, g = 4) => { const p = new Path2D(d); if (col) { c.fillStyle = col; c.fill(p); } if (g) { c.strokeStyle = T; c.lineWidth = g; c.stroke(p); } };
-const ovalo = (c, x, y, rx, ry, col, g = 0, a = 0) => { c.beginPath(); c.ellipse(x, y, rx, ry, a, 0, 7); c.fillStyle = col; c.fill(); if (g) { c.strokeStyle = T; c.lineWidth = g; c.stroke(); } };
-const degradado = (c, paradas, x0 = 0, y0 = 0, x1 = 0, y1 = 520) => { const g = c.createLinearGradient(x0, y0, x1, y1); paradas.forEach((col, i) => g.addColorStop(i / (paradas.length - 1), col)); c.fillStyle = g; c.fillRect(0, 0, 420, 520); };
+const forma = figura;
+const ovalo = pintaOvalo;
+const degradado = (c, paradas, x0 = 0, y0 = 0, x1 = 0, y1 = 520) => { const g = c.createLinearGradient(x0, y0, x1, y1); paradas.forEach((col, i) => g.addColorStop(i / (paradas.length - 1), col)); c.fillStyle = g; c.fillRect(0, 0, 420, 520); manchar(c, 420, 520, paradas[0].length + y1); };
 const brochazos = (c, cols, n, y0, y1, l = 26, g = 7, ang = 0) => { c.lineCap = "round"; for (let i = 0; i < n; i++) { const x = (i * 149) % 420, y = y0 + ((i * 83) % Math.max(1, y1 - y0)), a = ang + Math.sin(i) * 0.4; c.strokeStyle = cols[i % cols.length]; c.lineWidth = g * (0.5 + (i % 3) / 3); c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); } };
 // un gato completo: centro de la cabeza en (x, y); k = escala
 const gato = (c, x, y, k, o, { espejo = false, giro = 0, cabeza = false } = {}) => {
   const l = document.createElement("canvas"); l.width = 384; l.height = 512;
   const g = l.getContext("2d"); g.lineJoin = g.lineCap = "round"; dibujarGato(g, 0, { sinBrazos: true, ...o }, o.cerrados);
+  modelar(l);
   c.save(); c.translate(x, y); c.rotate(giro); c.scale(espejo ? -k : k, k);
   if (cabeza) c.drawImage(l, 40, 0, 304, 282, -152, -180, 304, 282); else c.drawImage(l, -192, -180);
   c.restore();
@@ -30,20 +33,59 @@ const PINTURAS = [
     ovalo(c, 306, 326, 15, 18, "#dce4f0", 3); ovalo(c, 301, 320, 5, 6, "#fff"); forma(c, "M306 292v18", null, 3);
   }],
   ["La gran ola de leche", "Hokumiau, 1831", (c) => {
-    degradado(c, ["#f0e4c4", "#d8c8a0", "#a89870"]);
-    for (const [x, y, k] of [[300, 90, 1], [360, 190, 0.7], [250, 40, 0.6]]) for (let i = 0; i < 4; i++) ovalo(c, x + i * 24 * k, y + (i % 2) * 8, 26 * k, 13 * k, "#f8f0d8", 2.5);
-    c.fillStyle = "#b8402c"; c.fillRect(372, 24, 30, 118); c.strokeStyle = T; c.lineWidth = 3; c.strokeRect(372, 24, 30, 118); c.fillStyle = "#fdf4dc"; c.font = "700 20px serif"; c.textAlign = "center"; [..."乳の大波"].forEach((l, i) => c.fillText(l, 387, 50 + i * 27));
-    forma(c, "M214 380L272 306L330 380Z", "#3a4a6a"); forma(c, "M248 336L272 306L296 336L284 330L272 344L260 330Z", "#fff", 2);
-    forma(c, "M0 520V200Q30 90 150 66Q250 56 300 130Q244 112 226 146Q268 160 262 200Q206 160 176 210Q140 276 196 350Q260 420 420 372V520Z", "#1c3a6a");
-    for (let i = 0; i < 26; i++) { const a = i / 25, x = 22 + a * 274, y = 190 - Math.sin(a * 2.6) * 124; ovalo(c, x, y, 15 - (i % 3) * 3, 12, "#f8f4e8", 2.5); ovalo(c, x + 8, y + 16, 5, 6, "#f8f4e8", 2); }
-    for (let i = 0; i < 7; i++) forma(c, `M0 ${270 + i * 34}q70 -40 140 0t140 6t140 -12`, null, 5);
-    forma(c, "M96 424Q230 474 372 416L350 462Q230 496 120 466Z", "#8a5a30");
-    gato(c, 186, 404, 0.34, { pelo: "#c87838", semilla: 22 }, { giro: -0.12 }); gato(c, 262, 408, 0.3, { pelo: "#4a4450", semilla: 23, entornados: true }, { giro: 0.2 });
+    const azar = (n) => { const q = Math.sin(n * 47.1 + 3.3) * 43758.5453; return q - Math.floor(q); };
+    const trazo = (d, col, g) => { c.strokeStyle = col; c.lineWidth = g; c.stroke(new Path2D(d)); };
+    // cielo de tormenta sobre papel de estampa, con una luna velada
+    degradado(c, ["#1c1a2a", "#5a4a44", "#d8c294", "#b8a070"], 0, 0, 0, 380);
+    for (let i = 0; i < 70; i++) trazo(`M${azar(i) * 420 - 40} ${12 + azar(i + 80) * 230}q${30 + azar(i) * 40} ${-7} ${70 + azar(i + 9) * 80} ${-1}`, i % 2 ? "rgba(20,14,34,0.26)" : "rgba(255,238,196,0.16)", 1 + azar(i + 4) * 6);
+    const halo = c.createRadialGradient(318, 150, 20, 318, 150, 110); halo.addColorStop(0, "#fff0c0aa"); halo.addColorStop(1, "#fff0c000"); c.fillStyle = halo; c.fillRect(208, 40, 220, 220);
+    forma(c, "M318 114C346 116 358 140 354 160C346 190 306 194 290 172C272 146 288 116 318 114Z", "#efe2b4", 2);
+    nube(c, 292, 176, 132, "#8a7a78", 3); nube(c, 372, 118, 96, "#6a5a6a", 7);
+    // el monte, pequeño y lejos
+    forma(c, "M210 372Q252 348 274 300L284 308L292 298Q316 348 372 372Z", "#2a3456", 3);
+    forma(c, "M258 326L274 300L284 308L292 298L310 328L298 320L292 334L283 318L274 332L270 320Z", "#eee6d0", 2);
+    // el oleaje del fondo
+    forma(c, "M196 384Q262 336 312 362Q350 318 420 300V430H196Z", "#1e3e62", 4);
+    for (let i = 0; i < 6; i++) trazo(`M${214 + i * 8} ${388 + i * 6}Q${292 + i * 6} ${344 + i * 9} ${420} ${314 + i * 17}`, "#8ab0c8", 1.4);
+    forma(c, "M340 326q16 -26 40 -28q-14 8 -12 18q14 -14 34 -8q-18 2 -20 14q14 -6 26 2l-6 10q-28 -12 -62 -8z", "#f2ead4", 2);
+    // la gran ola: lomo, vientre y bandas de agua
+    const OLA = "M-8 474V214C14 112 100 42 196 44C262 46 316 82 336 134C306 108 270 102 246 118C284 124 300 152 292 180C270 152 238 148 216 166C170 204 166 270 196 322C234 386 322 410 428 372V474Z";
+    forma(c, OLA, "#16325c", 5);
+    c.save(); c.clip(new Path2D(OLA));
+    const bandas = ["#2a5a8a", "#0c1e40", "#3a7aa0", "#122a52", "#5a98b4", "#0e2244", "#2a6490"];
+    bandas.forEach((col, k) => { const a = k * 19; trazo(`M${-20 + a * 0.5} 480C${-30 + a} ${300 + a * 0.2} ${14 + a} ${96 + a * 0.9} ${190 + a * 0.3} ${62 + a}C${250} ${64 + a} ${296} ${92 + a * 0.6} ${330} ${132 + a * 0.4}`, col, 10); });
+    for (let i = 0; i < 34; i++) { const a = i * 4.4; trazo(`M${-14 + a * 0.75} 470C${-22 + a} ${290 + a * 0.3} ${24 + a} ${104 + a} ${196 + a * 0.16} ${56 + a * 1.05}`, i % 3 ? "rgba(214,240,244,0.5)" : "rgba(4,10,30,0.7)", 0.7 + (i % 4) * 0.35); }
+    for (let i = 0; i < 12; i++) trazo(`M${180 + i * 5} ${318 + i * 8}q${54} ${44 - i * 2} ${150 + i * 6} ${30 - i}`, i % 2 ? "#6aa4c0" : "#081634", 2.4);
+    c.restore();
+    // la cresta: un manto de espuma con jirones, y garras que se cierran sobre la barca
+    forma(c, "M-4 236C14 130 98 40 196 40C270 40 326 84 344 146C318 120 296 110 272 112C280 98 262 84 246 96C238 76 206 72 196 90C182 68 146 72 142 96C120 82 94 98 100 118C76 110 56 130 66 150C40 148 28 176 44 190C22 192 12 216 24 232Z", "#f1ead6", 3.4);
+    const garra = (x, y, a, k) => { c.save(); c.translate(x, y); c.rotate(a); c.scale(k, k);
+      forma(c, "M-12 6Q-8 -16 16 -18Q40 -16 42 10Q42 26 30 34Q34 16 24 9Q28 24 17 31Q19 14 9 8Q10 18 2 22Q2 8 -12 6Z", "#f6f0de", 2.4);
+      trazo("M-4 1Q8 -11 24 -8Q34 -3 35 10", "#5a88a8", 1.8); trazo("M0 6Q10 -2 20 1", "#5a88a8", 1.2); c.restore(); };
+    [[42, 176, -1.15, 0.85], [74, 128, -0.85, 1], [118, 92, -0.55, 1.1], [172, 66, -0.2, 1.2], [232, 68, 0.15, 1.25], [286, 92, 0.55, 1.2], [324, 126, 0.95, 1.05], [262, 118, 0.7, 0.7], [232, 150, 1.25, 0.6], [206, 190, 1.7, 0.5]].forEach(([x, y, a, k]) => garra(x, y, a, k));
+    for (let i = 0; i < 12; i++) trazo(`M${20 + i * 17} ${224 - i * 15}q${14} ${-30} ${48 + (i % 3) * 12} ${-36}`, "#7aa0b8", 1.3);
+    // rocío: gotas alargadas que caen en la dirección del golpe
+    for (let i = 0; i < 46; i++) { const x = 226 + azar(i + 11) * 150, y = 128 + azar(i + 23) * 150, k = 0.5 + azar(i + 37) * 1.1;
+      forma(c, `M${x} ${y}q${5 * k} ${3 * k} ${5 * k} ${9 * k}q${-2 * k} ${4 * k} ${-5 * k} ${0}q${-2 * k} ${-4 * k} 0 ${-9 * k}z`, "#f6f0de", 0.9); }
+    // la ola de delante, que esconde el casco
+    forma(c, "M-8 420Q26 384 70 398Q104 366 148 396Q128 392 124 408Q170 416 192 448Q252 476 318 452Q366 420 428 434V474H-8Z", "#1a3a66", 4);
+    for (let i = 0; i < 7; i++) trazo(`M${-6} ${424 + i * 8}q60 ${-30 + i * 3} 128 ${-6}t110 ${22 - i}t190 ${-18}`, i % 2 ? "#6aa0bc" : "#0a1a38", 1.8);
+    garra(44, 396, -0.5, 0.7); garra(104, 384, 0.25, 0.75);
+    // la barca de tablas, con sus dos remeros empapados
+    forma(c, "M120 420Q208 452 318 408L302 450Q222 474 146 456Z", "#7a4a24", 4);
+    for (let i = 0; i < 3; i++) trazo(`M${128 + i * 7} ${429 + i * 9}Q${214} ${456 + i * 7} ${313 - i * 5} ${420 + i * 10}`, "#2a1408", 1.6);
+    for (let i = 0; i < 8; i++) trazo(`M${152 + i * 19} ${441 + Math.sin(i) * 3}l3 14`, "#d8a060", 1.2);
+    gato(c, 192, 402, 0.34, { pelo: "#c87838", semilla: 22 }, { giro: -0.16 }); gato(c, 266, 404, 0.3, { pelo: "#4a4450", semilla: 23, entornados: true }, { giro: 0.14 });
+    forma(c, "M112 416Q208 458 328 400L326 416Q214 472 118 432Z", "#a86a34", 3);
+    trazo("M152 400L96 462", "#2a1408", 6); forma(c, "M100 456L86 478L108 466Z", "#8a5a30", 2);
+    // cartela de la estampa
+    forma(c, "M372 22H404V142H372Z", "#b8402c", 3); forma(c, "M376 27H400V137H376Z", null, 1.2);
+    c.fillStyle = "#fdf4dc"; c.textAlign = "center"; c.font = '700 20px serif'; "乳の大波".split("").forEach((l, i) => c.fillText(l, 388, 52 + i * 26));
   }],
   ["Napoleón cruzando la sala", "Jacques-Louis Bigoté, 1801", (c) => {
     degradado(c, ["#4a5070", "#8a7a70", "#3a2a22"]); brochazos(c, ["#c8c0b040", "#2a2a4050"], 220, 0, 300, 44, 16, -0.6);
     forma(c, "M0 330L80 230L130 282L214 190L300 270L352 232L420 300V420H0Z", "#6a6a80", 3); forma(c, "M196 210l18 -20l20 20l-12 -4l-8 10l-8 -10z", "#f0ecf8", 2);
-    for (const [x, y, k] of [[70, 80, 1], [336, 60, 0.8]]) for (let i = 0; i < 5; i++) ovalo(c, x + Math.cos(i * 1.3) * 30 * k, y + Math.sin(i * 1.3) * 14 * k, 30 * k, 20 * k, i % 2 ? "#c8c0c8" : "#a8a4b8");
+    nube(c, 78, 96, 140, "#c8c0c8", 8); nube(c, 340, 70, 122, "#a8a4b8", 11);
     forma(c, "M400 418q-70 60 -160 20t-180 40", null, 4);
     forma(c, "M0 520L0 420L150 360L420 470V520Z", "#5a4430");
     forma(c, "M92 372Q70 300 150 288L300 300Q366 316 352 378Q300 420 180 410Q116 408 92 372Z", "#b82838"); // la aspiradora
@@ -106,14 +148,10 @@ const PINTURAS = [
     forma(c, "M420 330Q350 344 330 430L420 470Z", "#6a8a4a", 3); for (let i = 0; i < 4; i++) forma(c, `M${362 + i * 17} 420v-${80 + i * 14}`, null, 7);
     forma(c, "M210 506Q30 470 44 340Q80 356 92 330Q120 348 142 320Q172 344 210 312Q248 344 278 320Q300 348 328 330Q340 356 376 340Q390 470 210 506Z", "#f0b8b0", 5);
     for (const x of [60, 100, 150, 210, 270, 320, 360]) forma(c, `M210 500Q${(210 + x) / 2} 420 ${x} 344`, null, 3);
-    c.save(); c.translate(210, 262);
-    for (const [px, py, r, a] of [[-6, 118, 30, 0.6], [-22, 78, 40, 0.3], [-28, 28, 50, 0], [-14, -26, 58, -0.4], [16, -74, 66, -0.8]]) { ovalo(c, px, py, r, r * 0.8, "#f08868", 5, a); forma(c, `M${px - r * 0.5} ${py - r * 0.4}q${r * 0.5} ${-r * 0.2} ${r} ${r * 0.1}`, null, 3); }
-    for (const d of [-40, 0, 40]) forma(c, `M-4 140Q${d - 20} 170 ${d} 196Q${d + 22} 170 12 142Z`, "#f08868");
-    forma(c, "M30 -130C40 -230 -80 -240 -150 -180M48 -126C100 -210 160 -190 150 -130", null, 5);
-    for (const ex of [6, 58]) { ovalo(c, ex, -104, 24, 27, "#fffaf0", 4); ovalo(c, ex + 4, -100, 10, 13, T); ovalo(c, ex + 8, -108, 4, 5, "#fff"); forma(c, `M${ex - 22} -130q22 -14 44 0`, null, 5); }
-    forma(c, "M14 -58q20 18 44 0", null, 5); c.restore();
+    camaron(c, 214, 304, 152, "#ef8666", { giro: -0.55 });
     gato(c, 62, 118, 0.36, { pelo: "#c8a880", semilla: 38, cerrados: true }, { giro: 0.5 }); for (let i = 0; i < 6; i++) forma(c, `M104 ${120 + i * 13}q50 ${-8 + i * 5} 96 ${i * 8}`, null, 2.5);
-    for (let i = 0; i < 14; i++) ovalo(c, 280 + ((i * 47) % 130), 60 + ((i * 71) % 210), 8, 6, "#d8607a", 2, i);
+    for (let i = 0; i < 14; i++) { const x = 272 + ((i * 47) % 134), y = 56 + ((i * 71) % 214), a = i * 1.7, u = Math.cos(a), v = Math.sin(a);
+      forma(c, `M${x - u * 11} ${y - v * 11}Q${x - v * 11} ${y + u * 11} ${x + u * 9} ${y + v * 9}L${x + u * 5} ${y + v * 5}L${x + u * 11 + v * 4} ${y + v * 11 - u * 4}Q${x + v * 8} ${y - u * 8} ${x - u * 11} ${y - v * 11}Z`, "#d8607a", 1.8); }
   }],
   ["La noche estrellada de atún", "Vincent Van Gato, 1889", (c) => {
     degradado(c, ["#0e1a4a", "#1e3a7a", "#16224a"]); brochazos(c, ["#6a9ae050", "#0a104060", "#a8d0ff30"], 460, 0, 340, 22, 6, -0.25);
@@ -139,10 +177,10 @@ const PINTURAS = [
 export const CUANTAS = PINTURAS.length;
 
 const hechos = new Map();
-export function lienzoPintura(i) {
+export function hornearPintura(i) {
   const [titulo, autor, arte] = PINTURAS[i % PINTURAS.length];
-  const l = document.createElement("canvas"); l.width = 420; l.height = 520;
-  const c = l.getContext("2d", { willReadFrequently: true }); c.lineJoin = c.lineCap = "round";
+  const l = document.createElement("canvas"); l.width = 630; l.height = 780;
+  const c = l.getContext("2d", { willReadFrequently: true }); c.scale(1.5, 1.5); c.lineJoin = c.lineCap = "round";
   arte(c);
   materia(c); // pincelada con cuerpo y trama de tela, antes del barniz
   // óleo viejo: barniz, grietas finas y viñeta
@@ -150,13 +188,28 @@ export function lienzoPintura(i) {
   c.strokeStyle = "#1a100830"; c.lineWidth = 1;
   for (let n = 0; n < 130; n++) { let x = (n * 131) % 420, y = (n * 89) % 520; c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 4; k++) { x += ((n * 7 + k * 13) % 19) - 9; y += ((n * 11 + k * 5) % 17) - 6; c.lineTo(x, y); } c.stroke(); }
   const v = c.createRadialGradient(210, 250, 150, 210, 260, 360); v.addColorStop(0, "#c8902010"); v.addColorStop(1, "#0a0402b0"); c.fillStyle = v; c.fillRect(0, 0, 420, 520);
+  c.save(); c.globalCompositeOperation = "multiply";
+  const luz = c.createRadialGradient(150, 170, 70, 225, 270, 380); luz.addColorStop(0, "#ffffff"); luz.addColorStop(0.6, "#d6c4c0"); luz.addColorStop(1, "#5a4250"); c.fillStyle = luz; c.fillRect(0, 0, 420, 520);
+  c.globalCompositeOperation = "screen";
+  const haz = c.createLinearGradient(0, 0, 300, 380); haz.addColorStop(0, "#4a3014"); haz.addColorStop(1, "#000000"); c.fillStyle = haz; c.beginPath(); c.moveTo(0, 30); c.lineTo(100, 0); c.lineTo(400, 470); c.lineTo(230, 520); c.fill();
+  c.restore();
+  rayarBordes(c, 420, 520, 0.45);
+  envejecer(c, 420, 520, i + 41, { pliegues: false, bordes: false });
   // placa de latón
   c.fillStyle = "#d8b45a"; c.fillRect(54, 466, 312, 46); c.strokeStyle = T; c.lineWidth = 3; c.strokeRect(54, 466, 312, 46); c.strokeStyle = "#8a6a28"; c.lineWidth = 1; c.strokeRect(59, 471, 302, 36);
+  // latón grabado: bisel, brillo, rayado y remaches
+  const laton = c.createLinearGradient(54, 466, 150, 530); laton.addColorStop(0, "#fff0b8aa"); laton.addColorStop(0.4, "#ffe08a10"); laton.addColorStop(1, "#4a2a0899"); c.fillStyle = laton; c.fillRect(55, 467, 310, 44);
+  c.strokeStyle = "#5a380c55"; c.lineWidth = 0.8; c.beginPath(); for (let x = 60; x < 362; x += 5) { c.moveTo(x, 510); c.lineTo(x + 7, 501); } c.stroke();
+  for (const x of [66, 354]) { ovalo(c, x, 489, 5, 5, "#f8e0a0", 2); c.strokeStyle = T; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x - 3, 492); c.lineTo(x + 3, 486); c.stroke(); }
   c.fillStyle = "#2a1408"; c.textAlign = "center"; c.font = '700 20px "Special Elite", monospace'; c.fillText(titulo, 210, 488, 296); c.font = '18px "Caveat", cursive'; c.fillText(autor, 210, 505, 296);
   return l;
 }
+const IMAGENES = await Promise.all(PINTURAS.map((_, i) => new Promise((listo) => {
+  const im = new Image(); im.onload = () => listo(im); im.onerror = () => listo(null); im.src = new URL(`./arte/pintura-${i}.webp`, import.meta.url).href;
+})));
+export const lienzoPintura = (i) => IMAGENES[i % PINTURAS.length] ?? hornearPintura(i);
 function textura(i) {
-  if (!hechos.has(i)) { const t = new THREE.CanvasTexture(lienzoPintura(i)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; hechos.set(i, t); }
+  if (!hechos.has(i)) { const t = new THREE.Texture(lienzoPintura(i)); t.needsUpdate = true; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; hechos.set(i, t); }
   return hechos.get(i);
 }
 // marco dorado tallado, con esquineros

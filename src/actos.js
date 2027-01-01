@@ -92,7 +92,7 @@ const ELLA = N("salta", [], "sube", "estrella", [ORO, ROSA, CIAN], "flash");
 
 // devuelve un lienzo vivo: se anima mientras siga en la página
 export function acto(i, cfg) {
-  const l = document.createElement("canvas"); l.width = 640; l.height = 720;
+  const l = document.createElement("canvas"); l.width = 960; l.height = 940;
   const c = l.getContext("2d"), dar = cuadros(i, cfg), n = i === 0 ? PRESENTADOR : i === 1 ? ELLA : NUMEROS[(i - 2) % NUMEROS.length];
   const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const inicio = performance.now();
@@ -103,7 +103,7 @@ export function acto(i, cfg) {
     const img = dar(Math.floor(t * (i < 2 ? 4 : 5)));
     const [x, y, giro, ax, ay] = quieto ? [0, 0, 0, 1, 1] : CUERPO[n.cuerpo](t);
     const alto = i === 1 ? 640 : 600, ancho = (alto * img.width) / img.height;
-    c.clearRect(0, 0, 640, 720);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 960, 940); c.translate(160, 215);
     // su sombra se encoge cuando salta
     c.fillStyle = "#0007"; c.beginPath(); c.ellipse(320 + x, 698, 170 * Math.max(0.35, 1 + y / 300), 20, 0, 0, TAU); c.fill();
     if (n.vuelo === "orbita") VUELOS.orbita(c, n.cosa, t, n.cols, false); else VUELOS[n.vuelo](c, n.cosa, t, n.cols);

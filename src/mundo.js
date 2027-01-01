@@ -2,7 +2,7 @@
 // dejan ver el cuarto de al lado, la escalera, la puerta de cristal y el ascensor que viaja en vivo.
 import * as THREE from "three";
 import { CAMERINO, PASILLO } from "./plato.js";
-import { E, LIMO, P2, CAJA3 } from "./edificio.js";
+import { E, LIMO, P2, CAJA3, Z, ESC, OBSTACULOS } from "./edificio.js";
 import { puertasDe } from "./pasillo.js";
 
 const F = E + 10, CUERPO = 0.17;
@@ -89,19 +89,16 @@ export function crearMundo({ plato, alas, llegada, S, pedirLlave }) {
     if (lugar === "vestibulo") {
       if (nivel === "bajo") {
         ascensor(1);
-        pisos.push(caja(E + 1.1, E + 9.75, -6.1, 6.1));
+        pisos.push(caja(E + 1.1, E + 9.75, -Z + 0.3, Z - 0.3));
         if (frontal > 0.6) pisos.push(caja(E + 9.5, E + 10.5, -0.82, 0.82));
         pisos.push(caja(E + 10.25, E + 17.2, -1.12, 1.12));
-        const R = E + 5.4;
-        estorbos.push(caja(R - 1.35, R + 1.35, -3.8, -1.93), poste(E + 2.2, 1.35, 0.24), poste(E + 8.7, -4.2, 0.24), poste(E + 1.3, 2.35, 0.3), poste(E + 1.3, -2.35, 0.3),
-          caja(E + 5, E + 6.8, 5.2, 6.1), caja(E + 7.1, E + 7.9, 3.4, 5.4), poste(E + 5.8, 4.4, 0.45), poste(E + 4.4, 5.4, 0.18), poste(E + 4.2, 3.9), poste(E + 9.3, 5.9), poste(E + 9.3, -5.9), poste(E + 9.35, 1.9), poste(E + 9.35, -1.9),
-          caja(E + 7.5, E + 8.5, 5.6, 6.1), caja(E + 7.5, E + 8.5, -6.1, -5.6), caja(E + 1.1, E + 6.35, -5.5, -4.4));
-        for (const cx of [E + 3.4, E + 7.9]) for (const k of [-1, 1]) estorbos.push(poste(cx, k * 3.55, 0.33));
-      } else if (nivel === "escalera") pisos.push(caja(E + 1.2, E + 6.7, -5.28, -4.62));
+        estorbos.push(caja(E + 1.1, E + 6.35, ESC.z0 - 0.07, ESC.z1 + 0.07), ...OBSTACULOS.abajo);
+      } else if (nivel === "escalera") pisos.push(caja(E + 1.2, E + 6.75, ESC.z - 0.48, ESC.z + 0.48));
       else {
         ascensor(2);
-        pisos.push(caja(E + 1.05, E + 1.75, -5.3, -2.2), caja(E + 1.05, E + 6.7, -2.4, 2.4));
-        estorbos.push(caja(E + 4.5, E + 6.2, 1.75, 2.4), caja(E + 2.3, E + 4.3, -2.4, -2.05), caja(E + 4.6, E + 6.4, -2.4, -2.1), caja(E + 2.8, E + 4.3, 1.95, 2.4));
+        // todo el piso menos el hueco de la escalera
+        pisos.push(caja(E + 1.05, E + 9.7, ESC.z1 + 0.05, Z - 0.3), caja(E + 1.05, E + 9.7, -Z + 0.3, ESC.z0 - 0.05), caja(E + 6.6, E + 9.7, ESC.z0 - 0.05, ESC.z1 + 0.05), caja(E + 1.05, E + 1.8, ESC.z0 - 0.05, ESC.z1 + 0.05));
+        estorbos.push(...OBSTACULOS.arriba);
       }
     } else if (lugar === "pasillo") {
       ascensor(3);
@@ -130,11 +127,11 @@ export function crearMundo({ plato, alas, llegada, S, pedirLlave }) {
     if (meta) [x, y] = meta;
     // la escalera: se entra por el primer escalón y se sale por el descanso de arriba
     if (lugar === "vestibulo") {
-      if (nivel === "bajo" && y > -5.45 && y < -4.45 && x < E + 6.5 && p.x >= E + 6.3) { nivel = "escalera"; y = recorta(y, -5.25, -4.65); }
-      else if (nivel === "bajo" && !meta && p.x >= E + 6.3 && p.x < E + 7.2 && dx < 0 && p.z > -5.7 && p.z < -4.2) { nivel = "escalera"; x = E + 6.34; y = recorta(p.z, -5.25, -4.65); }
+      const enFranja = (v) => v > ESC.z0 - 0.15 && v < ESC.z1 + 0.15, medio = (v) => recorta(v, ESC.z - 0.4, ESC.z + 0.4);
+      if (nivel === "bajo" && dx < -0.001 && enFranja(p.z) && p.x >= E + 6.3 && p.x < E + 7.1 && p.x + dx < E + 6.6) { nivel = "escalera"; x = E + 6.34; y = medio(p.z); }
       else if (nivel === "escalera" && x > E + 6.45) nivel = "bajo";
       else if (nivel === "escalera" && x < E + 1.45) nivel = "alto";
-      else if (nivel === "alto" && x > E + 1.5 && y < -4.4) nivel = "escalera";
+      else if (nivel === "alto" && dx > 0.001 && enFranja(p.z) && p.x <= E + 1.8 && p.x + dx > E + 1.5) { nivel = "escalera"; x = E + 1.55; y = medio(p.z); }
     }
     // cruzar una puerta cambia de cuarto
     let nuevo = lugar;
@@ -149,7 +146,7 @@ export function crearMundo({ plato, alas, llegada, S, pedirLlave }) {
   /* ---------- puertas, cristal, ascensor y altura ---------- */
   function paso(dt, lugar, p) {
     if (lugar === "vestibulo") {
-      suelo = nivel === "bajo" ? 0 : nivel === "alto" ? P2 : recorta((E + 6.4 - p.x) / 4.95, 0, 1) * P2;
+      if (!viaje) suelo = nivel === "bajo" ? 0 : nivel === "alto" ? P2 : recorta((E + 6.4 - p.x) / 4.95, 0, 1) * P2;
       const cerca = nivel === "bajo" && Math.abs(p.z) < 2 && p.x > E + 7.8 && p.x < E + 12.2;
       const antes = frontal; frontal += ((cerca ? 1 : 0) - frontal) * Math.min(1, dt * 2.6);
       if (antes < 0.08 && frontal >= 0.08) S.puerta();

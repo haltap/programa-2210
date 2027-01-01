@@ -81,7 +81,7 @@ export function crearPlato(escena) {
     for (const k of [-1, 1]) caja(camerino, 0.08, 2.4, 0.42, CEREZO, AX + k * ANCHO / 2, 1.2, AZ);
     caja(camerino, ANCHO + 0.16, 0.12, 0.48, CEREZO, AX, 2.44, AZ); caja(camerino, ANCHO + 0.3, 0.05, 0.54, ORO, AX, 2.52, AZ);
     caja(camerino, ANCHO, 0.12, 0.42, CEREZO, AX, 0.06, AZ);
-    pieza(new THREE.CircleGeometry(0.34, 24, 0, Math.PI), toon(CEREZO), { x: AX, y: 2.54, z: AZ + 0.2, borde: 0, padre: camerino });
+    pieza(new THREE.CircleGeometry(0.4, 2, 0, Math.PI), toon(CEREZO), { x: AX, y: 2.54, z: AZ + 0.2, borde: 0, padre: camerino });
     plano(camerino, 0.5, 0.18, letrero("ARMARIO", 420, 150, "#ffd890", "#2a1018", 74), AX, 2.66, AZ + 0.22);
     caja(camerino, ANCHO, 0.04, 0.4, CLARO, AX, 0.5, AZ); caja(camerino, ANCHO, 0.04, 0.4, CLARO, AX, 2.02, AZ);
     tubo(camerino, 0.016, 0.016, ANCHO - 0.1, ORO, AX, 1.86, AZ + 0.02, 0.006).rotation.z = Math.PI / 2;
@@ -400,12 +400,12 @@ export function crearPlato(escena) {
   for (let i = 0; i <= 60; i++) bola(plato, 0.06, ORO, -9 + i * 0.3, 5.6 - Math.abs(Math.sin(i * 0.4)) * 0.4, 11.95, 0.006).material = brillo([0xffd890, 0xff9ac0, 0xa8c8ff][i % 3]);
 
   /* ---------- luces ---------- */
-  const cielo = new THREE.HemisphereLight(0xa494d8, 0x2a1020, 1.05); escena.add(cielo);
-  const contra = new THREE.DirectionalLight(0x6a7cff, 0.9); contra.position.set(3, 3, -4); escena.add(contra);
-  const principal = new THREE.DirectionalLight(0xffd0a0, 1.7); principal.position.set(-2, 5, 4); escena.add(principal);
+  const cielo = new THREE.HemisphereLight(0xc89858, 0x1a0c04, 0.82); escena.add(cielo);
+  const contra = new THREE.DirectionalLight(0xc87820, 0.6); contra.position.set(3, 3, -4); escena.add(contra);
+  const principal = new THREE.DirectionalLight(0xffb860, 1.75); principal.position.set(-2, 5, 4); escena.add(principal);
   const sala = [], porLugar = { camerino: [], pasillo: [], plato: [] };
   for (const [x, y, z, color, f] of [[-1.7, 2.8, 1, 0xffb870, 5], [6.4, 2.8, -1, 0x6a8aff, 5], [-9, 2.6, 1.4, 0xffb070, 5], [1, 2.8, 0.4, 0xffc890, 4], [CAMERINO - 1.7, 2.3, -1.1, 0xffd8a0, 4], [CAMERINO + 2.8, 2.4, -0.8, 0xffb880, 4], [PASILLO, 2.8, 0, 0xffc080, 5], [PASILLO + 5.5, 2.6, 0, 0xff6a96, 4], [PASILLO - 5.5, 2.6, 0, 0x8a9aff, 4]]) {
-    const l = new THREE.PointLight(color, f * 1.25, 7, 1.6); l.position.set(x, y, z); escena.add(l);
+    const l = new THREE.PointLight(color === 0x6a8aff || color >> 16 < 200 ? 0xd89038 : color, f * 1.3, 7, 1.6); l.position.set(x, y, z); escena.add(l);
     porLugar[x > -20 ? "plato" : x > PASILLO - 12 ? "pasillo" : "camerino"].push(l);
     if (x > -20) sala.push([l, l.color.clone(), f * 1.25]);
   }

@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Anton&family=Bangers&family=Rye&family=Playfair+Display:ital,wght@0,900;1,500;1,700&family=IM+Fell+English:ital@0;1&family=Special+Elite&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<body style="margin:0;background:#17111c">
+<div id="g" style="display:grid;grid-template-columns:repeat(6,300px);gap:8px;padding:8px"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="module">
+for (const f of ['Anton','Bangers','Rye','Limelight','"Special Elite"','Caveat','italic 700 40px "Playfair Display"']) await document.fonts.load(f.includes('px') ? f : '40px ' + f);
+const { hornearCartel, CUANTOS } = await import("./src/posters.js");
+const { hornearPintura, CUANTAS } = await import("./src/pinturas.js");
+const guarda = async (l, nombre) => { const b = await new Promise((r) => l.toBlob(r, "image/webp", 0.82)); await fetch("/guardar/" + nombre, { method: "POST", body: b }); l.style.width = "300px"; g.append(l); };
+for (let i = 0; i < CUANTOS; i++) await guarda(hornearCartel(i), `cartel-${i}.webp`);
+for (let i = 0; i < CUANTAS; i++) await guarda(hornearPintura(i), `pintura-${i}.webp`);
+window.listo = true;
+</script>

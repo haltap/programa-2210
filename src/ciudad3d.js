@@ -248,7 +248,7 @@ export function ciudadNocturna(g, F, vivos) {
 
   // la acera del teatro, antes y después de la fachada
   for (let z = -10.2, i = 0; z > -52; i++) { const a = [4.6, 5.6, 3.8][i % 3]; edificio(F - 0.35, 1, z - a / 2, a, [7.4, 10.2, 6.2, 8.8][i % 4], 2.4); z -= a + (i % 3 === 2 ? 1.1 : 0.06); }
-  for (let z = 7.2, i = 0; z < 30; i++) { const a = [5, 4.2][i % 2]; edificio(F - 0.35, 1, z + a / 2, a, [8.2, 6.4, 10][i % 3], 2.4); z += a + 0.06; }
+  for (let z = 9.4, i = 0; z < 30; i++) { const a = [5, 4.2][i % 2]; edificio(F - 0.35, 1, z + a / 2, a, [8.2, 6.4, 10][i % 3], 2.4); z += a + 0.06; }
   // la de enfrente, y detrás otra hilera más alta: así la ciudad tiene fondo
   for (let z = -52, i = 0; z < 28; i++) { const a = [4.4, 5.8, 3.6, 5][i % 4]; edificio(F + 17, -1, z + a / 2, a, [5.4, 7.6, 4.8, 6.6, 8.4][i % 5], 2.6); z += a + (i % 4 === 3 ? 1.3 : 0.08); }
   for (let z = -56, i = 0; z < 34; i += 1, z += 7.5) {

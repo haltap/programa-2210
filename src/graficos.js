@@ -15,8 +15,13 @@ const ACABADO = {
     void main(){ vec4 c = texture2D(tDiffuse, v); vec2 d = v - .5;
       c.rgb = mix(c.rgb, c.rgb * c.rgb * (3. - 2. * c.rgb), .18);             // curva de película
       float luz = dot(c.rgb, vec3(.299,.587,.114));
-      c.rgb += mix(vec3(-.006,0.,.022), vec3(.022,.01,-.01), smoothstep(.15,.7,luz)); // sombra fría, luz cálida
-      c.rgb *= 1. - .42 * smoothstep(.22, .72, dot(d, d));                       // viñeta
+      // una sola temperatura: todo se tiñe de ámbar, ocre y marrón; solo el verde oscuro se le escapa
+      vec3 sepia = luz < .42 ? mix(vec3(.022,.009,.002), vec3(.56,.32,.095), luz / .42) : mix(vec3(.56,.32,.095), vec3(1.,.9,.64), (luz - .42) / .58);
+      float verde = clamp((c.g - max(c.r, c.b * .92)) * 9., 0., 1.);
+      float frio = clamp(max(c.b - c.r, c.b - c.g * 1.15) * 4., 0., 1.); // azules, violetas y magentas
+      c.rgb = mix(c.rgb, sepia, (.34 + .46 * frio) * (1. - .85 * verde));
+      c.rgb = mix(c.rgb, c.rgb * c.rgb * 1.5, .13 * (1. - smoothstep(.08, .4, luz))); // sombras duras
+      c.rgb *= 1. - .52 * smoothstep(.13, .62, dot(d, d));                          // esquinas casi negras
       c.rgb += (fract(sin(dot(v * 913. + fract(t), vec2(12.9898,78.233))) * 43758.5453) - .5) * .022; // grano
       gl_FragColor = c; }`,
 };

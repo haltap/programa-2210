@@ -1,13 +1,24 @@
 // Look de cómic noir: sombreado en bandas, contorno de tinta y rayado en las sombras.
 import * as THREE from "three";
 
-const bandas = new THREE.DataTexture(new Uint8Array([55, 105, 175, 255]), 4, 1, THREE.RedFormat);
+const bandas = new THREE.DataTexture(new Uint8Array([34, 88, 178, 255]), 4, 1, THREE.RedFormat);
 bandas.needsUpdate = true;
 
 export const TINTA = new THREE.MeshBasicMaterial({ color: 0x07060d, side: THREE.BackSide });
 const cache = new Map();
 
+export function calido(color) {
+  const c = new THREE.Color(color), hsl = c.getHSL({}, THREE.SRGBColorSpace);
+  const h = hsl.h * 360;
+  if (hsl.s < 0.06 || h < 180 || h > 345) return color; // verdes, ocres y rojos se quedan
+  const nuevo = h < 280 ? 28 : h < 320 ? 20 : 12;
+  return c.setHSL(nuevo / 360, Math.min(0.72, hsl.s * 0.9 + 0.08), hsl.l, THREE.SRGBColorSpace).getHex();
+}
+const hexa = (t) => "#" + calido(t).toString(16).padStart(6, "0");
+const clarear = (t) => { const c = new THREE.Color(t), h = c.getHSL({}, THREE.SRGBColorSpace); return "#" + c.setHSL(h.h, h.s, h.l < 0.3 ? h.l * 1.12 : h.l, THREE.SRGBColorSpace).getHexString(); };
+
 export function toon(color, mapa = null) {
+  color = calido(color);
   const clave = `${color}|${mapa?.uuid ?? ""}`;
   if (cache.has(clave)) return cache.get(clave);
   const m = new THREE.MeshToonMaterial({ color, gradientMap: bandas, map: mapa });
@@ -31,7 +42,7 @@ export function toon(color, mapa = null) {
         float pincel = ruido3(vMundo * vec3(5., 24., 5.) + mugre * 3.); // brochazos alargados
         gl_FragColor.rgb *= (.76 + .4 * mugre) * (.9 + .2 * smoothstep(.25, .75, pincel));
         float borde = pow(clamp(1. - abs(dot(normalize(normal), normalize(vViewPosition))), 0., 1.), 3.);
-        gl_FragColor.rgb += vec3(.05, .09, .28) * step(.45, borde) * .6;
+        gl_FragColor.rgb += vec3(.22, .12, .02) * step(.45, borde) * .55;
         // oclusión al pie de los muros y de los muebles
         float arriba = abs(dot(normalize(normal), normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz)));
         gl_FragColor.rgb *= mix(mix(.62, 1., smoothstep(0., .6, vMundo.y)), 1., max(arriba, step(vMundo.y, -.02)));
@@ -42,8 +53,8 @@ export function toon(color, mapa = null) {
         float luz = dot(gl_FragColor.rgb, vec3(.299,.587,.114));
         float trazo = step(.66, fract((gl_FragCoord.x + gl_FragCoord.y) / 7.));
         float cruce = step(.66, fract((gl_FragCoord.x - gl_FragCoord.y) / 7.));
-        gl_FragColor.rgb += vec3(.007, .002, .018) * (1. - smoothstep(0., .1, luz)); // sombras violetas, nunca negro plano
-        gl_FragColor.rgb *= 1. - .4 * trazo * smoothstep(.05, .012, luz) - .35 * cruce * smoothstep(.016, .002, luz);`);
+        gl_FragColor.rgb += vec3(.012, .005, .001) * (1. - smoothstep(0., .1, luz)); // sombras de sepia, nunca negro plano
+        gl_FragColor.rgb *= 1. - .62 * trazo * smoothstep(.09, .022, luz) - .5 * cruce * smoothstep(.032, .004, luz);`);
   };
   cache.set(clave, m);
   return m;
@@ -70,7 +81,7 @@ export function pieza(geo, material, { x = 0, y = 0, z = 0, borde = 0.045, padre
 export const caja = (padre, w, h, d, color, x, y, z, borde) =>
   pieza(new THREE.BoxGeometry(w, h, d), typeof color === "object" ? color : toon(color), { x, y, z, borde, padre });
 export const bola = (padre, r, color, x, y, z, borde) =>
-  pieza(new THREE.SphereGeometry(r, 14, 10), toon(color), { x, y, z, borde, padre });
+  pieza(new THREE.OctahedronGeometry(r * 1.15), toon(color), { x, y, z, borde, padre });
 export const tubo = (padre, r1, r2, h, color, x, y, z, borde) =>
   pieza(new THREE.CylinderGeometry(r1, r2, h, 10), toon(color), { x, y, z, borde, padre });
 
@@ -193,17 +204,17 @@ export function haz(color, fuerza = 0.35) {
 
 // papel tapiz sin carteles rotos: cada zona con su motivo
 export const tapiz = (base, motivo, tono, columnas, filas, tam) => conMedida(tam, lienzo(1024, 512, (c, w, h) => {
+  base = clarear(hexa(base)); tono = clarear(hexa(tono));
   c.fillStyle = base; c.fillRect(0, 0, w, h);
   const px = w / columnas, py = h / filas;
   c.strokeStyle = c.fillStyle = tono; c.lineWidth = 2.5;
   if (motivo === "rayas") for (let i = 0; i < columnas; i++) { c.globalAlpha = 0.45; c.fillRect(i * px, 0, px * 0.42, h); c.globalAlpha = 1; c.fillRect(i * px + px * 0.66, 0, 2, h); }
   for (let f = 0; f <= filas; f++) for (let k = 0; k <= columnas; k++) {
     const x = k * px + (f % 2) * (px / 2), y = f * py;
-    if (motivo === "abanicos") for (const r of [0.92, 0.64, 0.36]) { c.beginPath(); c.ellipse(x, y + py / 2, (px / 2) * r, py * r * 0.9, 0, Math.PI, 0); c.stroke(); }
+    if (motivo === "abanicos") for (const r of [0.92, 0.64, 0.36]) { c.beginPath(); c.moveTo(x - (px / 2) * r, y + py / 2); c.lineTo(x - (px / 4) * r, y + py / 2 - py * r * 0.7); c.lineTo(x, y + py / 2 - py * r * 0.9); c.lineTo(x + (px / 4) * r, y + py / 2 - py * r * 0.7); c.lineTo(x + (px / 2) * r, y + py / 2); c.stroke(); }
     if (motivo === "damasco") {
-      c.beginPath(); c.moveTo(x, y - py * 0.42); c.quadraticCurveTo(x + px * 0.42, y - py * 0.1, x, y + py * 0.42); c.quadraticCurveTo(x - px * 0.42, y - py * 0.1, x, y - py * 0.42); c.stroke();
-      c.beginPath(); c.ellipse(x, y, px * 0.07, py * 0.12, 0, 0, 7); c.fill();
-      for (const s of [-1, 1]) { c.beginPath(); c.arc(x + s * px * 0.2, y + py * 0.16, px * 0.1, 0, Math.PI * 1.4); c.stroke(); }
+      for (const k2 of [1, 0.6]) { c.beginPath(); c.moveTo(x, y - py * 0.42 * k2); c.quadraticCurveTo(x + px * 0.12, y - py * 0.08, x + px * 0.34 * k2, y); c.quadraticCurveTo(x + px * 0.12, y + py * 0.08, x, y + py * 0.42 * k2); c.quadraticCurveTo(x - px * 0.12, y + py * 0.08, x - px * 0.34 * k2, y); c.quadraticCurveTo(x - px * 0.12, y - py * 0.08, x, y - py * 0.42 * k2); c.stroke(); }
+      c.fillRect(x - 3, y - 7, 6, 14);
     }
     if (motivo === "estrellas") {
       const r = (k + f) % 3 ? 4 : 9;

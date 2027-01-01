@@ -2,6 +2,9 @@
 import * as THREE from "three";
 import { dibujarGato } from "./gatos.js";
 import { materia } from "./materia.js";
+import { figura, ovalo, linea, modelar, manchar, rayarBordes, envejecer, rotulo, nube } from "./grabado.js";
+import { ESCENAS } from "./escenas.js";
+import { camaron } from "./camaron.js";
 
 const T = "#140c16";
 
@@ -10,37 +13,13 @@ const poli = (c, x, y, r, pts, col, g = 0.07) => {
   c.beginPath(); pts.forEach(([px, py], i) => (i ? c.lineTo(x + px * r, y + py * r) : c.moveTo(x + px * r, y + py * r))); c.closePath();
   c.fillStyle = col; c.fill(); if (g) { c.strokeStyle = T; c.lineWidth = r * g; c.stroke(); }
 };
-const ovalo = (c, x, y, rx, ry, col, g = 0, giro = 0) => { c.beginPath(); c.ellipse(x, y, rx, ry, giro, 0, 7); c.fillStyle = col; c.fill(); if (g) { c.strokeStyle = T; c.lineWidth = g; c.stroke(); } };
-const linea = (c, d, col = T, g = 4) => { c.strokeStyle = col; c.lineWidth = g; c.stroke(new Path2D(d)); };
-const figura = (c, d, col, g = 4) => { const p = new Path2D(d); c.fillStyle = col; c.fill(p); if (g) { c.strokeStyle = T; c.lineWidth = g; c.stroke(p); } };
-
 // cabeza de gato de cartel: la misma cara expresiva de la casa (ojeras, orejas gastadas, sonrisa cosida)
 const cabezas = new Map();
 export function cabezaGato(c, x, y, r, pelo, ojo = "#ffd040") {
   const clave = pelo + ojo;
-  if (!cabezas.has(clave)) { const l = document.createElement("canvas"); l.width = 384; l.height = 512; const g = l.getContext("2d"); g.lineJoin = g.lineCap = "round"; dibujarGato(g, 0, { pelo, ojo, semilla: 11 + cabezas.size * 3, sinBrazos: true }); cabezas.set(clave, l); }
+  if (!cabezas.has(clave)) { const l = document.createElement("canvas"); l.width = 384; l.height = 512; const g = l.getContext("2d"); g.lineJoin = g.lineCap = "round"; dibujarGato(g, 0, { pelo, ojo, semilla: 11 + cabezas.size * 3, sinBrazos: true }); cabezas.set(clave, modelar(l)); }
   const k = r / 82;
   c.drawImage(cabezas.get(clave), 40, 0, 304, 282, x - 152 * k, y - 176 * k, 304 * k, 282 * k);
-}
-
-// camarón: cuerpo en curva hecho de segmentos, cola, antenas y ojos saltones
-export function camaron(c, x, y, r, col = "#f0785a", o = {}) {
-  c.save(); c.translate(x, y); c.rotate(o.giro ?? 0); c.scale(o.espejo ? -r / 100 : r / 100, r / 100);
-  c.lineJoin = c.lineCap = "round";
-  // antenas y patitas, por detrás
-  linea(c, "M44 -62C70 -130 10 -150 -70 -132", col, 5); linea(c, "M58 -56C110 -110 100 -140 66 -156", col, 5);
-  for (const [px, py] of [[30, 4], [6, 20], [-20, 26], [-44, 20]]) linea(c, `M${px} ${py}q10 26 -6 40`, col, 8);
-  // cola en abanico
-  for (const d of [-34, 0, 34]) figura(c, `M-62 44Q${-96 + d * 0.4} ${78 + Math.abs(d) * 0.3} ${-70 + d} 104Q${-44 + d * 0.4} 84 -46 52Z`, col);
-  // segmentos, de la cola a la cabeza
-  for (const [px, py, rx, ry, a] of [[-54, 38, 24, 20, 2.3], [-44, 12, 30, 27, 1.9], [-22, -12, 36, 33, 2.4], [8, -30, 42, 38, 2.8], [42, -40, 46, 42, 3.1]]) {
-    ovalo(c, px, py, rx, ry, col, 4.5, a);
-    linea(c, `M${px - rx * 0.4} ${py - ry * 0.65}q${rx * 0.5} ${ry * 0.1} ${rx * 0.7} ${ry * 0.6}`, "#ffffff66", 5);
-  }
-  figura(c, "M70 -66Q112 -78 134 -56Q104 -56 82 -36Z", col); // rostro en punta
-  for (const [ex, ey] of [[46, -62], [74, -50]]) { ovalo(c, ex, ey, 17, 19, "#fffaf0", 4); ovalo(c, ex + 4, ey + 2, 7, 9, T); ovalo(c, ex + 7, ey - 3, 3, 3, "#fff"); }
-  if (o.boca !== false) linea(c, "M50 -24q16 14 32 2", T, 4.5);
-  c.restore();
 }
 
 const estrellas = (c, n, col = "#ffffffcc") => { for (let i = 0; i < n; i++) ovalo(c, (i * 89) % 300, (i * 53) % 300 + 20, 1 + (i % 3) * 0.5, 1 + (i % 3) * 0.5, col); };
@@ -112,7 +91,7 @@ const CARTELES = [
     figura(c, "M136 172Q196 138 246 180Q220 186 200 180Q170 178 142 188Z", "#17141c"); figura(c, "M160 166Q170 122 214 134Q232 150 230 172Q196 154 160 166Z", "#17141c"); linea(c, "M164 160q34 -12 66 6", "#8a2a3a", 7); // sombrero
     linea(c, "M214 212l34 8", "#f4ecdc", 5); ovalo(c, 252, 221, 4, 4, "#ff9040"); linea(c, "M256 216q14 -20 -2 -34t4 -34", "#ffffff66", 3);
   } },
-  { titulo: ["CANTANDO", "BAJO EL SILLÓN"], lema: "Nadie lo va a sacar de ahí", fondo: ["#e8b848", "#7a2a4a"], letra: "#1a0c14", arte(c) {
+  { titulo: ["CANTANDO", "BAJO EL SILLÓN"], lema: "Nadie lo va a sacar de ahí", fondo: ["#e8b848", "#7a2a4a"], letra: "#ffe8b0", arte(c) {
     for (let i = 0; i < 44; i++) linea(c, `M${(i * 47) % 300} ${120 + (i * 31) % 250}l-7 18`, "#fff4d888", 2.5);
     figura(c, "M50 190Q150 96 250 190Q216 172 184 190Q150 172 116 190Q84 172 50 190Z", "#c82838"); linea(c, "M150 150V306q0 22 20 18", T, 6);
     cabezaGato(c, 128, 290, 52, "#2a2630", "#ffd040");
@@ -157,10 +136,13 @@ const CARTELES = [
     figura(c, "M46 104h208v290H46z", "#efe0b8", 4); figura(c, "M64 128h172v206H64z", "#c8a870", 3);
     for (let i = 0; i < 16; i++) linea(c, `M64 ${134 + i * 13}h172`, "#8a6a3a44", 1);
     cabezaGato(c, 150, 262, 56, "#8a7a6a", "#e8b040");
-    for (let i = 0; i < 15; i++) { const a = 3.25 + i * 0.21; ovalo(c, 150 + Math.cos(a) * 66, 244 + Math.sin(a) * 66, 19, 19, "#e8e4f0", 3); }
+    figura(c, "M84 292Q64 266 76 236Q70 204 100 190Q106 164 138 170Q152 156 174 170Q206 164 210 192Q236 206 226 238Q240 268 216 296Q222 270 206 262Q212 236 192 226Q178 204 154 214Q138 200 120 216Q96 222 98 248Q82 262 84 292Z", "#d9d3de", 3);
+    for (let i = 0; i < 26; i++) { const a = 3.1 + i * 0.125, x1 = 150 + Math.cos(a) * 42, y1 = 240 + Math.sin(a) * 30, x2 = 150 + Math.cos(a) * 74, y2 = 244 + Math.sin(a) * 72; linea(c, `M${x1.toFixed(1)} ${y1.toFixed(1)}Q${(x2 + Math.sin(i * 2.1) * 16).toFixed(1)} ${(y1 * 0.3 + y2 * 0.7).toFixed(1)} ${x2.toFixed(1)} ${(y2 + 6 + (i % 4) * 4).toFixed(1)}`, i % 3 ? "#6a5a78" : "#ffffff", 1.4); }
+    for (const [x, y, k] of [[86, 268, 1], [94, 292, 1], [214, 268, -1], [210, 292, -1], [150, 178, 1]]) { figura(c, `M${x - 14 * k} ${y - 8}Q${x + 6 * k} ${y - 22} ${x + 14 * k} ${y - 2}Q${x + 12 * k} ${y + 16} ${x - 6 * k} ${y + 12}Q${x - 16 * k} ${y + 4} ${x - 6 * k} ${y - 2}Q${x + 2 * k} ${y - 6} ${x + 3 * k} ${y + 2}Q${x - 2 * k} ${y - 1} ${x - 5 * k} ${y + 3}Q${x - 16 * k} ${y + 12} ${x - 20 * k} ${y - 1}Z`, "#e4dfea", 2); }
+    linea(c, "M104 186q-18 -12 -14 -28M196 180q20 -8 22 -24M168 168q2 -14 16 -18M78 226q-16 2 -18 16", "#cfc8da", 1.6);
     for (const [x, y] of [[60, 118], [240, 118]]) { ovalo(c, x, y, 7, 7, "#8a1c28", 2); }
     c.fillStyle = "#2a1408"; c.font = '700 16px "Special Elite", monospace'; c.textAlign = "center"; c.fillText("VIVA O PEINADA", 150, 354);
-    c.strokeStyle = "#8a1c28"; c.lineWidth = 3; c.save(); c.translate(214, 320); c.rotate(-0.3); c.strokeRect(-46, -14, 92, 28); c.fillStyle = "#8a1c28"; c.font = '700 14px "Special Elite", monospace'; c.fillText("URGENTE", 0, 5); c.restore();
+    c.strokeStyle = "#8a1c28"; c.lineWidth = 3; c.save(); c.translate(208, 150); c.rotate(-0.3); c.strokeRect(-46, -14, 92, 28); c.fillStyle = "#8a1c28"; c.font = '700 14px "Special Elite", monospace'; c.fillText("URGENTE", 0, 5); c.restore();
   } },
   { titulo: ["EL EXPRESO", "DE LAS 22:10"], lema: "Nunca llega tarde porque nunca sale", fondo: ["#0e3a44", "#04101a"], letra: "#ffe0a0", arte(c) {
     rayos(c, 150, 250, "#ffe0a012", 26); ovalo(c, 232, 152, 26, 26, "#f4ecc8");
@@ -170,7 +152,7 @@ const CARTELES = [
     cabezaGato(c, 150, 226, 34, "#4a4450", "#8aff9a"); linea(c, "M150 168v78M100 214h100", "#16141c", 4);
     ovalo(c, 150, 282, 22, 22, "#fff4c8", 4); ovalo(c, 150, 282, 10, 10, "#ffffff");
     figura(c, "M74 330h152l14 34H60z", "#8a1c28", 4); for (let x = 76; x < 230; x += 18) linea(c, `M${x} 332l-6 30`, "#16141c", 4);
-    for (const [x, y, r] of [[96, 140, 20], [70, 126, 26], [40, 120, 18]]) ovalo(c, x, y, r, r * 0.75, "#c8d8e8aa");
+    nube(c, 92, 152, 74, "#b8c8d8", 3); nube(c, 48, 130, 60, "#8a9ab0", 5); linea(c, "M140 150q-24 12 -40 2", "#d8e8f8", 3);
   } },
   { titulo: ["CAMARÓN", "SIDERAL"], lema: "¡Vino del espacio a pedir limón!", fondo: ["#1a1a6a", "#6a1a4a"], letra: "#d8ff70", arte(c) {
     estrellas(c, 80); ovalo(c, 60, 150, 28, 28, "#f08a3a", 3); linea(c, "M20 160q40 18 82 -18", "#ffd890", 5);
@@ -190,50 +172,68 @@ const CARTELES = [
 ];
 export const CUANTOS = CARTELES.length;
 
-// un cartel de 300×440, escalado a donde haga falta
-export function dibujarPoster(c, i, x = 0, y = 0, w = 300) {
-  const p = CARTELES[i % CARTELES.length];
-  c.save(); c.translate(x, y); c.scale(w / 300, w / 300);
-  c.beginPath(); c.rect(0, 0, 300, 440); c.clip();
+// la hoja impresa: fondo con profundidad, escena, luz de claroscuro, rótulos y papel gastado
+const hojas = new Map();
+export function hornearCartel(i) {
+  if (hojas.has(i)) return hojas.get(i);
+  const p = CARTELES[i], l = document.createElement("canvas"); l.width = 540; l.height = 792;
+  const c = l.getContext("2d", { willReadFrequently: true }); c.scale(1.8, 1.8);
   c.lineJoin = c.lineCap = "round";
   const g = c.createLinearGradient(0, 0, 0, 440); g.addColorStop(0, p.fondo[0]); g.addColorStop(1, p.fondo[1]); c.fillStyle = g; c.fillRect(0, 0, 300, 440);
+  manchar(c, 300, 440, i + 2);
+  ESCENAS[i](c);
+  // el fondo se hunde para que el personaje salga hacia delante
+  const bruma = c.createRadialGradient(150, 240, 30, 150, 240, 230); bruma.addColorStop(0, "#0000"); bruma.addColorStop(0.55, "#0a041455"); bruma.addColorStop(1, "#0a0414b0"); c.fillStyle = bruma; c.fillRect(0, 0, 300, 440);
   c.textAlign = "center"; c.textBaseline = "alphabetic";
   p.arte(c);
-  c.textAlign = "center"; c.fillStyle = p.letra; c.shadowColor = p.fondo[1]; c.shadowBlur = 6;
-  const doble = p.titulo.length > 1;
-  p.titulo.forEach((t, k) => { c.font = `${doble ? 40 : 58}px "Anton", Impact, sans-serif`; c.fillText(t, 150, (doble ? 52 : 70) + k * 42, 272); });
-  c.font = 'italic 500 17px "Playfair Display", serif'; c.fillText(p.lema, 150, 420, 270);
-  c.shadowBlur = 0;
-  // título con relieve: contorno de tinta y cara clara
-  p.titulo.forEach((t, k) => { c.font = `${doble ? 40 : 58}px "Anton", Impact, sans-serif`; const y = (doble ? 52 : 70) + k * 42; c.fillStyle = "#00000080"; c.fillText(t, 154, y + 4, 272); c.strokeStyle = T; c.lineWidth = 6; c.strokeText(t, 150, y, 272); c.fillStyle = p.letra; c.fillText(t, 150, y, 272); });
-  // estrellas, laureles de un premio inventado y el sello de la función
-  const estrella = (ex, ey, r) => { c.beginPath(); for (let k = 0; k < 10; k++) { const a = k * 0.628 - 1.571, d = k % 2 ? r * 0.44 : r; c.lineTo(ex + Math.cos(a) * d, ey + Math.sin(a) * d); } c.closePath(); c.fillStyle = p.letra; c.fill(); };
-  for (let k = -2; k <= 2; k++) estrella(150 + k * 17, (doble ? 110 : 90) + Math.abs(k) * 2, k ? 5 : 7);
-  c.save(); c.translate(52, 356);
-  for (const d of [-1, 1]) for (let k = 0; k < 6; k++) { const a = 1.9 + k * 0.38; ovalo(c, d * Math.cos(a) * 24, Math.sin(a) * 24, 7, 3, p.letra, 0, d * (a + 1.2)); }
-  c.fillStyle = p.letra; c.textAlign = "center"; c.font = '700 7px "Special Elite", monospace'; c.fillText("PREMIO", 0, -4); c.font = '700 13px "Special Elite", monospace'; c.fillText("7", 0, 10); c.font = '700 6px "Special Elite", monospace'; c.fillText("BIGOTES", 0, 19); c.restore();
-  c.save(); c.translate(250, 352); c.rotate(-0.22); ovalo(c, 0, 0, 30, 30, "#b8263c", 2.5); c.strokeStyle = "#fff4d8"; c.lineWidth = 1.5; c.beginPath(); c.arc(0, 0, 24, 0, 7); c.stroke(); c.fillStyle = "#fff4d8"; c.textAlign = "center"; c.font = '700 13px "Special Elite", monospace'; c.fillText("22:10", 0, 3); c.font = '700 6px "Special Elite", monospace'; c.fillText("FUNCIÓN", 0, -11); c.fillText("ÚNICA", 0, 15); c.restore();
-  for (const [ex, ey, sx, sy] of [[20, 20, 1, 1], [280, 20, -1, 1], [20, 420, 1, -1], [280, 420, -1, -1]]) linea(c, `M${ex} ${ey + sy * 26}Q${ex} ${ey} ${ex + sx * 26} ${ey}M${ex + sx * 5} ${ey + sy * 15}q0 ${-sy * 10} ${sx * 10} ${-sy * 10}`, p.letra, 2);
-  // tinta de imprenta: trama de puntos, haz de luz y reparto al pie
-  c.fillStyle = "#00000026"; for (let py = 110; py < 390; py += 9) for (let px = (py % 18) / 2; px < 300; px += 9) { const d = Math.hypot(px - 150, py - 240) / 190; if (d > 0.45) { c.beginPath(); c.arc(px, py, Math.min(3, (d - 0.45) * 5), 0, 7); c.fill(); } }
-  const haz = c.createLinearGradient(0, 0, 220, 300); haz.addColorStop(0, "#fff4d830"); haz.addColorStop(1, "#fff4d800"); c.fillStyle = haz; c.beginPath(); c.moveTo(0, 0); c.lineTo(80, 0); c.lineTo(260, 380); c.lineTo(100, 400); c.fill();
-  c.fillStyle = p.letra; c.globalAlpha = 0.75; c.font = '700 9px "Special Elite", monospace'; c.textAlign = "center"; c.fillText("UNA PRODUCCIÓN 22.10  ·  CON GATOS DE VERDAD  ·  SIN RATONES", 150, 400, 260); c.globalAlpha = 1;
-  // papel de cartel: viñeta, dobleces y doble filete
-  const v = c.createRadialGradient(150, 220, 120, 150, 220, 290); v.addColorStop(0, "#0000"); v.addColorStop(1, "#0007"); c.fillStyle = v; c.fillRect(0, 0, 300, 440);
-  c.fillStyle = "#ffffff0d"; c.fillRect(0, 147, 300, 2); c.fillRect(0, 293, 300, 2); c.fillRect(149, 0, 2, 440);
-  c.strokeStyle = p.letra; c.lineWidth = 2.5; c.strokeRect(9, 9, 282, 422); c.lineWidth = 1; c.strokeRect(15, 15, 270, 410);
-  // papel viejo pegado con cinta
-  materia(c, { tela: 0.018, pincel: 0.12, mancha: 0.22 });
-  for (const [mx, my, g2] of [[34, 10, -0.7], [266, 12, 0.7]]) { c.save(); c.translate(mx, my); c.rotate(g2); c.fillStyle = "#e8dcb0a0"; c.fillRect(-24, -8, 48, 16); c.restore(); }
+  // claroscuro: un foco cálido desde arriba y sombra fría en el resto
+  c.save();
+  c.globalCompositeOperation = "multiply";
+  const sombra = c.createRadialGradient(108, 170, 60, 160, 250, 300); sombra.addColorStop(0, "#ffffff"); sombra.addColorStop(0.6, "#d0c0cc"); sombra.addColorStop(1, "#5a4668"); c.fillStyle = sombra; c.fillRect(0, 0, 300, 440);
+  c.globalCompositeOperation = "screen";
+  const foco = c.createLinearGradient(0, 0, 210, 330); foco.addColorStop(0, "#5a3c1c"); foco.addColorStop(1, "#000000"); c.fillStyle = foco; c.beginPath(); c.moveTo(0, 20); c.lineTo(86, 0); c.lineTo(292, 400); c.lineTo(150, 440); c.fill();
   c.restore();
+  rayarBordes(c, 300, 440, 0.5);
+  // título pintado a mano
+  const doble = p.titulo.length > 1;
+  p.titulo.forEach((t, k) => rotulo(c, t, 150, (doble ? 52 : 72) + k * 43, doble ? 39 : 58, p.letra, 262, ["Rye", "Bangers", "Anton", "Limelight"][[0, 1, 2, 3, 1, 1, 3, 0, 2, 3, 1, 0, 2, 0, 0, 2, 1, 3][i]]));
+  const estrella = (ex, ey, r) => { let d = ""; for (let k = 0; k < 10; k++) { const a = k * 0.628 - 1.571, q = k % 2 ? r * 0.44 : r; d += `${k ? "L" : "M"}${(ex + Math.cos(a) * q).toFixed(1)} ${(ey + Math.sin(a) * q).toFixed(1)}`; } figura(c, d + "Z", "#f0d070", 1.4); };
+  for (let k = -2; k <= 2; k++) estrella(150 + k * 17, (doble ? 112 : 94) + Math.abs(k) * 2, k ? 5.5 : 7.5);
+  // premio de laurel y sello de la función
+  c.save(); c.translate(52, 342);
+  ovalo(c, 0, 0, 25, 25, "#1a1016", 2);
+  for (const d of [-1, 1]) for (let k = 0; k < 6; k++) { const a = 1.9 + k * 0.38; ovalo(c, d * Math.cos(a) * 25, Math.sin(a) * 25, 8, 3.4, "#d8b45a", 1.2, d * (a + 1.2)); }
+  c.fillStyle = "#f4e4b0"; c.textAlign = "center"; c.font = '700 7px "Special Elite", monospace'; c.fillText("PREMIO", 0, -5); c.font = '700 15px "Special Elite", monospace'; c.fillText("7", 0, 9); c.font = '700 7px "Special Elite", monospace'; c.fillText("SARDINAS", 0, 18);
+  c.restore();
+  c.save(); c.translate(250, 340); c.rotate(-0.22); ovalo(c, 0, 0, 30, 30, "#b8263c", 2.5); c.strokeStyle = "#fff4d8"; c.lineWidth = 1.3; c.setLineDash([9, 2, 14, 3]); c.beginPath(); c.arc(0, 0, 24, 0, 7); c.stroke(); c.setLineDash([]); c.fillStyle = "#fff4d8"; c.textAlign = "center"; c.font = '700 8px "Special Elite", monospace'; c.fillText("FUNCIÓN", 0, -8); c.font = '700 15px "Anton", Impact, sans-serif'; c.fillText("22:10", 0, 7); c.font = '700 8px "Special Elite", monospace'; c.fillText("única", 0, 17); c.restore();
+  // cinta del lema, con sus pliegues
+  figura(c, "M18 384L4 376L10 395L3 414L30 409Z", "#8a6a3a", 2); figura(c, "M282 384L296 376L290 395L297 414L270 409Z", "#8a6a3a", 2);
+  figura(c, "M15 386Q150 374 285 386L283 410Q150 399 17 410Z", "#e6d2a2", 2.6);
+  c.fillStyle = "#2a1208"; c.textAlign = "center"; c.font = 'italic 700 15px "Playfair Display", serif'; c.fillText(p.lema, 150, 399, 254);
+  c.fillStyle = "#f0e0b8"; c.font = '700 8px "Special Elite", monospace'; c.fillText("UNA PRODUCCIÓN 22.10  ·  CON GATOS DE VERDAD  ·  SIN RATONES", 150, 419, 262);
+  envejecer(c, 300, 440, i + 1);
+  // doble filete trazado a pulso
+  linea(c, "M9 10Q150 7 291 9Q293 220 290 431Q150 434 10 430Q7 220 9 10Z", "#e8d8a8", 2.4);
+  linea(c, "M15 16Q150 14 285 15Q286 220 284 425Q150 427 16 424Q14 220 15 16Z", "#c8a860", 1);
+  materia(c, { tela: 0.022, pincel: 0.16, mancha: 0.24 });
+  for (const [mx, my, giro] of [[34, 10, -0.7], [266, 12, 0.7]]) { c.save(); c.translate(mx, my); c.rotate(giro); c.fillStyle = "#e8dcb0b0"; c.beginPath(); c.moveTo(-26, -8); for (let k = 0; k <= 8; k++) c.lineTo(-26 + k * 6.5, -8 + (k % 2) * 2); c.lineTo(23, 0); c.lineTo(26, 8); for (let k = 8; k >= 0; k--) c.lineTo(-26 + k * 6.5, 8 - (k % 2) * 2); c.fill(); c.restore(); }
+  hojas.set(i, l);
+  return l;
+}
+
+// un cartel de 300×440, escalado a donde haga falta
+const IMAGENES = await Promise.all(CARTELES.map((_, i) => new Promise((listo) => {
+  const im = new Image(); im.onload = () => listo(im); im.onerror = () => listo(null); im.src = new URL(`./arte/cartel-${i}.webp`, import.meta.url).href;
+})));
+const hoja = (i) => IMAGENES[i] ?? hornearCartel(i); // si falta la imagen, se pinta en el momento
+export function dibujarPoster(c, i, x = 0, y = 0, w = 300) {
+  c.drawImage(hoja(i % CARTELES.length), x, y, w, (w * 440) / 300);
 }
 
 const hechos = new Map();
 function textura(i) {
   if (!hechos.has(i)) {
-    const l = document.createElement("canvas"); l.width = 450; l.height = 660;
-    dibujarPoster(l.getContext("2d"), i, 0, 0, 450);
-    const t = new THREE.CanvasTexture(l); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const t = new THREE.Texture(hoja(i)); t.needsUpdate = true; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     hechos.set(i, t);
   }
   return hechos.get(i);

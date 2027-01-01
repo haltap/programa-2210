@@ -5,15 +5,18 @@ import { Reflector } from "three/addons/objects/Reflector.js";
 const yo = new THREE.Vector3(), el = new THREE.Vector3();
 // en aparatos modestos los reflejos se recortan
 export const calidad = { ligera: false, calles: [] };
+// ella no se ve a sí misma en primera persona, pero los espejos sí deben verla
+export const reflejo = { antes: null, despues: null };
 // cambia una lámina ya colocada por un reflejo plano; de lejos conserva la última imagen para no pesar
 export function espejar(m, geometria = m.geometry, tinte = 0xa8a8c8) {
-  const r = new Reflector(geometria, { textureWidth: 256, textureHeight: 256, color: tinte, clipBias: 0.003 });
+  const r = new Reflector(geometria, { textureWidth: 384, textureHeight: 512, color: tinte, clipBias: 0.003 });
   r.position.copy(m.position); r.quaternion.copy(m.quaternion); r.scale.copy(m.scale); r.userData.vivo = true;
   const pintar = r.onBeforeRender;
   let vez = 0; // de lejos se refresca a ratos, para no quedarse en negro
   r.onBeforeRender = (render, escena, camara) => {
     const cerca = camara.getWorldPosition(yo).distanceTo(r.getWorldPosition(el)) < (calidad.ligera ? 3 : 7);
-    if (cerca || vez++ % 40 === 0) pintar.call(r, render, escena, camara);
+    if (!cerca && vez++ % 40 !== 0) return;
+    reflejo.antes?.(r, camara); pintar.call(r, render, escena, camara); reflejo.despues?.();
   };
   m.parent.add(r); m.removeFromParent();
   return r;

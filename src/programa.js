@@ -18,6 +18,8 @@ import { crearElencoShow } from "./elencoshow.js";
 import { crearPortada } from "./portada.js";
 import { crearLlegada } from "./llegada.js";
 import { crearMundo } from "./mundo.js";
+import { reflejo } from "./espejo.js";
+import { casco } from "./tinta.js";
 import { marco as marcoBrilla, borde as contorno, latir } from "./senas.js";
 import { empleado } from "./personal.js";
 import { actor, texturaGato } from "./elenco.js";
@@ -39,7 +41,7 @@ const render = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high
 render.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 $("#mundo").append(render.domElement);
 const escena = new THREE.Scene();
-escena.background = new THREE.Color(0x08070e);
+escena.background = new THREE.Color(0x0c0703);
 const camara = new THREE.PerspectiveCamera(50, 1, 0.05, 80);
 function medir() {
   render.setSize(innerWidth, innerHeight);
@@ -48,7 +50,7 @@ function medir() {
 }
 addEventListener("resize", medir); medir();
 
-await Promise.all(['40px "Special Elite"', '500 30px "Caveat"', '900 60px "Playfair Display"', 'italic 500 30px "Playfair Display"'].map((f) => document.fonts.load(f))).catch(() => {});
+await Promise.all(['40px "Special Elite"', '40px "Anton"', '40px "Bangers"', '40px "Rye"', '40px "Limelight"', 'italic 700 30px "Playfair Display"', '500 30px "Caveat"', '900 60px "Playfair Display"', 'italic 500 30px "Playfair Display"'].map((f) => document.fonts.load(f))).catch(() => {});
 const plato = crearPlato(escena);
 const graficos = crearGraficos(render, escena, camara, escena.children.find((o) => o.isDirectionalLight && o.intensity > 1.2));
 graficos.medir(); addEventListener("resize", () => graficos.medir());
@@ -455,12 +457,15 @@ function hablar(id) { const h = HABLAN[id]; dichos.add(id); globo.decir(h.quien,
 // bordes que parpadean en lo que todavía no ha visto
 const senas = {};
 const brilla = (id, ...m) => (senas[id] ??= []).push(...m);
-for (const q of PUERTAS) brilla(q.id, marcoBrilla(plato.lugares.pasillo, 1.15, 2.35, q.id === "plato" ? PASILLO + 8.86 : q.x, 1.18, q.id === "plato" ? 0 : Math.sign(q.z) * 1.5, q.id === "plato" ? -Math.PI / 2 : q.z > 0 ? Math.PI : 0));
-brilla("cambiarse", marcoBrilla(plato.lugares.camerino, 1.5, 2.3, CAMERINO + 0.3, 1.2, -1.5));
+for (const q of PUERTAS) { // el filo va en la propia hoja: gira con la puerta
+  const h = plato.corredor.hoja(q.id);
+  brilla(q.id, h ? marcoBrilla(h.eje, 0.99, 2.3, 0.49, 0, -h.k * 0.05, h.k > 0 ? Math.PI : 0) : marcoBrilla(plato.lugares.pasillo, 1.46, 2.38, PASILLO + 9.22, 1.19, 0, -Math.PI / 2));
+}
+brilla("cambiarse", marcoBrilla(plato.lugares.camerino, 2.12, 2.42, CAMERINO + 0.32, 1.22, -1.92));
 const mozo = empleado(plato.lugares.camerino, "botones", 1.2, CAMERINO + 1.7, 0, -1.05);
 brilla("vestidor", contorno(mozo));
-brilla("recepcion", marcoBrilla(llegada.edificio.grupo, 2.7, 2.6, E + 5.4, 1.35, -1.9));
-brilla("ascensor", marcoBrilla(llegada.edificio.grupo, 2.1, 2.9, E + 1.12, 1.45, 0, Math.PI / 2));
+brilla("recepcion", casco(llegada.edificio.grupo, new THREE.BoxGeometry(2.7, 1.04, 0.66), E + 5.4, 0.52, -2.35, 0.07), casco(llegada.edificio.grupo, new THREE.BoxGeometry(2.9, 0.09, 0.84), E + 5.4, 1.08, -2.35, 0.07));
+brilla("ascensor", marcoBrilla(llegada.edificio.grupo, 2.08, 2.84, E + 1.07, 1.42, 0, Math.PI / 2));
 brilla("pelusa", contorno(llegada.edificio.lobby.pelusa));
 // lo que se puede hacer según dónde esté parada: solo aparece lo que tiene al lado
 function ofrecer() {
@@ -744,6 +749,19 @@ $("#cerrar").onclick = () => ($("#episodio").hidden = true);
 $("#bajar").onclick = () => { const a = document.createElement("a"); a.href = $("#revista canvas").toDataURL("image/png"); a.download = "22.10-portada.png"; a.click(); };
 $("#silencio").onclick = () => { const no = S.silenciar(); Habla.enmudecer(no); poner($("#silencio"), no ? "mudo" : "sonido", no ? "Activar el sonido" : "Silenciar"); if (voz) voz.muted = no; };
 
+/* ---------- el reflejo ---------- */
+const frenteDeElla = { position: new THREE.Vector3() }, normal = new THREE.Vector3(), enEspejo = new THREE.Vector3(), virtual = new THREE.Vector3();
+let antesDelEspejo = null;
+reflejo.antes = (espejo, ojo) => {
+  if (!libre || !paseando()) return;
+  antesDelEspejo = [ella.malla.visible, ella.malla.rotation.y];
+  espejo.getWorldPosition(enEspejo); espejo.getWorldDirection(normal); ojo.getWorldPosition(virtual);
+  virtual.addScaledVector(normal, -2 * normal.dot(virtual.clone().sub(enEspejo))); // el ojo, al otro lado del cristal
+  ella.malla.visible = true; ella.malla.rotation.y = Math.atan2(virtual.x - ella.raiz.position.x, virtual.z - ella.raiz.position.z);
+  ella.malla.updateMatrixWorld(true);
+};
+reflejo.despues = () => { if (!antesDelEspejo) return; [ella.malla.visible, ella.malla.rotation.y] = antesDelEspejo; antesDelEspejo = null; ella.malla.updateMatrixWorld(true); };
+
 /* ---------- bucle ---------- */
 let cadaPlano = 1;
 // de vez en cuando la luz falla un instante: el teatro es viejo
@@ -800,7 +818,11 @@ function avanzar(dt) {
   ella.raiz.scale.set(1 + golpe * 0.05, 1 - golpe * 0.07, 1);
   pisada.position.set(ella.raiz.position.x, ella.sentada ? 0.1 : lugar === "plato" ? 0.1 : 0.03, ella.raiz.position.z);
   dirigir(dt);
-  ella.animar(dt, camara);
+  if (libre && paseando()) { // su cuerpo mira hacia donde ella mira: eso es lo que devuelve el espejo
+    if (!ella.camina) ella.rumbo = yo.giro;
+    frenteDeElla.position.set(ella.raiz.position.x + Math.sin(ella.rumbo) * 2, 1.4 + mundo.suelo, ella.raiz.position.z + Math.cos(ella.rumbo) * 2);
+    ella.animar(dt, frenteDeElla);
+  } else ella.animar(dt, camara);
   camara.updateMatrixWorld(); globo.animar(dt); latir(tiempo); animarPedestal(dt); animarTelas(dt);
   if ((cadaPlano += dt) > 0.12 && lugar !== "vestibulo") { cadaPlano = 0; mapa.seguir(lugar, ella.raiz.position.x, ella.raiz.position.z); }
 }

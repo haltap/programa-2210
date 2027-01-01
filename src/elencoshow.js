@@ -8,7 +8,7 @@ import { icono } from "./iconos.js";
 import { fondoTeatro } from "./teatro.js";
 import { apertura } from "./apertura.js";
 
-const PALETAS = [["#d8a22c", "#16131f", "#b8361f"], ["#1f6f6a", "#efe6cc", "#d8a22c"], ["#b8361f", "#efe6cc", "#16131f"], ["#1d2250", "#e9dfc4", "#c9677a"], ["#e9dfc4", "#16131f", "#1f6f6a"]];
+const PALETAS = [["#d8a22c", "#1c1006", "#b8461c"], ["#1c5a40", "#efe6cc", "#d8a22c"], ["#a83a18", "#efe6cc", "#1c1006"], ["#3a2210", "#ffe0a0", "#c9701c"], ["#e9dfc4", "#1c1006", "#1c5a40"]];
 const lienzo = (w, h, f) => { const l = document.createElement("canvas"); l.width = w; l.height = h; f(l.getContext("2d")); return l; };
 const copia = (origen) => lienzo(origen.width, origen.height, (c) => c.drawImage(origen, 0, 0));
 // cada quien posa a su manera y sale a su manera

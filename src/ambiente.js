@@ -1,4 +1,5 @@
 // Detalles vivos: nubes, neblina, la calle mojada que refleja, salpicaduras y la pecera con sus cáusticas.
+import { camaron } from "./camaron.js";
 import * as THREE from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
 import { calidad } from "./espejo.js";
@@ -80,11 +81,8 @@ export function pecera(padre, x, y, z, ry, { caja, bola }) {
   lamina(1.24, 0.72, causticas(0x6ad8ff, 0.5), 0, 0, 0.02);
   for (let i = 0; i < 26; i++) bola(g, 0.02 + (i % 3) * 0.009, [0x8a7a6a, 0xb8a080, 0x6a8a8a][i % 3], -0.58 + i * 0.046, -0.34 + (i % 2) * 0.012, 0.1 + (i % 3) * 0.03, 0);
   for (let i = 0; i < 9; i++) caja(g, 0.022, 0.16 + (i % 3) * 0.08, 0.012, 0x2a8a5a, -0.5 + (i % 3) * 0.06 + (i > 5 ? 0.86 : i > 2 ? 0.2 : 0), -0.24 + (i % 3) * 0.035, 0.07).rotation.z = Math.sin(i) * 0.25;
-  const dibujo = document.createElement("canvas"); dibujo.width = 96; dibujo.height = 64;
-  const c = dibujo.getContext("2d"); c.strokeStyle = "#1a0c10"; c.lineWidth = 3; c.fillStyle = "#f08a64";
-  for (let i = 0; i < 6; i++) { c.beginPath(); c.ellipse(64 - i * 9, 28 + i * i * 0.8, 15 - i * 1.6, 13 - i * 1.4, i * 0.25, 0, 7); c.fill(); c.stroke(); }
-  c.fillStyle = "#fff"; c.beginPath(); c.arc(72, 22, 6, 0, 7); c.fill(); c.stroke(); c.fillStyle = "#1a0c10"; c.beginPath(); c.arc(74, 22, 2.5, 0, 7); c.fill();
-  c.beginPath(); c.moveTo(76, 16); c.quadraticCurveTo(60, 0, 20, 6); c.moveTo(78, 20); c.quadraticCurveTo(92, 2, 60, 2); c.stroke();
+  const dibujo = document.createElement("canvas"); dibujo.width = 192; dibujo.height = 128;
+  camaron(dibujo.getContext("2d"), 84, 78, 47, "#f08a64");
   const piel = new THREE.CanvasTexture(dibujo); piel.colorSpace = THREE.SRGBColorSpace;
   const nadan = [0, 1, 2].map((i) => lamina(0.24 - i * 0.04, 0.16 - i * 0.027, new THREE.MeshBasicMaterial({ map: piel, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide }), 0, 0, 0.07 + i * 0.05));
   const burbujas = [...Array(8)].map(() => lamina(0.022, 0.022, new THREE.MeshBasicMaterial({ color: 0xd8f4ff, transparent: true, opacity: 0.6 }), 0, 0, 0.2));

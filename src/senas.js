@@ -30,11 +30,11 @@ export function borde(mesh) {
   return m;
 }
 
-// marco de puerta o de mueble
+// filo de puerta o de mueble: solo el canto brilla, pegado a su borde, sin sobresalir
 export function marco(padre, w, h, x, y, z, ry = 0) {
   const mapa = textura(lienzo(Math.round(w * 160), Math.round(h * 160), (c, W, H) => {
-    c.strokeStyle = ORO; c.shadowColor = ORO; c.shadowBlur = 16; c.lineWidth = 7;
-    c.beginPath(); c.roundRect(14, 14, W - 28, H - 28, 16); c.stroke(); c.stroke();
+    c.strokeStyle = ORO; c.shadowColor = ORO; c.shadowBlur = 7; c.lineWidth = 4;
+    c.strokeRect(3, 3, W - 6, H - 6); c.strokeRect(3, 3, W - 6, H - 6);
   }));
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), brillante(mapa));
   m.position.set(x, y, z); m.rotation.y = ry; padre.add(m);

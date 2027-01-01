@@ -1,5 +1,5 @@
-// Muebles y utilería de las referencias: casilleros numerados, cielo pintado, escalera alfombrada,
-// taquillas del personal y los rincones del camerino. Mismo trazo y sombreado que todo lo demás.
+// Muebles y utilería de las referencias: casilleros numerados, tablero de avisos
+// y los rincones del camerino. Mismo trazo y sombreado que todo lo demás.
 import { pecera } from "./ambiente.js";
 import { crearTela } from "./tela.js";
 import { espejar } from "./espejo.js";
@@ -14,7 +14,7 @@ const lamina = (padre, w, h, mapa, x, y, z, rx = 0, ry = 0) => {
 const aro = (padre, r, t, col, x, y, z, ry = 0) => { const m = pieza(new THREE.TorusGeometry(r, t, 8, 24), toon(col), { x, y, z, borde: 0.008, padre }); m.rotation.y = ry; return m; };
 
 // casillero de correo: huecos numerados con llaves y cartas, y cajones debajo
-const casillas = () => lienzo(512, 480, (c) => {
+export const casillas = () => lienzo(512, 480, (c) => {
   c.fillStyle = "#5a2e18"; c.fillRect(0, 0, 512, 480);
   for (let f = 0; f < 5; f++) for (let i = 0; i < 6; i++) {
     const x = 14 + i * 81, y = 14 + f * 72, n = 101 + f * 100 + i;
@@ -25,26 +25,7 @@ const casillas = () => lienzo(512, 480, (c) => {
   }
   for (let i = 0; i < 3; i++) { c.fillStyle = "#6a3a1e"; c.fillRect(16 + i * 162, 386, 154, 80); c.strokeStyle = TINTA; c.lineWidth = 5; c.strokeRect(16 + i * 162, 386, 154, 80); c.fillStyle = "#e8c050"; c.fillRect(78 + i * 162, 420, 30, 10); }
 });
-const cieloPintado = () => lienzo(1024, 1024, (c) => {
-  c.fillStyle = "#1e4a52"; c.fillRect(0, 0, 1024, 1024);
-  for (let i = 0; i < 260; i++) { const x = (i * 397) % 1024, y = (i * 211) % 1024; c.fillStyle = i % 2 ? "#2e6a6e3a" : "#0c24303a"; c.beginPath(); c.ellipse(x, y, 30 + (i % 7) * 14, 10 + (i % 5) * 8, i, 0, 7); c.fill(); }
-  c.strokeStyle = "#0c202acc"; c.lineWidth = 2; for (let i = 0; i < 14; i++) { let x = (i * 281) % 1024, y = (i * 173) % 1024; c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 6; k++) { x += ((k * 47 + i * 13) % 40) - 18; y += ((k * 31 + i) % 34); c.lineTo(x, y); } c.stroke(); }
-  const medallon = (x, y, r) => { for (const [k, col] of [[1, "#c9a44c"], [0.78, "#6a3a1c"], [0.6, "#d8b45a"], [0.3, "#7a1c30"]]) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r * k, 0, 7); c.fill(); c.strokeStyle = TINTA; c.lineWidth = 3; c.stroke(); }
-    for (let i = 0; i < 12; i++) { const a = i * 0.5236; c.fillStyle = "#c9a44c"; c.beginPath(); c.ellipse(x + Math.cos(a) * r * 1.22, y + Math.sin(a) * r * 1.22, r * 0.18, r * 0.07, a, 0, 7); c.fill(); } };
-  medallon(512, 512, 110); for (const [x, y] of [[190, 190], [834, 190], [190, 834], [834, 834], [512, 130], [512, 894]]) medallon(x, y, 38);
-  c.strokeStyle = "#c9a44c"; c.lineWidth = 16; c.strokeRect(34, 34, 956, 956); c.lineWidth = 5; c.strokeRect(64, 64, 896, 896);
-});
-const sello = () => lienzo(256, 256, (c) => {
-  c.fillStyle = "#e9dfc4"; c.beginPath(); c.arc(128, 128, 122, 0, 7); c.fill(); c.strokeStyle = "#7a1c30"; c.lineWidth = 7; c.stroke(); c.lineWidth = 3; c.beginPath(); c.arc(128, 128, 104, 0, 7); c.stroke();
-  c.fillStyle = "#7a1c30"; c.textAlign = "center"; c.font = '700 30px "Special Elite", monospace'; c.fillText("GRAN TEATRO", 128, 70); c.font = '700 62px "Special Elite", monospace'; c.fillText("22.10", 128, 152);
-  c.font = '24px "Special Elite", monospace'; c.fillText("DESDE SIEMPRE", 128, 196);
-});
-const esfera = () => lienzo(256, 256, (c) => {
-  c.fillStyle = "#f0e6c8"; c.beginPath(); c.arc(128, 128, 124, 0, 7); c.fill(); c.strokeStyle = TINTA; c.lineWidth = 6; c.stroke();
-  c.fillStyle = TINTA; c.font = "700 30px Georgia, serif"; c.textAlign = "center"; c.textBaseline = "middle"; ["XII", "III", "VI", "IX"].forEach((n, i) => c.fillText(n, 128 + Math.sin(i * 1.5708) * 94, 128 - Math.cos(i * 1.5708) * 94));
-  const aguja = (a, l, g) => { c.lineWidth = g; c.beginPath(); c.moveTo(128, 128); c.lineTo(128 + Math.sin(a) * l, 128 - Math.cos(a) * l); c.stroke(); }; aguja(((10 + 10 / 60) / 12) * 6.283, 54, 9); aguja((10 / 60) * 6.283, 84, 5);
-});
-const avisos = () => lienzo(256, 192, (c) => {
+export const avisos = () => lienzo(256, 192, (c) => {
   c.fillStyle = "#8a5a30"; c.fillRect(0, 0, 256, 192);
   for (let i = 0; i < 500; i++) { c.fillStyle = i % 2 ? "#00000030" : "#ffd8a030"; c.fillRect((i * 97) % 256, (i * 53) % 192, 3, 3); }
   [["HOY 22:10", 14, 18, -0.07, "#f4ecdc"], ["SE BUSCA\npeluca", 132, 26, 0.06, "#f8d8a0"], ["NO alimentar\nal tramoya", 30, 106, 0.05, "#c8e0f0"], ["Llaves en\nrecepción", 140, 108, -0.08, "#f0c0c8"]].forEach(([t, x, y, a, col]) => {
@@ -52,43 +33,6 @@ const avisos = () => lienzo(256, 192, (c) => {
     c.fillStyle = TINTA; c.font = '700 17px "Caveat", cursive'; c.textAlign = "center"; t.split("\n").forEach((l, i) => c.fillText(l, 52, 32 + i * 20)); c.restore(); });
 });
 
-export function vestibuloExtra(g, fijo, E, Z, H, P2, PASOS) {
-  const RX = E + 5.4, RZ = -2.35;
-  { const cielo = cieloPintado(); lamina(g, 8.8, Z + 2.5, cielo, E + 5.45, H - 0.012, (Z - 2.9) / 2, Math.PI / 2); lamina(g, 5.55, Z - 2.9, cielo, E + 7.075, H - 0.012, -(Z + 2.5) / 2, Math.PI / 2); }
-  // casillero numerado, reloj y tablero de avisos junto a recepción
-  const cx = RX + 2.15;
-  caja(fijo, 1.3, 1.34, 0.14, NOGAL, cx, 1.46, -3.74, 0.016); lamina(g, 1.2, 1.12, casillas(), cx, 1.5, -3.665);
-  caja(fijo, 1.4, 0.07, 0.24, ORO, cx, 2.15, -3.72, 0.008);
-  aro(fijo, 0.25, 0.035, ORO, cx, 2.52, -3.64); lamina(g, 0.48, 0.48, esfera(), cx, 2.52, -3.66).material = new THREE.MeshBasicMaterial({ map: esfera(), transparent: true, color: 0xe8e0d8 });
-  caja(fijo, 0.9, 0.7, 0.05, NOGAL, E + 1.9, 1.95, -Z + 0.07, 0.012); lamina(g, 0.8, 0.6, avisos(), E + 1.9, 1.95, -Z + 0.105);
-  const s = new THREE.Mesh(new THREE.CircleGeometry(0.27, 32), new THREE.MeshBasicMaterial({ map: sello(), color: 0xe0d8d0 })); s.position.set(RX, 0.56, RZ + 0.385); g.add(s);
-  aro(fijo, 0.28, 0.022, ORO, RX, 0.56, RZ + 0.38);
-  // alfombra roja que sube por la escalera y volutas de hierro bajo el pasamanos
-  for (let i = 0; i < PASOS; i++) { const x = E + 6.4 - i * 0.245, y = (i + 1) * (P2 / PASOS);
-    caja(fijo, 0.285, 0.022, 0.78, 0x9a1c34, x, y + 0.056, -4.95, 0); for (const d of [-0.34, 0.34]) caja(fijo, 0.29, 0.006, 0.035, ORO, x, y + 0.07, -4.95 + d, 0);
-    tubo(fijo, 0.012, 0.012, 1.0, HIERRO, x, y + 0.5, -4.4, 0);
-    if (i % 2 === 0) { aro(fijo, 0.085, 0.012, HIERRO, x - 0.11, y + 0.62, -4.4); aro(fijo, 0.05, 0.01, ORO, x - 0.11, y + 0.62, -4.4); } }
-  // librero con lomos, al fondo de la sala
-  const bx = E + 2.5, bz = Z - 0.24;
-  caja(fijo, 1.5, 1.6, 0.34, NOGAL, bx, 0.8, bz, 0.018); caja(fijo, 1.62, 0.08, 0.42, ORO, bx, 1.63, bz, 0.01);
-  for (const y of [0.16, 0.62, 1.08]) { caja(fijo, 1.38, 0.04, 0.06, ORO, bx, y, bz - 0.19, 0);
-    for (let x = -0.66, i = 0; x < 0.62; i++) { const w = 0.055 + ((i * 7) % 4) * 0.018, h = 0.27 + ((i * 5) % 4) * 0.035; caja(fijo, w, h, 0.05, [0x7a1c30, 0x1e4a3a, 0x2a3a6a, 0x8a6a24, 0x5a2a5a][(i + Math.round(y * 5)) % 5], bx + x + w / 2, y + h / 2 + 0.02, bz - 0.18, 0.006); x += w + 0.012; } }
-  tubo(fijo, 0.1, 0.07, 0.26, 0x2c4a7a, bx - 0.4, 1.8, bz, 0.01); bola(fijo, 0.12, ORO, bx + 0.4, 1.79, bz, 0.01);
-}
-
-// piso de producción: taquillas, banca, repisas con repuestos y cajas
-export function personalExtra(g, fijo, E, Y) {
-  for (let i = 0; i < 5; i++) { const x = E + 4.45 + i * 0.44, col = [0x3a6a70, 0x7a3a44, 0x6a6a44][i % 3];
-    caja(fijo, 0.42, 1.9, 0.34, col, x, Y + 0.97, 2.5, 0.014);
-    for (let k = 0; k < 4; k++) caja(fijo, 0.22, 0.018, 0.012, HIERRO, x, Y + 1.62 + k * 0.05, 2.325, 0);
-    bola(fijo, 0.025, ORO, x + 0.13, Y + 1.05, 2.32, 0.005); caja(fijo, 0.14, 0.09, 0.012, 0xe9dfc4, x, Y + 1.4, 2.325, 0.004); }
-  caja(fijo, 1.5, 0.07, 0.34, 0x8a5a30, E + 5.3, Y + 0.46, 1.95, 0.012); for (const d of [-0.65, 0.65]) caja(fijo, 0.08, 0.44, 0.3, HIERRO, E + 5.3 + d, Y + 0.22, 1.95, 0.008);
-  for (const y of [0.35, 0.95, 1.55]) { caja(fijo, 1.7, 0.05, 0.36, NOGAL, E + 5.5, Y + y, -2.48, 0.01);
-    for (let i = 0; i < 4; i++) { const x = E + 4.85 + i * 0.43, h = 0.22 + ((i + Math.round(y * 2)) % 3) * 0.08; caja(fijo, 0.34, h, 0.28, [0x8a6a44, 0x7a5a38, 0x5a6a70][(i + Math.round(y)) % 3], x, Y + y + h / 2 + 0.03, -2.48, 0.01); caja(fijo, 0.18, 0.07, 0.012, 0xe9dfc4, x, Y + y + h / 2, -2.33, 0); } }
-  for (const x of [4.65, 6.35]) caja(fijo, 0.05, 1.9, 0.36, HIERRO, E + x, Y + 0.95, -2.48, 0.008);
-}
-
-// los rincones del camerino de la invitada: peluca, gramófono, espejo ovalado con apliques
 export function suyoExtra(g, X) {
   pecera(g, X - 4.08, 1.7, 2.1, Math.PI / 2, { caja, bola });
   const paño = lienzo(128, 256, (c) => { c.fillStyle = "#7a1e46"; c.fillRect(0, 0, 128, 256); for (let x = 0; x < 128; x += 24) { const k = c.createLinearGradient(x, 0, x + 24, 0); k.addColorStop(0, "#00000080"); k.addColorStop(0.5, "#ff9ac040"); k.addColorStop(1, "#00000080"); c.fillStyle = k; c.fillRect(x, 0, 24, 256); } c.fillStyle = "#c9a44c"; c.fillRect(0, 238, 128, 8); });

@@ -108,7 +108,7 @@ export function posar(nombre, t = 0, { sentada = false, camina = false, seria = 
   }
   if (nombre === "salto") {
     const k = abs(s(t * 5));
-    p.dy = -k * 92; p.pies = [[218, 722 - k * 130], [294, 722 - k * 130]];
+    p.dy = -k * 30; p.pies = [[218, 722 - k * 130], [294, 722 - k * 130]]; // encoge las piernas sin salirse del lienzo
     p.manos = [[140, 130 + (1 - k) * 150], [372, 130 + (1 - k) * 150]]; p.codos = [[128, 250 + (1 - k) * 60], [384, 250 + (1 - k) * 60]];
   }
   if (nombre === "paz") { p.manos[1] = [340, 190]; p.codos[1] = [380, 300]; p.v = true; p.cabeza = 0.11; p.lado = 6; }
