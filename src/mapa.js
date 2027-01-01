@@ -55,7 +55,7 @@ ${T(66, 62, "22.10", "t")}${T(66, 80, "3.er piso", "c")}
 const enBaja = (x, z) => [450 + z * 40, 62 + (x - E - 0.92) * 42];
 const NOMBRES = {
   1: [["Ascensor", E + 1.5, 0], ["Recepción", E + 5.3, -2.35], ["Lectura", E + 5.2, -5.7], ["Sala", E + 5.5, 3.7], ["Chimenea", E + 8.9, 5.9], ["Piano", E + 2.2, 7.9], ["Escalera", E + 3.4, -8.25], ["Entrada", E + 9.5, 0]],
-  2: [["Ascensor", E + 1.5, 0], ["Vestuario", E + 9.3, -3.2], ["Sala de ensayo", E + 9.3, 0], ["Utilería", E + 9.3, 3.2], ["Maquillaje", E + 3.6, 7.4], ["Descanso", E + 6.9, 5], ["Percheros", E + 6.9, -5.8], ["Escalera", E + 3.4, -8.25]],
+  2: [["Ascensor", E + 1.5, 0], ["Vestuario", E + 8.9, -5.2], ["Maquillaje", E + 3.6, 7.4], ["Descanso", E + 6.9, 5], ["Percheros", E + 6.9, -5.8], ["Escalera", E + 3.4, -8.25], ["Balcón", E + 9.9, 0], ["Ensayo", E + 5.6, -3.4], ["Utilería", E + 5.4, 3.1]],
 };
 function planta(n) {
   const muebles = OBSTACULOS[n === 1 ? "abajo" : "arriba"].map(([x0, x1, z0, z1]) => { const [a, b] = enBaja(x0, z0), [c, d] = enBaja(x1, z1); return R(Math.round(a), Math.round(b), Math.round(c - a), Math.round(d - b), "lleno", 4); }).join("");

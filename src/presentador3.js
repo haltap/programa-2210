@@ -8,6 +8,11 @@ export const NUEVOS = [
   { nombre: "Madame Terciopelo", nuevo: "diva", cejaY: 196, ojos: [214, 298, 232], boca: [256, 286], iris: "#8af0c0" },
   { nombre: "El Señor Pantalla", nuevo: "tele", cejaY: 166, ojos: [200, 300, 208], boca: [250, 268], iris: "#b8ffd8" },
   { nombre: "El Cuervo Cronista", nuevo: "cuervo", cejaY: 168, ojos: [214, 300, 208], boca: [256, 300], iris: "#ffc040" },
+  // humanos, con la misma pluma que todo lo demás
+  { nombre: "Don Aurelio, el veterano", nuevo: "humano", cejaY: 178, ojos: [218, 294, 206], boca: [256, 280], iris: "#6a90b0", piel: "#e0b090", pelo: "#c8c4d0", traje: "#1c2442", solapa: "#0f1430", lazo: "#a82838", corte: "entradas", bigote: true },
+  { nombre: "Renata Noche", nuevo: "humano", cejaY: 180, ojos: [220, 292, 208], boca: [256, 276], iris: "#4a8a6a", piel: "#c88c68", pelo: "#1c1420", traje: "#8a1c48", solapa: "#5a0c30", lazo: "#f0d070", corte: "ondas", labios: "#a81838" },
+  { nombre: "Teo Insomnio", nuevo: "humano", cejaY: 180, ojos: [218, 294, 208], boca: [256, 280], iris: "#7a5a30", piel: "#b07850", pelo: "#3a2018", traje: "#1e4a48", solapa: "#0e2c2c", lazo: "#e0a030", corte: "rizado", gafas: true },
+  { nombre: "La Señorita Vera", nuevo: "humano", cejaY: 182, ojos: [220, 292, 210], boca: [256, 276], iris: "#5a4aa0", piel: "#f0c8a8", pelo: "#a8441c", traje: "#3a2460", solapa: "#24123e", lazo: "#60d0c0", corte: "recogido", labios: "#c03858" },
 ];
 
 export function dibujarNuevo(c, D, cara, pose, t, cuadro, parpadeo, mira) {
@@ -70,6 +75,25 @@ export function dibujarNuevo(c, D, cara, pose, t, cuadro, parpadeo, mira) {
     for (let i = 0; i < 6; i++) linea([[362, 250 + i * 12], [402, 248 + i * 12]], 5, T, 0.5);
     for (const k of [-1, 1]) linea([[231 + k * 40, 262], [231 + k * 96, 250]], 2, "#6affc0", 1, 0.6);
     pajarita("#b82840");
+  } else if (X === "humano") {
+    const K = D.corte, sombraPiel = "#6a2a2a";
+    if (K === "ondas") forma([[256, 78], [332, 96], [372, 164], [362, 228], [396, 288], [364, 300], [388, 366], [330, 348], [318, 300], [194, 300], [182, 348], [124, 366], [148, 300], [116, 288], [150, 228], [140, 164], [180, 96]], D.pelo);
+    if (K === "recogido") forma([[256, 34], [300, 40], [320, 74], [304, 104], [208, 104], [192, 74], [212, 40]], D.pelo);
+    traje(D.traje, "#f4ecdc", D.solapa);
+    forma([[228, 298], [284, 298], [290, 356], [256, 380], [222, 356]], D.piel, { sombra: 0.7, grosor: 3 }); // cuello
+    par([[168, 196], [146, 186], [140, 218], [152, 246], [174, 242]], D.piel, { sombra: 0.6, grosor: 3 });
+    forma([[256, 100], [312, 110], [344, 156], [346, 220], [330, 270], [292, 318], [256, 330], [220, 318], [182, 270], [166, 220], [168, 156], [200, 110]], D.piel);
+    linea([[260, 214], [268, 244], [250, 256], [238, 250]], 4, T, 0.8); linea([[200, 264], [214, 288]], 3, sombraPiel, 1, 0.6); linea([[312, 264], [298, 288]], 3, sombraPiel, 1, 0.6);
+    for (const k of [-1, 1]) for (let i = 0; i < 6; i++) linea([[256 + k * (80 - i * 4), 240 + i * 7], [256 + k * (66 - i * 4), 252 + i * 7]], 2, sombraPiel, 0.5, 0.55);
+    if (K === "entradas") { par([[170, 210], [160, 140], [198, 96], [240, 100], [204, 124], [190, 170], [188, 214]], D.pelo); forma([[226, 106], [256, 84], [300, 100], [270, 104], [284, 118], [246, 106]], D.pelo, { sombra: 0.5, grosor: 3 });
+      linea([[206, 150], [250, 142], [304, 150]], 2.5, sombraPiel, 1, 0.5); }
+    if (K === "ondas") forma([[164, 210], [160, 130], [214, 86], [300, 88], [352, 130], [350, 212], [326, 156], [290, 140], [300, 166], [250, 128], [206, 156], [184, 176]], D.pelo);
+    if (K === "rizado") { const mata = [[160, 210], [140, 180], [162, 162], [140, 130], [176, 124], [168, 90], [210, 100], [220, 62], [254, 88], [290, 58], [300, 96], [346, 84], [334, 122], [374, 134], [348, 162], [374, 188], [350, 210], [332, 152], [292, 140], [256, 150], [214, 138], [182, 158]];
+      forma(mata, D.pelo); for (let i = 0; i < 70; i++) { const x = 168 + ((i * 41) % 178), y = 78 + ((i * 29) % 70); linea([[x, y], [x + 8, y - 6], [x + 13, y + 3]], 2.4, "#8a5a40", 1.5, 0.7); } }
+    if (K === "recogido") forma([[166, 216], [158, 140], [200, 92], [268, 80], [332, 108], [354, 170], [346, 220], [326, 156], [268, 118], [214, 136], [184, 176]], D.pelo);
+    for (let i = 0; i < 22; i++) { const a = 3.5 + (i / 22) * 2.4; linea([[256 + Math.cos(a) * 88, 190 + Math.sin(a) * 94], [256 + Math.cos(a + 0.16) * 70, 190 + Math.sin(a + 0.16) * 78]], 2, "#ffffff", 1, 0.28); }
+    pajarita(D.lazo);
+    if (D.labios) for (const k of [-1, 1]) { punto(256 + k * 98, 250, 7, D.lazo); linea([[256 + k * 98, 250], [256 + k * 100, 268]], 3, D.lazo, 0.5); }
   } else {
     traje("#16202a", "#c8c0d0", "#2c3a4a");
     for (const k of [-1, 1]) for (let i = 0; i < 5; i++) forma([[256 + k * (60 + i * 16), 336 + i * 8], [256 + k * (150 + i * 14), 372 + i * 26], [256 + k * (64 + i * 14), 392 + i * 14]], i % 2 ? "#1a1626" : "#262038", { sombra: 0.6, grosor: 2.5 }); // gola de plumas
@@ -84,15 +108,18 @@ export function dibujarNuevo(c, D, cara, pose, t, cuadro, parpadeo, mira) {
   }
 
   /* ojos, cejas y boca: comparten las expresiones del programa */
-  const [xi, xd, y] = D.ojos, grande = cara.abre ?? 1;
+  const [xi, xd, y] = D.ojos, grande = cara.abre ?? 1, humano = X === "humano";
   [xi, xd].forEach((x, i) => {
     const cierra = parpadeo || cara.ojos === "arco" || (cara.guino && i);
     if (cierra) linea([[x - 22, y + 4], [x, y - 12], [x + 22, y + 4]], 7, X === "tele" ? "#b8ffd8" : T, 1);
     else {
       const blanco = X === "tele" ? "#b8ffd8" : X === "camaron" ? "#fff8ee" : "#fff4e0";
-      forma(ovalo(x, y, 24 * grande, 27 * grande), blanco, { sombra: 0, grosor: 4 });
+      if (humano) forma([[x - 25, y + 2], [x - 10, y - 13 * grande], [x + 12, y - 12 * grande], [x + 25, y], [x + 10, y + 13 * grande], [x - 12, y + 12 * grande]], blanco, { sombra: 0, grosor: 4 });
+      else forma(ovalo(x, y, 24 * grande, 27 * grande), blanco, { sombra: 0, grosor: 4 });
       const px = x + mira * 8 + (cara.mirada?.[0] ?? 0), py = y + 2 + (cara.mirada?.[1] ?? 0);
-      punto(px, py, 13, X === "tele" ? "#1a6a4a" : D.iris); punto(px, py, X === "diva" ? 6 : 8, T); punto(px - 5, py - 7, 4.5, "#ffffff");
+      punto(px, py, humano ? 10 : 13, X === "tele" ? "#1a6a4a" : D.iris); punto(px, py, X === "diva" || humano ? 5 : 8, T); punto(px - 4, py - (humano ? 5 : 7), humano ? 3 : 4.5, "#ffffff");
+      if (humano) { linea([[x - 26, y + 1], [x - 10, y - 14], [x + 12, y - 13], [x + 27, y - 1]], 6, T, 0.5); linea([[x - 18, y + 22], [x + 16, y + 22]], 2, "#6a2a2a", 1, 0.45); }
+      if (D.gafas) { linea([[x - 34, y - 22], [x + 34, y - 22], [x + 30, y + 24], [x - 30, y + 24], [x - 34, y - 22]], 6, "#1c1420", 0.5); linea([[x - 20, y + 12], [x - 4, y - 14]], 4, "#ffffff", 0.5, 0.35); }
       const p = cara.parpado ?? (X === "diva" ? 0.28 : 0);
       if (p) forma([[x - 27, y - 30], [x + 27, y - 30], [x + 25, y - 27 + p * 52], [x, y - 22 + p * 56], [x - 25, y - 27 + p * 52]], X === "diva" ? "#9a5aa0" : X === "tele" ? "#123028" : X === "camaron" ? "#d8502c" : "#3a3258", { sombra: 0, grosor: 3 });
       if (X === "diva") for (let k = 0; k < 4; k++) linea([[x + (i ? 1 : -1) * (6 + k * 6), y - 27 + k * 4 + p * 30], [x + (i ? 1 : -1) * (14 + k * 10), y - 42 + k * 5 + p * 30]], 4, T, 0.5);
@@ -100,12 +127,15 @@ export function dibujarNuevo(c, D, cara, pose, t, cuadro, parpadeo, mira) {
     const [dy, giro] = cara.cejas?.[i] ?? [0, 0], cy = D.cejaY + dy * 0.7, k = i ? -1 : 1;
     linea([[x - 24, cy + giro * k * 0.7], [x, cy - 6], [x + 24, cy - giro * k * 0.7]], X === "diva" ? 6 : 10, X === "tele" ? "#6affc0" : T, 1);
   });
+  if (D.gafas) linea([[xi + 34, y - 12], [xd - 34, y - 12]], 6, "#1c1420", 0.5);
   if (X !== "cuervo") {
     const [bx, by] = D.boca, tinta = X === "tele" ? "#b8ffd8" : T;
     if (abre > 0.15) { forma(ovalo(bx, by + 8, 30, 6 + abre * 22), X === "tele" ? "#b8ffd8" : "#3a0a14", { sombra: 0, grosor: 4 }); linea([[bx - 16, by + 14 + abre * 14], [bx, by + 10 + abre * 18], [bx + 16, by + 14 + abre * 14]], 6, "#e06078", 1); }
     else if (cara.boca === "o") forma(ovalo(bx, by + 8, 11, 13), "#3a0a14", { sombra: 0, grosor: 4 });
     else if (cara.boca === "zigzag") linea([[bx - 34, by + 10], [bx - 18, by + 2], [bx, by + 12], [bx + 18, by + 2], [bx + 34, by + 10]], 5, tinta, 0.5);
     else linea([[bx - 36, by + (cara.boca === "ladeada" ? 14 : 0)], [bx - 14, by + 14], [bx + 14, by + 14], [bx + 36, by - (cara.boca === "ladeada" ? 6 : 0)]], 6, tinta, 1);
+    if (D.bigote) for (const k of [-1, 1]) forma([[bx, by - 12], [bx + k * 30, by - 16], [bx + k * 62, by + 8], [bx + k * 30, by - 2], [bx, by - 1]], D.pelo, { sombra: 0.4, grosor: 3 });
+    if (D.labios && abre <= 0.15) forma([[bx - 28, by + 8], [bx - 8, by - 1], [bx, by + 4], [bx + 8, by - 1], [bx + 28, by + 8], [bx, by + 24]], D.labios, { sombra: 0.4, grosor: 2.5 });
     if (X === "diva" && abre <= 0.15) forma([[bx - 26, by + 8], [bx, by + 2], [bx + 26, by + 8], [bx, by + 24]], "#b81c48", { sombra: 0.3, grosor: 2 });
   }
   if (cara.sudor) forma([[398, 150], [412, 180], [398, 196], [386, 178]], "#a8d8ff", { sombra: 0.2, grosor: 2 });

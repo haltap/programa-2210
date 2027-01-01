@@ -44,7 +44,8 @@ export function crearMundo({ plato, alas, llegada, S, pedirLlave }) {
   const CUARTOS = { camerino, ...Object.fromEntries(Object.keys(alas.salas).map((id) => [id, artista(id)])) };
   const grupoDe = (id) => (id === "camerino" ? plato.lugares.camerino : alas.salas[id].grupo);
 
-  let sala = null, mano = 0, nivel = "bajo", suelo = 0, piso = 1, abierta = 1, viaje = null, frontal = 0;
+  let sala = null, mano = 0, nivel = "bajo", suelo = 0, piso = 1, abierta = 1, viaje = null, frontal = 0, balcon = 0;
+  let llamada = null, espera = 0; // el ascensor solo viene si lo llaman
 
   /* ---------- colocar el cuarto justo detrás de su puerta ---------- */
   const puertaDe = (id) => PUERTAS.find((p) => p.id === id);
@@ -98,6 +99,8 @@ export function crearMundo({ plato, alas, llegada, S, pedirLlave }) {
         ascensor(2);
         // todo el piso menos el hueco de la escalera
         pisos.push(caja(E + 1.05, E + 9.7, ESC.z1 + 0.05, Z - 0.3), caja(E + 1.05, E + 9.7, -Z + 0.3, ESC.z0 - 0.05), caja(E + 6.6, E + 9.7, ESC.z0 - 0.05, ESC.z1 + 0.05), caja(E + 1.05, E + 1.8, ESC.z0 - 0.05, ESC.z1 + 0.05));
+        if (balcon > 0.6) pisos.push(caja(E + 9.5, E + 10.5, -0.82, 0.82));
+        pisos.push(caja(E + 10.25, E + 11.65, -2.05, 2.05));
         estorbos.push(...OBSTACULOS.arriba);
       }
     } else if (lugar === "pasillo") {
@@ -151,6 +154,10 @@ export function crearMundo({ plato, alas, llegada, S, pedirLlave }) {
       const antes = frontal; frontal += ((cerca ? 1 : 0) - frontal) * Math.min(1, dt * 2.6);
       if (antes < 0.08 && frontal >= 0.08) S.puerta();
       edificio.puertas.abrir(suave(frontal));
+      const junto = nivel === "alto" && Math.abs(p.z) < 1.8 && p.x > E + 8.3 && p.x < E + 11.6;
+      const b0 = balcon; balcon += ((junto ? 1 : 0) - balcon) * Math.min(1, dt * 2.6);
+      if (b0 < 0.08 && balcon >= 0.08) S.puerta();
+      edificio.lobby.balcon?.(suave(balcon));
     } else if (!viaje) suelo = 0;
     // las puertas de los camerinos: se abre la que tiene delante
     if (lugar === "pasillo") {
@@ -175,8 +182,15 @@ export function crearMundo({ plato, alas, llegada, S, pedirLlave }) {
     const X = p1 === 3 ? CAJA3 : E;
     const dentro = p1 && enCabina(p.x, p.z, p1);
     const cerca = p1 && Math.hypot(p.x - (X + 1.1), p.z) < 2.1;
-    if (cerca && piso !== p1 && !dentro) { piso = p1; abierta = 0; cabina.grupo.position.set(X, p1 === 2 ? P2 : 0, 0); cabina.marcar(p1); }
-    const quiere = (cerca && piso === p1) || dentro ? 1 : 0;
+    if (llamada) { // viene de camino: se cierra donde esté y aparece en la planta que llamó
+      llamada.t += dt; abierta = Math.max(0, abierta - dt / 0.8); cabina.abrir(suave(abierta));
+      const llega = llamada.t >= llamada.dura;
+      if (!llega) { if (abierta === 0) cabina.marcar(piso, llamada.a > piso ? "▲" : "▼"); return; }
+      piso = llamada.a; llamada = null; espera = 9;
+      cabina.grupo.position.set(piso === 3 ? CAJA3 : E, piso === 2 ? P2 : 0, 0); cabina.marcar(piso); S.cortinilla();
+    }
+    if (dentro) espera = 4; else if (espera > 0 && !cerca) espera = Math.max(0, espera - dt);
+    const quiere = piso === p1 && (dentro || espera > 0) ? 1 : 0;
     const antes = abierta;
     abierta = recorta(abierta + (quiere ? dt : -dt) / 0.9, 0, 1);
     if (antes === 0 && abierta > 0) S.reja();
@@ -192,6 +206,19 @@ export function crearMundo({ plato, alas, llegada, S, pedirLlave }) {
     return true;
   }
   const alturaDe = (n) => (n === 2 ? P2 : 0);
+  const plantaDe = (lugar) => (lugar === "pasillo" ? 3 : lugar === "vestibulo" ? (nivel === "alto" ? 2 : nivel === "bajo" ? 1 : 0) : 0);
+  // ¿está delante de unas puertas cerradas?
+  function puedeLlamar(lugar, p) {
+    const n = plantaDe(lugar), X = n === 3 ? CAJA3 : E;
+    return !!n && !viaje && !llamada && !enCabina(p.x, p.z, n) && Math.hypot(p.x - (X + 1.15), p.z - 0.5) < 1.9 && !(piso === n && abierta > 0.3);
+  }
+  function llamar(lugar) {
+    const n = plantaDe(lugar);
+    if (!n || viaje || llamada) return false;
+    S.paso();
+    if (n === piso) espera = 9; else llamada = { a: n, t: 0, dura: 1.6 + Math.abs(n - piso) * 1.4 };
+    return true;
+  }
   // devuelve el cambio de lugar si el viaje cruza entre el edificio y el pasillo
   function viajar(dt, p) {
     if (!viaje) return null;
@@ -212,7 +239,7 @@ export function crearMundo({ plato, alas, llegada, S, pedirLlave }) {
     cabina.marcar(k > 0 && k < 1 ? Math.round(v.de + (v.a - v.de) * k) : marca, k > 0 && k < 1 ? (v.a > v.de ? "▲" : "▼") : "");
     suelo = y;
     if (abre >= 0.9) {
-      piso = v.a; nivel = piso === 2 ? "alto" : "bajo"; viaje = null; abierta = 1; suelo = alturaDe(piso);
+      piso = v.a; nivel = piso === 2 ? "alto" : "bajo"; viaje = null; abierta = 1; espera = 4; suelo = alturaDe(piso);
       cabina.grupo.position.set(piso === 3 ? CAJA3 : E, suelo, 0); cabina.marcar(piso); S.cortinilla();
     }
     return cambio;
@@ -220,13 +247,15 @@ export function crearMundo({ plato, alas, llegada, S, pedirLlave }) {
 
   // como queda todo cuando ella entra por primera vez al teatro
   function alLlegar() {
-    nivel = "bajo"; suelo = 0; piso = 1; abierta = 1; viaje = null; frontal = 0; mano = 0;
+    nivel = "bajo"; suelo = 0; piso = 1; abierta = 1; viaje = null; frontal = 0; mano = 0; llamada = null; espera = 12;
     cabina.grupo.position.set(E, 0, 0); cabina.abrir(1); cabina.marcar(1);
   }
-  function enPiso3() { piso = 3; nivel = "bajo"; suelo = 0; viaje = null; abierta = 0; cabina.grupo.position.set(CAJA3, 0, 0); cabina.abrir(0); cabina.marcar(3); }
+  function enPiso3() { piso = 3; nivel = "bajo"; suelo = 0; viaje = null; llamada = null; espera = 0; abierta = 0; cabina.grupo.position.set(CAJA3, 0, 0); cabina.abrir(0); cabina.marcar(3); }
 
   return {
-    mover, paso, viajar, ir, colocar, reponer, alLlegar, enPiso3, aMundo, aLocal,
+    mover, paso, viajar, ir, llamar, puedeLlamar,
+    get llamando() { return llamada?.a ?? null; },
+    colocar, reponer, alLlegar, enPiso3, aMundo, aLocal,
     entrarEn(id) { colocar(id); mano = 1; },
     get suelo() { return suelo; }, get sala() { return sala; }, get piso() { return piso; }, get viajando() { return !!viaje; },
     get nivel() { return nivel; }, get rumboDeSala() { return sala ? grupoDe(sala).rotation.y : 0; },

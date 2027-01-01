@@ -3,6 +3,8 @@ import * as THREE from "three";
 import { toon, brillo, pieza, caja, bola, tubo, lienzo, tapiz, tablas } from "./tinta.js";
 import { halo, sombra, charco, polvo } from "./efectos.js";
 import { colgarCartel } from "./posters.js";
+import { espejar } from "./espejo.js";
+import { pegarNotas } from "./notas.js";
 import { empleado } from "./personal.js";
 import { platica } from "./senas.js";
 import { fusionar } from "./fusionar.js";
@@ -146,9 +148,11 @@ export function crearPasillo(grupo, X, animables) {
   colgarCartel(grupo, 17, 0.56, X + 6.6, 1.95, -1.58, 0);
   for (const [dx, k] of [[-0.6, 1], [4.6, -1]]) {
     caja(fijo, 0.62, 1.1, 0.04, ORO, X + dx, 1.85, k * 1.6, 0.01);
-    pega(0.52, 1.0, new THREE.MeshBasicMaterial({ color: 0x3a3a6a }), X + dx, 1.85, k * 1.575, k > 0 ? Math.PI : 0);
+    espejar(pega(0.52, 1.0, new THREE.MeshBasicMaterial({ color: 0xb8a8d0 }), X + dx, 1.85, k * 1.575, k > 0 ? Math.PI : 0));
     halo(grupo, X + dx, 2.5, k * 1.45, 0.7, 0xffd890, 0.4);
   }
+
+  pegarNotas(grupo, 17, [[X - 7.35, 1.55, -1.575, 0], [X - 4.7, 1.38, 1.575, Math.PI], [X + 0.35, 1.72, -1.575, 0], [X + 3.25, 1.34, 1.575, Math.PI], [X + 5.9, 1.62, -1.575, 0]]);
 
   /* portales entre tramo y tramo */
   for (const dx of [-6.05, -0.1, 4.75]) {

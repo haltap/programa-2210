@@ -80,6 +80,25 @@ export function murmullo(fuerza) {
   rumor.gain.setTargetAtTime(fuerza * 0.5, ctx.currentTime, 0.4);
 }
 
+// música de ascensor: bossa suave de vibráfono, en bucle mientras ella va dentro
+let hilo = null;
+const BOSSA = [[262, 330, 392, 494], [220, 262, 330, 392], [294, 349, 440, 523], [196, 247, 349, 440]];
+export function musicaAscensor(si) {
+  if (!ctx || si === !!hilo) return;
+  if (!si) { clearInterval(hilo.reloj); hilo.bus.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.5); const b = hilo.bus; setTimeout(() => b.disconnect(), 700); hilo = null; return; }
+  const bus = ctx.createGain(); bus.gain.value = 0.9; bus.connect(salida);
+  let c = 0;
+  const compas = () => {
+    const real = salida; salida = bus;
+    const a = BOSSA[c++ % BOSSA.length];
+    for (const [t, f] of [[0, a[0] / 2], [0.75, a[2] / 2], [1.2, a[0] / 2]]) nota(f, t, 0.45, 0.07, "sine");
+    for (const t of [0.3, 0.9, 1.5]) for (const f of a.slice(1)) nota(f, t, 0.35, 0.022, "triangle");
+    [a[3] * 2, a[2] * 2, a[1] * 2].forEach((f, i) => nota(f, 0.15 + i * 0.55, 0.8, 0.035, "sine"));
+    for (let i = 0; i < 8; i++) soplo(i * 0.24, 0.04, 6500, i % 2 ? 0.05 : 0.025);
+    salida = real;
+  };
+  compas(); hilo = { bus, reloj: setInterval(compas, 1920) };
+}
 // música de cada entrada, hecha nota por nota
 let sonando = [];
 export function callar() { sonando.forEach((g) => g.disconnect()); sonando = []; }

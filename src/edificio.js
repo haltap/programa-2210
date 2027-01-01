@@ -1,6 +1,7 @@
 // El edificio del 22.10 en corte: la calle, el vestíbulo, el ascensor de jaula y el segundo piso.
 // El tercero es el de siempre (pasillo, camerinos y plató): el ascensor llega directo a su pasillo.
 import { espejar, cristal } from "./espejo.js";
+import { descansillo } from "./ascensor.js";
 import * as THREE from "three";
 import { toon, brillo, pieza, caja, bola, tubo, lienzo, tapiz, tablas } from "./tinta.js";
 import { halo, sombra, charco, reflector } from "./efectos.js";
@@ -64,7 +65,7 @@ function calle(g, fijo, vivos) {
 
   // fachada de piedra y ladrillo, con pilastras, molduras y relieves
   for (const k of [-1, 1]) { plano(g, 6, 3.5, piedra("#6a6488", "#221e34", 6, 3.5), F, 1.75, k * 4.05, Math.PI / 2); muro(g, 6, 7.5, "#3a3470", F, 7.25, k * 4.05, Math.PI / 2); }
-  muro(g, 2.1, 7.9, "#3a3470", F, 7.05, 0, Math.PI / 2);
+  muro(g, 2.1, P2 - 3.1, "#3a3470", F, (P2 + 3.1) / 2, 0, Math.PI / 2); muro(g, 2.1, 11 - P2 - 2.6, "#3a3470", F, (11 + P2 + 2.6) / 2, 0, Math.PI / 2); // queda libre la puerta del balcón
   for (const k of [-1, 1]) muro(g, Z - 6.9, 11, "#3a3470", F + 0.005, 5.5, k * (6.9 + (Z - 6.9) / 2), Math.PI / 2);
   for (const z of [-7, -4.15, -1.62, 1.62, 4.15, 7]) { caja(fijo, 0.22, 10.4, 0.34, 0x8a84b0, F + 0.08, 5.2, z, 0.014); caja(fijo, 0.34, 0.34, 0.48, 0xb8a888, F + 0.1, 0.17, z, 0.012); caja(fijo, 0.34, 0.2, 0.46, ORO, F + 0.12, 3.4, z, 0.01);
     for (let i = 0; i < 3; i++) caja(fijo, 0.26, 0.5 - i * 0.1, 0.05, ORO, F + 0.14, 10.1 + i * 0.16, z + (i - 1) * 0.09, 0.006); }
@@ -171,7 +172,7 @@ function calle(g, fijo, vivos) {
     gentio.push({ m, y: fila * 0.11, fase: n * 0.77 });
   }
   // guardaespaldas: firmes, a la puerta y junto al auto
-  [[0.75, -1.05], [0.75, 1.05], [5.6, -1.45], [5.6, 1.45]].forEach(([dx, z], i) => pon("guardia", i, 1.62, F + dx, z));
+  [[0.95, -1.78], [0.95, 1.78], [5.6, -1.6], [5.6, 1.6]] /* fuera del barrido de las puertas */.forEach(([dx, z], i) => pon("guardia", i, 1.62, F + dx, z));
   const destellos = lentes.map(([x, y, z]) => halo(g, x, y, z, 1.5, 0xffffff, 0));
   const relampago = new THREE.PointLight(0xffffff, 0, 7, 1.5); relampago.position.set(F + 3.2, 1.8, 0); g.add(relampago);
   vivos.push((dt, t) => {
@@ -202,6 +203,7 @@ function hueco(g, fijo) {
 
 /* ---------- la caja de reja: una sola, que viaja ---------- */
 function cabina() {
+  const estado = { k: 0, piso: 1, flecha: "" };
   const c = new THREE.Group(), fijo = new THREE.Group(); c.add(fijo);
   // de los noventa: laminado con rayones, pasamanos, botonera, espejo y puertas con mirilla
   const gastada = (base, luz, metal) => lienzo(256, 512, (g) => {
@@ -234,6 +236,16 @@ function cabina() {
   pisoRojo.rotation.x = -Math.PI / 2; pisoRojo.position.y = 0.02; c.add(pisoRojo);
   for (const [x, z] of [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]]) { caja(fijo, 0.08, 0.04, 0.08, ORO, x, 2.62, z, 0).material = brillo(0xfff0c0); halo(c, x, 2.56, z, 0.4, 0xffc060, 0.5); }
   colgarCartel(c, 2, 0.42, -0.35, 1.38, -0.835, 0);
+  // taracea de madera con sol naciente, banqueta de terciopelo, lámpara de lágrimas, bocina y planta
+  for (const k of [-1, 1]) {
+    for (let i = -4; i <= 4; i++) { const a = i * 0.27, L = 0.56 - Math.abs(i) * 0.025; caja(fijo, 0.022, L, 0.01, i % 2 ? ORO : 0x8a5a24, 0.02 + Math.sin(a) * (0.09 + L / 2), 1.12 + Math.cos(a) * (0.09 + L / 2), k * 0.85, 0).rotation.z = -a; }
+    caja(fijo, 0.11, 0.11, 0.014, ORO, 0.02, 1.12, k * 0.85, 0.006).rotation.z = Math.PI / 4;
+    for (const x of [-0.72, 0.68]) { caja(fijo, 0.1, 0.24, 0.05, ORO, x, 1.52, k * 0.83, 0.008); caja(fijo, 0.07, 0.13, 0.06, 0xffd890, x, 1.6, k * 0.8, 0.006).material = brillo(0xffd890); halo(c, x, 1.6, k * 0.74, 0.5, 0xffb050, 0.5); }
+  }
+  caja(fijo, 0.9, 0.09, 0.2, 0x8a1c3c, -0.2, 0.5, -0.74, 0.012); for (const x of [-0.6, 0.2]) caja(fijo, 0.05, 0.46, 0.05, CROMADO, x, 0.23, -0.74, 0.006);
+  for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2, r = i % 2 ? 0.17 : 0.27; const gota = caja(fijo, 0.028, 0.1 + (i % 3) * 0.03, 0.028, 0xfff0d0, Math.cos(a) * r, 2.48 - (i % 2) * 0.06, Math.sin(a) * r, 0.005); gota.material = brillo(i % 4 ? 0xfff0d0 : 0xffb0d8); }
+  plano(c, 0.34, 0.24, lienzo(170, 120, (p) => { p.fillStyle = "#2a1408"; p.fillRect(0, 0, 170, 120); p.strokeStyle = "#c9a44c"; p.lineWidth = 6; p.strokeRect(5, 5, 160, 110); p.lineWidth = 5; for (let y = 24; y < 104; y += 13) { p.beginPath(); p.moveTo(22, y); p.lineTo(148, y); p.stroke(); } }), -0.86, 2.3, -0.48, Math.PI / 2);
+  caja(fijo, 0.17, 0.24, 0.17, 0x9a7430, -0.72, 0.13, 0.7, 0.012); for (let i = 0; i < 9; i++) { const h = caja(fijo, 0.035, 0.42, 0.012, i % 2 ? 0x2a6a3a : 0x1c4a2c, -0.72 + Math.sin(i * 2.4) * 0.07, 0.44, 0.7 + Math.cos(i * 2.4) * 0.07, 0.004); h.rotation.set(Math.cos(i * 2.4) * 0.4, 0, -Math.sin(i * 2.4) * 0.4); }
   // botonera junto a la puerta
   caja(fijo, 0.28, 0.66, 0.05, CROMADO, 0.56, 1.3, 0.83, 0.01);
   plano(c, 0.24, 0.6, lienzo(96, 240, (g) => { g.fillStyle = "#9aa0b0"; g.fillRect(0, 0, 96, 240); g.strokeStyle = "#17101c"; g.lineWidth = 4; g.strokeRect(2, 2, 92, 236);
@@ -247,6 +259,7 @@ function cabina() {
   const tablero = plano(c, 0.84, 0.21, tex, 0.8, 2.48, 0, -Math.PI / 2);
   let puesto = "";
   const marcar = (piso, flecha = "") => {
+    estado.piso = piso; estado.flecha = flecha;
     if (puesto === piso + flecha) return; puesto = piso + flecha;
     const g = lamina.getContext("2d");
     g.fillStyle = "#100a14"; g.fillRect(0, 0, 384, 96); g.strokeStyle = "#c9a44c"; g.lineWidth = 6; g.strokeRect(4, 4, 376, 88);
@@ -267,12 +280,13 @@ function cabina() {
     return { h, k };
   });
   const abrir = (k) => {
+    estado.k = k;
     const s2 = 1 - k * 0.84;
     for (const p of hojas) { p.h.scale.z = s2; p.h.position.z = p.k * (0.85 - 0.425 * s2); }
   };
   abrir(0);
   fusionar(fijo);
-  return { grupo: c, abrir, marcar, tablero };
+  return { grupo: c, abrir, marcar, tablero, estado };
 }
 
 export function crearEdificio(escena) {
@@ -280,7 +294,7 @@ export function crearEdificio(escena) {
   const fijo = new THREE.Group(); g.add(fijo);
   const vivos = [];
   const puertas = calle(g, fijo, vivos), auto = limusina(g, LIMO), lobby = vestibulo(g, fijo, vivos);
-  segundo(g, fijo, vivos); hueco(g, fijo);
+  Object.assign(lobby, segundo(g, fijo, vivos)); hueco(g, fijo);
   fusionar(fijo);
   const luces = [[E + 5.4, 3.6, -0.4, 0xffb458, 15], [E + 4.4, 3, 5.6, 0xffa848, 11], [E + 5.4, 3, -6, 0xffa848, 9], [E + 5.4, 1.4, 7.6, 0xff8a30, 7], [E + 12.4, 3, 0, 0xffc480, 11], [E + 15, 4.6, -5, 0x9a7a50, 8],
     [E + 4, P2 + 2.4, 3, 0xffb050, 11], [E + 7, P2 + 2.4, -4.5, 0xffb050, 9], [E + 2, 3.4, -4, 0x5a3aff, 14], [E + 8.5, 3.4, 4.5, 0x7a40e0, 11]]
@@ -299,8 +313,19 @@ export function crearEdificio(escena) {
   fusionar(fijo3);
   const descansa = () => { caja3.grupo.position.set(CAJA3, 0, 0); caja3.abrir(0); caja3.marcar(3); };
   descansa();
+  const plantas = [descansillo(g, E, 0, 2.66), descansillo(g, E, P2, 2.36), descansillo(tercero, CAJA3, 0, 2.66)];
+  let llamado = null;
 
   return {
+    // cada puerta solo se abre si la cabina está parada detrás
+    puertasAscensor(quien) {
+      if (quien !== undefined) llamado = quien;
+      const c = caja3.grupo.position;
+      plantas.forEach((d, i) => {
+        d.abrir(Math.abs(c.x - d.X) < 0.3 && Math.abs(c.y - d.y) < 0.03 ? caja3.estado.k : 0);
+        d.indicar(caja3.estado.piso, caja3.estado.flecha, llamado === i + 1);
+      });
+    },
     grupo: g, tercero, caja: caja3, puertas, auto, lobby, descansa,
     encender(si) { g.visible = si; for (const l of luces) l.visible = si; },
     animar(dt, t) { for (const f of vivos) f(dt, t); },

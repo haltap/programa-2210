@@ -2,6 +2,7 @@
 import { espejar } from "./espejo.js";
 import { colgarCartel } from "./posters.js";
 import { colgarPotro } from "./potros.js";
+import { pegarNotas } from "./notas.js";
 import { cielo as cieloNocturno, torres } from "./ciudad.js";
 import * as THREE from "three";
 import { toon, brillo, pieza, caja, bola, tubo, lienzo, tapiz, tablas, ajedrez } from "./tinta.js";
@@ -177,6 +178,7 @@ export function crearPlato(escena) {
     colgarPotro(camerino, 0, 0.82, X + 2.25, 1.9, 3.36, Math.PI);
     colgarPotro(camerino, 1, 0.66, X - 4.15, 1.85, 1.9, Math.PI / 2);
     colgarPotro(camerino, 2, 0.66, X + 4.15, 1.9, 1.9, -Math.PI / 2);
+    pegarNotas(camerino, 22, [[X - 1.5, 1.62, 3.37, Math.PI], [X - 4.17, 1.42, -0.5, Math.PI / 2], [X - 4.17, 2.02, 2.75, Math.PI / 2], [X + 4.17, 1.38, 2.62, -Math.PI / 2]]);
     // perchero con vestidos y sombreros
     const PZ = 3.05;
     for (const k of [-1, 1]) { tubo(camerino, 0.022, 0.022, 1.75, ORO, X + 0.4 + k * 0.8, 0.88, PZ); tubo(camerino, 0.14, 0.16, 0.04, ORO, X + 0.4 + k * 0.8, 0.02, PZ); }

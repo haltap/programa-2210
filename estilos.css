@@ -407,6 +407,8 @@ body.paseo #abajo { top: 8px; bottom: auto; left: 10px; translate: none; width: 
 #gradas p { margin: 0; color: var(--oro); font: 11px var(--maquina); letter-spacing: .3em; text-transform: uppercase; text-shadow: 0 1px 3px #000; }
 #gradas div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 #gradas button { min-height: 44px; }
+#gradas.abajo { top: auto; bottom: 14px; padding: 8px 14px 12px; background: #140a14d8; }
+#gradas.abajo textarea { font-size: 16px; padding: 6px 8px; resize: none; }
 @media (prefers-reduced-motion: reduce) { #anuncio.corre, #gradas, #llegada .voz.entra { animation: none; } }
 
 /* ===================== papel, tinta y metal: los marcos del 22.10 ===================== */

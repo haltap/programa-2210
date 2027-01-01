@@ -10,7 +10,8 @@ import { precalentar } from "./elenco.js";
 import { crearAlas, ALAS, secretos } from "./alas.js";
 import { crearGlobo } from "./globo.js";
 import { analizar, mover, leer, nivel, REMATES, GRADAS } from "./rating.js";
-import { ruleta, duelo, llamada, preguntaElla, revista, blooper } from "./dinamicas.js";
+import { revista, blooper } from "./dinamicas.js";
+import { crearEventos } from "./eventos.js";
 import { crearMapa } from "./mapa.js";
 import { puertasDe } from "./pasillo.js";
 import { sombra } from "./efectos.js";
@@ -313,6 +314,7 @@ function dirigir(dt) {
     if (sacude > 0 && !calma) { camara.position.x += (Math.random() - 0.5) * sacude * 0.12; camara.position.y += (Math.random() - 0.5) * sacude * 0.12; }
     return;
   }
+  if (eventos.activo) { dirigir.antes = "evento"; ponerCamara(eventos.toma.pos, eventos.toma.mira, eventos.toma.fov, k); return; }
   const publico = publicoHasta > tiempo;
   // un solo plano durante la charla: la cámara no salta sola
   const toma = pedestalArriba ? TOMA_PEDESTAL : publico ? TOMA_PUBLICO : TOMAS[corte], u = Math.min(1, tCorte / 6.5);
@@ -483,6 +485,7 @@ function ofrecer() {
     const hallado = puntos.find((d) => Math.hypot(q.x - d.x, q.z - d.z) < d.radio);
     if (hallado) lista = [[hallado.id, hallado.texto, () => usar(hallado.id)]];
   }
+  if (!titulo && paseando() && mundo.puedeLlamar(lugar, p)) lista.unshift(["llamar", "Llamar el ascensor", () => { mundo.llamar(lugar); cerca = null; }]);
   // los textos largos solo salen si ella decide hablarles
   if (!titulo && !mundo.suelo) for (const [id, h] of Object.entries(HABLAN)) if (h.lugar === lugar && (id !== "recepcion" || conLlave) && Math.hypot(q.x - h.x, q.z - h.z) < h.radio)
     lista.push(["hablar-" + id, "Hablar con " + h.quien.split(",")[0], () => { hablar(id); if (id !== "recepcion") senas[id]?.forEach((m) => (m.visible = false)); }]);
@@ -647,6 +650,7 @@ function reclamar() {
   despues(6, siguiente);
 }
 // antes de cada cosa nueva, una pantallita avisa qué viene y cuánto falta
+const eventos = crearEventos(plato.lugares.plato, (t, q) => decir(t, q));
 function anunciar(ceja, titulo, texto, seguir) {
   const a = $("#anuncio");
   a.querySelector("small").textContent = ceja; a.querySelector("b").textContent = titulo; a.querySelector("span").textContent = texto;
@@ -655,10 +659,10 @@ function anunciar(ceja, titulo, texto, seguir) {
   despues(3.2, () => { a.hidden = true; seguir(); });
 }
 const ENTRE = {
-  1: ["Corte para el azar", "La rueda de las malas decisiones", "Lo que caiga se cumple. El reglamento lo escribió un gato.", ruleta],
-  3: ["Tensión al rojo vivo", "¿Quién perderá los estribos?", "Cinco duelos de gustos. Elija sin pensar, que pensar es trampa.", duelo],
-  4: ["Suena el teléfono negro", "Una llamada a deshoras", "Alguien marcó al escritorio y se niega a colgar.", () => llamada(() => { S.paso(); S.cortinilla(); })],
-  6: ["Vuelta de tuerca", "El interrogado es él", "Por una sola vez, Don Bigotes contesta bajo juramento.", preguntaElla],
+  1: ["Corte para el azar", "Que traigan la rueda", "Lo que caiga se cumple. El reglamento lo escribió un gato.", () => eventos.ruleta()],
+  3: ["Tensión al rojo vivo", "Que traigan las cartas", "Cinco duelos de gustos. Elija sin pensar, que pensar es trampa.", () => eventos.duelo()],
+  4: ["Suena el teléfono negro", "Una llamada a deshoras", "Alguien marcó y se niega a colgar. Acerquen el aparato.", () => eventos.llamada()],
+  6: ["Vuelta de tuerca", "Que traigan el buzón", "Por una sola vez, Don Bigotes contesta bajo juramento.", () => eventos.preguntaElla()],
 };
 // un gato de las gradas levanta la pata
 // quien pregunta desde las gradas sube en un pedestal, con su reflector
@@ -810,6 +814,8 @@ function avanzar(dt) {
   plato.iluminar(lugar, piso3);
   llegada.edificio.encender(lugar === "vestibulo"); llegada.edificio.tercero.visible = piso3; llegada.edificio.caja.grupo.visible = lugar !== "plato";
   if (lugar === "vestibulo") llegada.edificio.animar(dt, tiempo);
+  llegada.edificio.puertasAscensor(mundo.llamando);
+  S.musicaAscensor(mundo.viajando || (paseando() && mundo.dentro(ella.raiz.position)));
   sustos(dt, piso3);
   plato.animar(dt, tiempo, camara);
   alas.animar(dt, tiempo, camara);
@@ -826,7 +832,7 @@ function avanzar(dt) {
     frenteDeElla.position.set(ella.raiz.position.x + Math.sin(ella.rumbo) * 2, 1.4 + mundo.suelo, ella.raiz.position.z + Math.cos(ella.rumbo) * 2);
     ella.animar(dt, frenteDeElla);
   } else ella.animar(dt, camara);
-  camara.updateMatrixWorld(); globo.animar(dt); latir(tiempo); animarPedestal(dt); animarTelas(dt);
+  camara.updateMatrixWorld(); globo.animar(dt); latir(tiempo); animarPedestal(dt); animarTelas(dt); eventos.animar(dt);
   if ((cadaPlano += dt) > 0.12) { cadaPlano = 0; mapa.seguir(lugar, ella.raiz.position.x, ella.raiz.position.z, lugar !== "vestibulo" ? 3 : mundo.suelo > 3 ? 2 : 1); }
 }
 function pintar() {
@@ -839,4 +845,4 @@ let antes = performance.now();
 render.setAnimationLoop((ahora) => { const dt = Math.min(0.05, (ahora - antes) / 1000); antes = ahora; if (vertical.matches) return; avanzar(dt); pintar(); });
 $("#carga").hidden = true; $("#entrar").disabled = false;
 // para probar sin esperar
-window.SHOW = { show, llegada, mundo, mira(g, a = 0) { apuntar(g, a); }, ir(x, z) { destino = { x, z }; }, usar, get donde() { return [lugar, ella.raiz.position.x, ella.raiz.position.z]; }, avanzar(s) { for (let i = 0; i < s * 20; i++) avanzar(0.05); pintar(); }, get fase() { return fase; }, get tension() { return leer(); } };
+window.SHOW = { show, llegada, mundo, mira(g, a = 0) { apuntar(g, a); }, ir(x, z) { destino = { x, z }; }, usar, get donde() { return [lugar, ella.raiz.position.x, ella.raiz.position.z]; }, evento(n) { fase = "entrevista"; lugar = "plato"; sentarse(); tareas = []; return eventos[n](); }, avanzar(s) { for (let i = 0; i < s * 20; i++) avanzar(0.05); pintar(); }, get fase() { return fase; }, get tension() { return leer(); } };
