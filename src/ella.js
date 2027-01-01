@@ -134,6 +134,28 @@ export function dibujarElla(c, cfg, pose = posar("quieta"), { espalda = false, c
   const bajaCuerpo = sentada ? 118 : 0;
   const mover = (f) => { c.save(); c.translate(pose.lado, pose.dy + bajaCuerpo); f(); c.restore(); };
 
+  /* una extremidad es una sola tela: pasa suave por sus tres puntos y cambia de grosor sin cortes */
+  const extremidad = (p0, p1, p2, [w0, w1, w2], color, pliegue = true, suaviza = 0.72) => {
+    const ctrl = [p1[0] * 2 - (p0[0] + p2[0]) / 2, p1[1] * 2 - (p0[1] + p2[1]) / 2]; // no llega al pico: el codo queda redondo
+    const q = [p1[0] + (ctrl[0] - p1[0]) * suaviza, p1[1] + (ctrl[1] - p1[1]) * suaviza];
+    const en = (t, i) => (1 - t) * (1 - t) * p0[i] + 2 * (1 - t) * t * q[i] + t * t * p2[i];
+    const izq = [], der = [];
+    for (let j = 0; j <= 22; j++) {
+      const t = j / 22, x = en(t, 0), y = en(t, 1), dx = en(Math.min(1, t + 0.02), 0) - en(Math.max(0, t - 0.02), 0), dy = en(Math.min(1, t + 0.02), 1) - en(Math.max(0, t - 0.02), 1), d = Math.hypot(dx, dy) || 1;
+      const w = (t < 0.5 ? w0 + (w1 - w0) * t * 2 : w1 + (w2 - w1) * (t - 0.5) * 2) / 2;
+      izq.push([x - (dy / d) * w, y + (dx / d) * w]); der.push([x + (dy / d) * w, y - (dx / d) * w]);
+    }
+    const camino = new Path2D();
+    [...izq, ...der.reverse()].forEach(([x, y], j) => (j ? camino.lineTo(x, y) : camino.moveTo(x, y))); camino.closePath();
+    c.save();
+    c.strokeStyle = TINTA; c.lineWidth = 7; c.stroke(camino);
+    c.fillStyle = color; c.fill(camino); c.clip(camino);
+    const g = c.createLinearGradient(p0[0] - w0, p0[1], p0[0] + w0, p0[1] + 40); g.addColorStop(0, "#ffffff2e"); g.addColorStop(0.55, "#0000"); g.addColorStop(1, "#08020c66");
+    c.fillStyle = g; c.fillRect(-200, -200, 900, 1200);
+    if (pliegue) { c.strokeStyle = "#0a041055"; c.lineWidth = 3; for (const d of [-7, 3]) { c.beginPath(); c.moveTo(p1[0] - w1 * 0.4, p1[1] + d - 3); c.quadraticCurveTo(p1[0], p1[1] + d + 6, p1[0] + w1 * 0.35, p1[1] + d); c.stroke(); } }
+    c.restore();
+  };
+
   const mechones = (polis, detras) => {
     for (const p of polis) {
       forma(p, PELO, { sombra: 0.35, grosor: 3.5 });
@@ -189,7 +211,7 @@ export function dibujarElla(c, cfg, pose = posar("quieta"), { espalda = false, c
     const a = cadera(k), f = [...pie(i)];
     // de pie: cadera, rodilla y tobillo
     const rod = [(a[0] + f[0]) / 2 + k * 2, (a[1] + f[1]) / 2 + (722 - f[1]) * 0.16];
-    const dos = (w0, w1, w2, col) => forma([[a[0] - w0, a[1]], [rod[0] - w1, rod[1]], [f[0] - w2, f[1] - 2], [f[0] + w2, f[1] - 2], [rod[0] + w1, rod[1]], [a[0] + w0, a[1]]], col, { sombra: 0.8, grosor: 4 });
+    const dos = (w0, w1, w2, col) => extremidad([a[0], a[1] - 4], rod, [f[0], f[1] - 2], [w0 * 2, w1 * 2, w2 * 2], col);
     const largoExtra = zapato === "bota" || zapato === "tacon" ? -14 : 0;
     if (corte === "ancho") { f[1] += largoExtra; dos(26, 31, 40, colorP); f[1] -= largoExtra; }
     else if (corte === "recto") dos(25, 19, 15, colorP);
@@ -223,11 +245,10 @@ export function dibujarElla(c, cfg, pose = posar("quieta"), { espalda = false, c
       if (post === "columpia") { f = [f[0] + v * k * 12, f[1] - 14 - Math.max(0, v * k) * 30]; }
       // filo de luz para que las piernas se lean aunque la ropa sea oscura
       const luz = (p1, p2, w) => linea([[p1[0] - w, p1[1]], [p2[0] - w * 0.7, p2[1]]], 3.5, "#b8aecf", 1, 0.55);
-      tramo(r, f, 21, 13, telaPierna); luz(r, f, 13);
-      tramo(a, r, 30, 25, telaMuslo);
-      forma(ovalo(r[0], r[1], 25, 22), telaMuslo, { sombra: 0.35, grosor: 4 });
-      linea([[r[0] - 16, r[1] - 7], [r[0] - 6, r[1] - 15], [r[0] + 8, r[1] - 14]], 3.5, "#cfc6e6", 1, 0.45); luz(a, r, 16);
-      linea([[r[0] - 15, r[1] + 8], [r[0], r[1] + 15], [r[0] + 15, r[1] + 8]], 3, TINTA, 1, 0.65);
+      // muslo y pierna en una sola tela; si cambia de color (falda), la falda cae encima sin rótula
+      if (telaMuslo === telaPierna) extremidad(a, r, f, [62, 52, 26], telaPierna, true, 1);
+      else { extremidad([r[0], r[1] - 6], [(r[0] + f[0]) / 2, (r[1] + f[1]) / 2], f, [40, 32, 25], telaPierna, false); extremidad(a, [(a[0] + r[0]) / 2, (a[1] + r[1]) / 2], [r[0], r[1] + 12], [60, 52, 46], telaMuslo, false); }
+      luz(r, f, 13);
       calzado(f[0], f[1], giro);
     });
   };
@@ -329,12 +350,12 @@ export function dibujarElla(c, cfg, pose = posar("quieta"), { espalda = false, c
       if (soloRopa && o.manga === "sin") return;
       const grueso = o.torso === "sudadera" ? 40 : o.torso === "abrigo" || o.torso === "cuello" ? 31 : 27;
       if (o.manga === "larga") {
-        miembro([h, e, m], grueso, tela);
-        const pu = [m[0] + (e[0] - m[0]) * 0.16, m[1] + (e[1] - m[1]) * 0.16];
-        linea([pu, [m[0] + (e[0] - m[0]) * 0.07, m[1] + (e[1] - m[1]) * 0.07]], grueso + 3, o.torso === "sudadera" ? "#665290" : "#17131e", 0.5);
+        extremidad(h, e, m, [grueso + 12, grueso + 2, grueso - 7], tela);
+        const pu = [m[0] + (e[0] - m[0]) * 0.13, m[1] + (e[1] - m[1]) * 0.13];
+        linea([pu, [m[0] + (e[0] - m[0]) * 0.06, m[1] + (e[1] - m[1]) * 0.06]], grueso - 4, o.torso === "sudadera" ? "#665290" : "#17131e", 0.5);
       } else {
-        if (!soloRopa) miembro([h, e, m], 17, PIEL);
-        if (o.manga === "corta") miembro([h, [(h[0] + e[0]) / 2, (h[1] + e[1]) / 2]], 27, tela);
+        if (!soloRopa) extremidad(h, e, m, [24, 19, 13], PIEL, false);
+        if (o.manga === "corta") extremidad(h, [h[0] + (e[0] - h[0]) * 0.28, h[1] + (e[1] - h[1]) * 0.28], [h[0] + (e[0] - h[0]) * 0.55, h[1] + (e[1] - h[1]) * 0.55], [34, 30, 25], tela, false);
         if (o.manga === "globo") { forma(ovalo(h[0] + k * 6, h[1] + 12, 26, 28), tela, { sombra: 0.4, grosor: 3.5 }); linea([[h[0] + k * 2, h[1] + 38], [h[0] + k * 18, h[1] + 34]], 5, "#17131e", 0.5); }
       }
       if (soloRopa) return;
@@ -471,7 +492,7 @@ export function crearElla(escena, cfg = INICIAL) {
 export function foto(cfg, plano = "cuerpo") {
   const todo = document.createElement("canvas"); todo.width = AN; todo.height = AL;
   dibujarElla(todo.getContext("2d"), { ...INICIAL, ...cfg });
-  const [x, y, w, h, fw, fh] = { cuerpo: [96, 20, 320, 748, 128, 300], cabeza: [136, 10, 240, 280, 168, 196], pies: [136, 590, 240, 170, 180, 128] }[plano];
+  const [x, y, w, h, fw, fh] = { cuerpo: [96, 20, 320, 748, 128, 300], cabeza: [136, 10, 240, 280, 168, 196], pies: [136, 590, 240, 170, 180, 128], manos: [116, 236, 280, 300, 168, 180] }[plano];
   const l = document.createElement("canvas"); l.width = fw; l.height = fh;
   l.getContext("2d").drawImage(todo, x, y, w, h, 0, 0, fw, fh);
   return l;

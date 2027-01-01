@@ -1,4 +1,6 @@
 // Los tres lugares: el camerino (x=-30), el pasillo (x=-18) y el plató (x=0).
+import { dibujarPoster } from "./posters.js";
+import { cielo as cieloNocturno, torres } from "./ciudad.js";
 import * as THREE from "three";
 import { toon, brillo, pieza, caja, bola, tubo, lienzo, tapiz, tablas, ajedrez } from "./tinta.js";
 import { colgar } from "./carteles.js";
@@ -26,26 +28,6 @@ const letrero = (texto, w, h, color, fondo, px) => lienzo(w, h, (c) => {
   c.strokeStyle = "#c9a44c"; c.lineWidth = 8; c.strokeRect(8, 8, w - 16, h - 16);
   c.font = `${px}px "Special Elite", monospace`; c.textAlign = "center"; c.textBaseline = "middle";
   c.shadowColor = color; c.shadowBlur = 24; c.fillStyle = color; c.fillText(texto, w / 2, h / 2 + 4, w - 30);
-});
-
-// la ciudad en capas: cada una va a distinta distancia y se desplaza distinto al mover la cámara
-const azarDe = (semilla) => { let s = semilla; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
-const cielo0 = () => lienzo(1024, 512, (c, W, H) => {
-  const azar = azarDe(5), g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#07081a"); g.addColorStop(0.6, "#1a1a3c"); g.addColorStop(1, "#43264a");
-  c.fillStyle = g; c.fillRect(0, 0, W, H);
-  for (let i = 0; i < 420; i++) { c.fillStyle = "#e9dfc4" + (azar() > 0.7 ? "cc" : "55"); c.fillRect(azar() * W, azar() * H * 0.75, 2, 2); }
-  c.fillStyle = "#e4d8bc"; c.beginPath(); c.arc(760, 96, 34, 0, 7); c.fill(); c.fillStyle = "#10112a"; c.beginPath(); c.arc(778, 84, 30, 0, 7); c.fill();
-});
-const torres = (semilla, alto, base, luz, densidad) => lienzo(2048, 768, (c, W, H) => {
-  const azar = azarDe(semilla);
-  for (let x = -20; x < W; ) {
-    const w = 70 + azar() * 110, h = alto * (0.45 + azar() * 0.55), y = H - h;
-    c.fillStyle = base; c.strokeStyle = "#08070e"; c.lineWidth = 5; c.fillRect(x, y, w, h); c.strokeRect(x, y, w, h);
-    if (azar() > 0.55) { c.fillRect(x + w * 0.25, y - 40, w * 0.5, 40); c.strokeRect(x + w * 0.25, y - 40, w * 0.5, 40); c.fillRect(x + w * 0.48, y - 90, 6, 50); }
-    c.strokeStyle = "#00000055"; c.lineWidth = 2; for (let k = 6; k < w; k += 11) { c.beginPath(); c.moveTo(x + k, y + 6); c.lineTo(x + k - 5, H); c.stroke(); }
-    for (let j = y + 18; j < H - 14; j += 24) for (let i = x + 10; i < x + w - 12; i += 20) if (azar() < densidad) { c.fillStyle = luz; c.fillRect(i, j, 8, 12); }
-    x += w + 8 + azar() * 60;
-  }
 });
 
 export function crearPlato(escena) {
@@ -174,6 +156,34 @@ export function crearPlato(escena) {
     tubo(camerino, 0.2, 0.15, 0.36, 0x8a4430, X + 2.15, 0.18, -1.5);
     for (let i = 0; i < 9; i++) bola(camerino, 0.17, i % 2 ? 0x2c543e : 0x24463a, X + 2.15 + Math.sin(i * 2.3) * 0.18, 0.5 + (i % 5) * 0.13, -1.5 + Math.cos(i * 1.7) * 0.13, 0.016).scale.set(0.55, 1.5, 0.45);
     actor(camerino, 8, 0.86, X + 1.5, 0, -1.25); sombra(camerino, X + 1.5, -1.25, 0.6, 0.4, 0.045);
+
+    // de espaldas al tocador también hay cuarto: pared, techo, carteles y sus cosas
+    pared("#4a2250", "damasco", "#7a4070", 9, 3.8, X, 1.9, 3.4, Math.PI);
+    const techo = new THREE.Mesh(new THREE.PlaneGeometry(9, 8.4), new THREE.MeshBasicMaterial({ color: 0x1c1024 })); techo.rotation.x = Math.PI / 2; techo.position.set(X, 3.72, 1.7); camerino.add(techo);
+    const cartel = (i, x, y, z, ry, w = 0.72) => {
+      const alto = w * 440 / 300, marco = caja(camerino, w + 0.08, alto + 0.08, 0.03, ORO, x, y, z, 0.006); marco.rotation.y = ry;
+      plano(camerino, w, alto, lienzo(300, 440, (c) => dibujarPoster(c, i)), x + Math.sin(ry) * 0.025, y, z + Math.cos(ry) * 0.025, ry);
+    };
+    cartel(0, X - 2.7, 1.9, 3.37, Math.PI); cartel(1, X - 1.65, 1.75, 3.37, Math.PI); cartel(3, X + 2.6, 1.85, 3.37, Math.PI);
+    cartel(2, X - 4.17, 1.8, 0.9, Math.PI / 2, 0.68); cartel(5, X - 4.17, 1.95, 2.1, Math.PI / 2, 0.6); cartel(4, X + 4.17, 1.9, 2.3, -Math.PI / 2, 0.68);
+    // perchero con vestidos y sombreros
+    const PZ = 3.05;
+    for (const k of [-1, 1]) { tubo(camerino, 0.022, 0.022, 1.75, ORO, X + 0.4 + k * 0.8, 0.88, PZ); tubo(camerino, 0.14, 0.16, 0.04, ORO, X + 0.4 + k * 0.8, 0.02, PZ); }
+    tubo(camerino, 0.018, 0.018, 1.62, ORO, X + 0.4, 1.74, PZ).rotation.z = Math.PI / 2;
+    [0x8a1c3c, 0x2a2a6a, 0xd8a840, 0x1c5a52, 0xc8486a, 0x14101c].forEach((col, i) => { const x = X - 0.25 + i * 0.26; tubo(camerino, 0.07, 0.19, 0.95, col, x, 1.18, PZ).scale.z = 0.4; tubo(camerino, 0.006, 0.006, 0.08, ORO, x, 1.7, PZ); });
+    for (const [x, col] of [[-0.5, 0x2a1830], [0.5, 0x8a4430], [1.2, 0x2c543e]]) { tubo(camerino, 0.17, 0.17, 0.03, col, X + x, 2.62, 3.22); tubo(camerino, 0.09, 0.11, 0.14, col, X + x, 2.7, 3.22); }
+    // diván, mesita con ramo y tarjeta, maleta y bombillas
+    caja(camerino, 1.5, 0.3, 0.62, VINO, X - 2.5, 0.33, 2.9); caja(camerino, 1.5, 0.5, 0.16, 0x6a1c34, X - 2.5, 0.68, 3.18); bola(camerino, 0.16, 0xd8a840, X - 3.05, 0.6, 2.95).scale.set(1, 0.7, 0.8);
+    tubo(camerino, 0.3, 0.3, 0.04, MADERA, X + 2.4, 0.62, 2.7); tubo(camerino, 0.04, 0.12, 0.6, ORO, X + 2.4, 0.31, 2.7); tubo(camerino, 0.08, 0.05, 0.2, 0x3a5a8a, X + 2.4, 0.74, 2.7);
+    for (let i = 0; i < 14; i++) bola(camerino, 0.06, [0xc8486a, 0xe8e0d0, 0xff9ac0, 0xd8a840][i % 4], X + 2.4 + Math.sin(i * 2.4) * 0.15, 0.94 + (i % 4) * 0.055, 2.7 + Math.cos(i * 2.4) * 0.11, 0.01);
+    plano(camerino, 0.3, 0.19, letrero("Rómpase una pata", 360, 228, "#27245a", "#f0e6d0", 38), X + 2.22, 0.75, 2.45, Math.PI);
+    caja(camerino, 0.7, 0.42, 0.28, 0x8a4430, X + 3.4, 0.21, 2.95); caja(camerino, 0.72, 0.06, 0.3, 0xc9a44c, X + 3.4, 0.3, 2.95, 0.006);
+    actor(camerino, 3, 0.7, X - 2.1, 0.46, 2.85); actor(camerino, 18, 0.9, X + 1.5, 0, 3);
+    for (let i = 0; i <= 30; i++) { const x = X - 3.9 + i * 0.26, y = 3.38 - Math.abs(Math.sin(i * 0.63)) * 0.2, col = [0xffd890, 0xff9ac0, 0xa8c8ff][i % 3]; bola(camerino, 0.028, ORO, x, y, 3.3, 0.004).material = brillo(col); halo(camerino, x, y, 3.24, 0.18, col, 0.55); }
+    sombra(camerino, X - 2.5, 2.9, 1.9, 0.9, 0.045); charco(camerino, X, 2.4, 3, 2, 0xffb0c8, 0.05, 0.18);
+    // candil
+    tubo(camerino, 0.012, 0.012, 0.5, ORO, X, 3.45, 1.1); tubo(camerino, 0.36, 0.12, 0.1, ORO, X, 3.16, 1.1);
+    for (let i = 0; i < 8; i++) { const a = i * 0.785; bola(camerino, 0.04, ORO, X + Math.cos(a) * 0.34, 3.22, 1.1 + Math.sin(a) * 0.34, 0.004).material = brillo(0xfff0c0); halo(camerino, X + Math.cos(a) * 0.34, 3.24, 1.1 + Math.sin(a) * 0.34, 0.24, 0xffc870, 0.5); }
   }
 
   /* ---------- pasillo ---------- */
@@ -198,9 +208,10 @@ export function crearPlato(escena) {
   });
   const piso = new THREE.Mesh(new THREE.CircleGeometry(3.45, 64), toon(0xffffff, reloj(1024, true)));
   piso.rotation.x = -Math.PI / 2; piso.position.set(-0.3, 0.075, 0); plato.add(piso);
-  plano(plato, 28, 12, cielo0(), 0, 4.6, -8.4);
-  plano(plato, 24, 8, torres(11, 520, "#1c1a38", "#7d6a9a", 0.28), 0, 3.3, -7, 0, { transparent: true, alphaTest: 0.5 });
-  plano(plato, 20, 7.5, torres(29, 470, "#3a2a30", "#d8aa62", 0.34), 0, 2.6, -5.6, 0, { transparent: true, alphaTest: 0.5 });
+  plano(plato, 28, 12, cieloNocturno(), 0, 4.6, -8.4);
+  plano(plato, 26, 8.6, torres(11, 560, 0), 0, 3.7, -7.6, 0, { transparent: true });
+  plano(plato, 23, 7.8, torres(47, 500, 1), 0, 2.9, -6.6, 0, { transparent: true, alphaTest: 0.35 });
+  plano(plato, 20, 7.5, torres(29, 400, 2), 0, 2.3, -5.6, 0, { transparent: true, alphaTest: 0.35 });
   // barandal del ventanal, en primer término de la vista
   caja(plato, 18, 0.07, 0.07, ORO, 0, 0.9, -5.1, 0.006);
   for (let i = -30; i <= 30; i++) tubo(plato, 0.018, 0.018, 0.86, 0x1a1426, i * 0.3, 0.45, -5.1, 0.004);

@@ -4,6 +4,7 @@ import { dibujarPresentador } from "./presentador.js";
 import { dibujarElla, posar, AN, AL } from "./ella.js";
 import * as S from "./sonido.js";
 import { icono } from "./iconos.js";
+import { fondoTeatro } from "./teatro.js";
 
 const PALETAS = [["#d8a22c", "#16131f", "#b8361f"], ["#1f6f6a", "#efe6cc", "#d8a22c"], ["#b8361f", "#efe6cc", "#16131f"], ["#1d2250", "#e9dfc4", "#c9677a"], ["#e9dfc4", "#16131f", "#1f6f6a"]];
 const lienzo = (w, h, f) => { const l = document.createElement("canvas"); l.width = w; l.height = h; f(l.getContext("2d")); return l; };
@@ -54,22 +55,25 @@ export function crearElencoShow(caja, cfg) {
     if (f.dato) el("em", "", texto, f.dato);
     el("div", "op-cinta", s, `22.10 · ${f.nombre} · `.repeat(8));
     mandos(boton("rejilla", "Ver a todos", foto));
-    if (!sola) reloj = setTimeout(() => (i + 1 < FICHAS.length ? ficha(i + 1) : foto()), 2300);
+    const seguir = () => (i + 1 < FICHAS.length ? ficha(i + 1) : foto());
+    s.onclick = sola ? foto : seguir; // un toque y pasa a la siguiente
+    if (!sola) reloj = setTimeout(seguir, i < 2 ? 1700 : 950);
   }
   function foto() {
     parar(); caja.replaceChildren();
     const s = el("div", "op-foto", caja);
     el("h2", "", s, "El elenco del 22.10");
     // foto de familia: cada quien donde quiso ponerse, no en fila de credenciales
+    s.style.backgroundImage = `url(${fondoTeatro()})`;
     const r = el("div", "op-familia", s);
-    for (let k = 0; k < 6; k++) el("i", "op-puertita", r).style.left = 4 + k * 17 + "%";
+    for (let k = 0; k < 3; k++) el("i", "op-grada g" + k, r); // tarimas: nadie flota
     const sitios = []; // tres hileras desiguales, de atrás hacia adelante
-    [[8, 40, 30], [7, 22, 35], [7, 2, 40]].forEach(([n, suelo, alto], fila) => { for (let k = 0; k < n; k++) sitios.push({ x: (k + 0.5) * (100 / n) + ((k * 7 + fila * 3) % 5 - 2), y: suelo + ((k * 5 + fila) % 4) * 1.6, alto: alto + ((k * 3 + fila) % 4) - 1, z: fila + 1 }); });
+    [[8, 57, 26], [7, 28, 30], [7, 1.5, 36]].forEach(([n, suelo, alto], fila) => { for (let k = 0; k < n; k++) sitios.push({ x: 3 + (k + 0.5) * (94 / n) + ((k * 7 + fila * 3) % 5 - 2), y: suelo, alto: alto + ((k * 3 + fila) % 4) - 1, z: fila + 1 }); });
     // Don Bigotes y Emilia van al frente y al centro
     const orden = FICHAS.map((_, i) => i).slice(2); orden.splice(18, 0, 0, 1);
     orden.forEach((i, k) => {
       const q = sitios[k], b = el("button", "op-persona", r); b.type = "button"; b.setAttribute("aria-label", FICHAS[i].nombre);
-      b.style.cssText = `left:${q.x}%;bottom:${q.y}%;height:${q.alto * (i < 2 ? 1.25 : 1)}%;z-index:${q.z * 2};animation-delay:${k * 45}ms;--giro:${(k * 7) % 11 - 5}deg`;
+      b.style.cssText = `left:${q.x}%;bottom:${q.y}%;height:${q.alto * (i < 2 ? 1.1 : 1)}%;z-index:${q.z * 2};animation-delay:${k * 22}ms;--giro:${(k * 7) % 11 - 5}deg`;
       const dibujo = copia(arte(i)); if ((k * 5) % 7 < 3 && i > 1) dibujo.style.scale = "-1 1";
       b.append(dibujo); el("span", "", b, FICHAS[i].nombre); b.onclick = () => ficha(i, true);
     });
@@ -78,12 +82,12 @@ export function crearElencoShow(caja, cfg) {
   function abrir() {
     parar(); caja.hidden = false; caja.replaceChildren(); S.activar();
     const s = el("div", "op-titulo", caja);
-    ["tres", "dos", "uno"].forEach((n, k) => { const t = el("b", "", s, n); t.style.animationDelay = k * 0.45 + "s"; });
-    const t = el("h2", "", s, "22.10"); t.style.animationDelay = "1.35s";
-    el("p", "", s, "el elenco de esta noche").style.animationDelay = "1.55s";
+    ["tres", "dos", "uno"].forEach((n, k) => { const t = el("b", "", s, n); t.style.animationDelay = k * 0.25 + "s"; });
+    const t = el("h2", "", s, "22.10"); t.style.animationDelay = "0.75s";
+    el("p", "", s, "el elenco de esta noche").style.animationDelay = "0.9s";
     mandos(boton("saltar", "Saltar a la foto", foto));
-    S.musica("jazz", FICHAS.length * 2.3 + 2.6);
-    reloj = setTimeout(() => ficha(0), 2600);
+    S.musica("jazz", FICHAS.length + 3);
+    reloj = setTimeout(() => ficha(0), 1500);
   }
   return { abrir, cerrar, foto, ficha };
 }

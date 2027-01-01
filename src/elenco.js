@@ -46,30 +46,42 @@ export const ELENCO = [
 
 const bases = new Map();
 // un cuadro de un gato vestido. pose: quieto | palma1 | palma2 | arriba | risa
+// cada pose son dos brazos: [codo, mano] del derecho; el izquierdo es su espejo salvo que se indique
+const BRAZOS = {
+  quieto: [[[286, 352], [262, 408]]],
+  risa: [[[292, 340], [250, 356]]],
+  palma1: [[[284, 362], [242, 336]]],
+  palma2: [[[276, 364], [208, 334]]],
+  arriba: [[[316, 292], [330, 196]]],
+  saluda: [[[318, 288], [326, 190]], [[98, 352], [122, 408]]],
+  jarra: [[[322, 344], [258, 388]]],
+  cruzado: [[[300, 372], [150, 340]], [[88, 352], [226, 356]]],
+  senala: [[[296, 330], [350, 288]], [[98, 352], [122, 408]]],
+  barbilla: [[[300, 356], [222, 268]], [[108, 372], [214, 366]]],
+};
 export function dibujarMiembro(c, i, pose = "quieto", cuadro = 0) {
   const m = ELENCO[i], [pelo, ojo] = m.gato;
   c.lineJoin = c.lineCap = "round";
   const cerrados = pose === "risa", clave = i + "-" + cuadro + "-" + cerrados;
   if (!bases.has(clave)) {
     const b = document.createElement("canvas"); b.width = 384; b.height = 512;
-    dibujarGato(b.getContext("2d"), cuadro, { pelo, ojo, semilla: i + 1, pose: "sentado" }, cerrados);
-    bases.set(clave, b);
+    const g = b.getContext("2d", { willReadFrequently: true });
+    dibujarGato(g, cuadro, { pelo, ojo, semilla: i + 1, pose: "sentado", sinBrazos: true }, cerrados);
+    m.ropa(g);
+    const [r, v, a, alfa] = g.getImageData(156, 390, 1, 1).data; // la manga toma el color de su ropa
+    bases.set(clave, { lienzo: b, manga: alfa > 200 ? `rgb(${r},${v},${a})` : pelo });
   }
-  c.drawImage(bases.get(clave), 0, 0);
-  m.ropa(c);
-  const brazo = (x0, y0, x1, y1) => {
-    const d = `M${x0} ${y0}Q${(x0 + x1) / 2} ${y0 + 30} ${x1} ${y1}`;
-    f(c, d, null, 26); f(c, d, null, 16, pelo);
-    o(c, x1, y1 - 6, 24, pelo, 6);
-  };
-  if (pose === "palma1" || pose === "palma2") for (const k of [-1, 1]) brazo(192 + k * 52, 300, 192 + k * (pose === "palma1" ? 50 : 16), 332);
-  if (pose === "arriba") for (const k of [-1, 1]) brazo(192 + k * 52, 300, 192 + k * 152, 190);
-  // poses de ficha, para que nadie salga igual
-  if (pose === "saluda") { brazo(140, 300, 96, 352); brazo(244, 300, 338, 150); }
-  if (pose === "jarra") for (const k of [-1, 1]) { const d = `M${192 + k * 52} 300L${192 + k * 134} 348L${192 + k * 66} 392`; f(c, d, null, 26); f(c, d, null, 16, pelo); o(c, 192 + k * 66, 390, 22, pelo, 6); }
-  if (pose === "cruzado") for (const k of [1, -1]) { const d = `M${192 + k * 60} 300Q${192 + k * 40} 380 ${192 - k * 56} 334`; f(c, d, null, 28); f(c, d, null, 18, pelo); o(c, 192 - k * 56, 334, 21, pelo, 6); }
-  if (pose === "senala") { brazo(140, 300, 150, 356); brazo(244, 300, 350, 292); }
-  if (pose === "barbilla") { brazo(140, 300, 206, 356); brazo(244, 300, 212, 254); }
+  const { lienzo, manga } = bases.get(clave);
+  c.drawImage(lienzo, 0, 0);
+  const [der, izq] = BRAZOS[pose] ?? BRAZOS.quieto;
+  for (const [k, par] of [[-1, izq], [1, der]]) {
+    const codo = par ? par[0] : [384 - der[0][0], der[0][1]], mano = par ? par[1] : [384 - der[1][0], der[1][1]];
+    const d = `M${192 + k * 42} 292Q${codo[0]} ${codo[1]} ${mano[0]} ${mano[1]}`;
+    f(c, d, null, 34); f(c, d, null, 25, manga);
+    f(c, d, null, 5, "#ffffff22");
+    o(c, mano[0], mano[1], 17, pelo, 5);
+    for (const dx of [-6, 5]) f(c, `M${mano[0] + dx} ${mano[1] + 7}v8`, null, 3);
+  }
 }
 
 const hechos = new Map();

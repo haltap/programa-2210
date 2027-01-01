@@ -13,6 +13,7 @@ const D = {
   alto: '<rect x="7" y="7" width="10" height="10"/>',
   enviar: '<path d="M3 11l18-8-6 18-3-7z"/><path d="M12 14l9-11"/>',
   guardar: '<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>',
+  pantalla: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
   atras: '<path d="M15 5l-7 7 7 7"/>',
   sigue: '<path d="M9 5l7 7-7 7"/>',
 };
