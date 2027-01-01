@@ -2,4 +2,4 @@
 import { cpSync, rmSync, mkdirSync } from "node:fs";
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist");
-for (const f of ["index.html", "estilos.css", "grabar.html", "_headers", "src"]) cpSync(f, "dist/" + f, { recursive: true });
+for (const f of ["index.html", "estilos.css", "grabar.html", "_headers", "og.jpg", "src"]) cpSync(f, "dist/" + f, { recursive: true });

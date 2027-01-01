@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Playfair+Display:ital,wght@0,700;0,900;1,500&family=Special+Elite&family=Caveat:wght@500;700&display=block" rel="stylesheet">
+<style>body{margin:0;overflow:hidden;background:#080718}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<canvas id="c"></canvas>
+<script type="module">
+// Dibuja la invitación para compartir (1080×1350) o, con ?og, la vista previa del enlace (1200×630).
+import { crearFachada } from "../src/portada.js";
+import QR from "./qr.js";
+await Promise.all(['40px "Anton"', '30px "Special Elite"', '700 30px "Caveat"', '900 30px "Playfair Display"', 'italic 500 30px "Playfair Display"'].map((f) => document.fonts.load(f)));
+const og = location.search.includes("og");
+const L = document.querySelector("#c"), c = L.getContext("2d");
+L.width = og ? 1200 : 1080; L.height = og ? 630 : 1350;
+const F = document.createElement("canvas"); crearFachada(F)(1.2);
+const texto = (t, x, y, fuente, color, ancho) => { c.font = fuente; c.fillStyle = color; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(t, x, y, ancho); };
+const rr = (x, y, w, h, r, color) => { c.fillStyle = color; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
+
+if (og) {
+  c.drawImage(F, 0, 0, 960, 540, -40, -55, 1240, 698);
+  const v = c.createLinearGradient(700, 0, 1200, 0); v.addColorStop(0, "#08071800"); v.addColorStop(0.35, "#080718e6"); c.fillStyle = v; c.fillRect(700, 0, 500, 630);
+  c.save(); c.translate(1015, 315); c.rotate(0.035); rr(-160, -215, 320, 430, 14, "#e9dfc4"); c.strokeStyle = "#8a1e34"; c.lineWidth = 3; c.strokeRect(-142, -197, 284, 394);
+  texto("PASE DE", 0, -170, '26px "Special Elite"', "#8a1e34"); texto("INVITADA", 0, -112, '62px "Anton"', "#17101c");
+  texto("Emilia", 0, -30, '700 92px "Caveat"', "#27245a");
+  c.fillStyle = "#b79a5b"; c.fillRect(-110, 32, 220, 3);
+  texto("Un asiento en el sofá", 0, 74, 'italic 500 28px "Playfair Display"', "#17101c", 270); texto("la espera.", 0, 108, 'italic 500 28px "Playfair Display"', "#17101c");
+  texto("FUNCIÓN · 22:10", 0, 166, '24px "Special Elite"', "#8a1e34"); c.restore();
+} else {
+  // cielo, fachada y niebla
+  const g = c.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, "#080718"); g.addColorStop(0.5, "#2c1a48"); g.addColorStop(1, "#100a18"); c.fillStyle = g; c.fillRect(0, 0, 1080, 1350);
+  for (let i = 0; i < 90; i++) { c.fillStyle = "#fff0dc" + (i % 3 ? "66" : "aa"); c.fillRect((i * 397) % 1080, (i * 83) % 230, 2.4, 2.4); }
+  texto("DON BIGOTES TIENE EL GUSTO DE INVITARLA", 540, 62, '30px "Special Elite"', "#e9c880");
+  texto("Una función, una sola invitada", 540, 122, 'italic 500 50px "Playfair Display"', "#f0e6d0");
+  c.drawImage(F, 0, 0, 730, 520, 0, 176, 1080, 769);
+  const v = c.createLinearGradient(0, 170, 0, 290); v.addColorStop(0, "#130d2a"); v.addColorStop(1, "#130d2a00"); c.fillStyle = v; c.fillRect(0, 174, 1080, 116);
+  // el boleto, con su talón perforado
+  c.save(); c.translate(540, 1100); c.rotate(-0.022);
+  c.shadowColor = "#000a"; c.shadowBlur = 40; c.shadowOffsetY = 18; rr(-500, -190, 1000, 382, 22, "#e9dfc4"); c.shadowColor = "#0000";
+  c.fillStyle = "#130d1e"; for (const y of [-190, 192]) { c.beginPath(); c.arc(205, y, 30, 0, 7); c.fill(); }
+  c.setLineDash([9, 12]); c.strokeStyle = "#8a774a"; c.lineWidth = 4; c.beginPath(); c.moveTo(205, -150); c.lineTo(205, 152); c.stroke(); c.setLineDash([]);
+  c.strokeStyle = "#8a1e34"; c.lineWidth = 3; c.strokeRect(-476, -166, 650, 334);
+  texto("PASE DE INVITADA", -151, -130, '30px "Special Elite"', "#8a1e34");
+  texto("Emilia", -151, -45, '700 130px "Caveat"', "#27245a");
+  texto("El sofá ya tiene su nombre.", -151, 40, 'italic 500 36px "Playfair Display"', "#17101c", 600);
+  [["FORO", "Estudio 1", -345], ["FUNCIÓN", "22:10", -151], ["ASIENTO", "El sofá", 45]].forEach(([a, b, x]) => { texto(a, x, 96, '20px "Special Elite"', "#6f5f3a"); texto(b, x, 132, '700 32px "Playfair Display"', "#17101c"); });
+  // el talón: un QR pequeño, como sello de taquilla, con orejas de gato
+  const X = 350, Y = -14, lado = 176, m = lado / QR.length;
+  c.fillStyle = "#17101c"; for (const k of [-1, 1]) { c.beginPath(); c.moveTo(X + k * 104, Y - 98); c.lineTo(X + k * 92, Y - 150); c.lineTo(X + k * 44, Y - 104); c.fill(); }
+  rr(X - 106, Y - 106, 212, 212, 22, "#17101c"); rr(X - 97, Y - 97, 194, 194, 12, "#fffaf0");
+  c.fillStyle = "#17101c"; QR.forEach((fila, y) => [...fila].forEach((d, x) => d === "1" && c.fillRect(X - lado / 2 + x * m, Y - lado / 2 + y * m, m + 0.4, m + 0.4)));
+  texto("APUNTE LA CÁMARA", X, 124, '21px "Special Elite"', "#8a1e34", 240); texto("para entrar", X, 156, '700 32px "Caveat"', "#17101c");
+  c.restore();
+  texto("Se disfruta mejor con el teléfono en horizontal y con sonido.", 540, 1330, '22px "Special Elite"', "#bdb2d0");
+}
+document.title = "listo";
+</script>
