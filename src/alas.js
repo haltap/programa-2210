@@ -1,4 +1,5 @@
 // Las alas de artistas: cuatro camerinos amplios con su parodia gatuna, sus broncas y sus secretos.
+import { percheroBarra } from "./enseres.js";
 import { espejar } from "./espejo.js";
 import { aro, borde, platica } from "./senas.js";
 import * as THREE from "three";
@@ -40,10 +41,13 @@ const plano = (padre, w, h, textura, x, y, z, ry = 0, o = {}) => { const m = new
 /* lo propio de cada camerino */
 const DECOR = {
   miaurcury(g, X) {
-    for (let i = 0; i < 5; i++) { const x = X - 4 + i * 2; caja(g, 0.9, 1.7, 0.05, ORO, x, 1.5, -3.95); plano(g, 0.76, 1.56, lienzo(64, 128, (c) => { const k = c.createLinearGradient(0, 0, 64, 128); k.addColorStop(0, "#5a4a70"); k.addColorStop(1, "#241a30"); c.fillStyle = k; c.fillRect(0, 0, 64, 128); }), x, 1.5, -3.9); }
+    // pared de espejos: una sola luna que sí refleja, partida por montantes dorados
+    caja(g, 8.96, 1.72, 0.05, ORO, X, 1.5, -3.95); espejar(plano(g, 8.84, 1.58, null, X, 1.5, -3.92));
+    for (let i = 0; i < 4; i++) for (const d of [-0.5, 0.5]) caja(g, 0.07, 1.7, 0.03, ORO, X - 3 + i * 2 + d * 0.3, 1.5, -3.87, 0.006);
     for (let i = 0; i < 12; i++) tubo(g, 0.06, 0.07, 0.24, 0xe9dfc4, X + 2.6 + (i % 4) * 0.18, 0.94 + Math.floor(i / 4) * 0.02, -2.4 + Math.floor(i / 4) * 0.18, 0.008);
     caja(g, 1.1, 0.08, 0.8, 0x5a2a22, X + 2.9, 0.78, -2.2); tubo(g, 0.05, 0.1, 0.74, ORO, X + 2.9, 0.38, -2.2);
-    tubo(g, 0.025, 0.025, 1.9, 0xb89a60, X - 1.5, 0.95, -0.3).rotation.z = 0.25; bola(g, 0.14, 0x3a3644, X - 1.74, 1.9, -0.3);
+    tubo(g, 0.24, 0.28, 0.05, 0x3a3644, X - 1.5, 0.03, -0.3); tubo(g, 0.025, 0.025, 1.46, 0xb89a60, X - 1.5, 0.78, -0.3); // micrófono de pie, con su base
+    tubo(g, 0.05, 0.035, 0.2, 0x3a3644, X - 1.5, 1.6, -0.3); bola(g, 0.09, 0xb8b4c4, X - 1.5, 1.76, -0.3);
     // sus cosas de escenario, sin comparsas: fundas, partituras y el micrófono de pie
     for (let i = 0; i < 3; i++) { caja(g, 0.9, 0.5, 0.5, [0x2a1a2a, 0x3a2030, 0x1c2438][i], X - 3.9 + i * 0.5, 0.26 + (i % 2) * 0.5, 2.3); for (const d of [-0.32, 0.32]) caja(g, 0.04, 0.52, 0.52, ORO, X - 3.9 + i * 0.5 + d, 0.26 + (i % 2) * 0.5, 2.3, 0.004); }
   },
@@ -119,8 +123,7 @@ function amueblar(g, X, id) {
     caja(grupo, 0.06, 1.16, 1.42, ORO, x - 0.36, 1.58, z, 0.012); espejar(plano(grupo, 1.26, 1.0, null, x - 0.32, 1.58, z, Math.PI / 2));
     for (let i = 0; i < 6; i++) { const bz = z - 0.65 + i * 0.26; bola(grupo, 0.035, 0xfff0c0, x - 0.3, 2.13, bz, 0.004).material = brillo(0xfff0c0); halo(grupo, x - 0.26, 2.13, bz, 0.2, 0xffc870, 0.5); } }
   // perchero de vestuario (pared izquierda, al fondo del cuarto)
-  { const x = X - 5.45; tubo(grupo, 0.025, 0.025, 2.2, ORO, x, 1.9, 3.9, 0.006).rotation.x = Math.PI / 2; for (const z of [2.85, 4.95]) tubo(grupo, 0.028, 0.028, 1.9, ORO, x, 0.95, z, 0.006);
-    for (let i = 0; i < 9; i++) { const z = 3 + i * 0.23; tubo(grupo, 0.05, 0.22, 1.05, [c1, c2, c3][i % 3], x, 1.28, z, 0.012).scale.z = 0.42; bola(grupo, 0.03, ORO, x, 1.86, z, 0); } }
+  percheroBarra(grupo, grupo, X - 5.45, 3.9, 2.2, Math.PI / 2, 0, 1);
   // repisas con premios y recuerdos (pared derecha)
   for (const y of [1.5, 2.15, 2.8]) { caja(grupo, 0.34, 0.06, 2.2, NOGAL, X + 5.8, y, 3.5, 0.008);
     for (let i = 0; i < 6; i++) { const z = 2.6 + i * 0.36, k = (i + Math.round(y * 3)) % 4, x = X + 5.76;
@@ -238,8 +241,7 @@ export function crearAlas(escena, globo) {
       return { m, cuadros, x: m.position.x, y: m.position.y, n };
     });
     // utilería de producción común: perchero, guiones y estuche
-    for (const d of [-0.6, 0.6]) tubo(g, 0.022, 0.022, 1.7, ORO, X - 4.7 + d * 0.5, 0.85, 0.9 + d * 0.5, 0.006);
-    for (let i = 0; i < 5; i++) tubo(g, 0.06, 0.2, 0.9, [0xc8486a, 0x2e5a56, 0xd8a840, 0x74629f, 0xe9dfc4][i], X - 4.9 + i * 0.1, 1.15, 0.6 + i * 0.15, 0.012).scale.x = 0.5;
+    percheroBarra(g, g, X - 4.7, 0.9, 0.85, -Math.PI / 4, 0, 4);
     for (let i = 0; i < 6; i++) caja(g, 0.3, 0.012, 0.4, 0xe9dfc4, X + 3.6 + (i % 2) * 0.04, 0.5 + i * 0.014, -2.6, 0.004).rotation.y = i * 0.2;
     caja(g, 0.5, 0.48, 0.5, 0x4a2a20, X + 3.6, 0.24, -2.6, 0.012);
     charco(g, X, -1.4, 5, 3, a.luz, 0.03, 0.16);

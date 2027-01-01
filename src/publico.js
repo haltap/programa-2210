@@ -1,7 +1,7 @@
 // Las gradas y los balcones: cada gato reacciona a su ritmo, en oleadas.
 import * as THREE from "three";
 import { caja, tubo, bola, brillo, lienzo, pieza, toon } from "./tinta.js";
-import { texturaGato, actor, ELENCO } from "./elenco.js";
+import { texturaGato, texturaCartel, actor, ELENCO } from "./elenco.js";
 import { halo, charco, reflector } from "./efectos.js";
 import { fusionar } from "./fusionar.js";
 
@@ -12,10 +12,6 @@ const globo = (texto, color) => new THREE.SpriteMaterial({ transparent: true, de
   c.fillStyle = "#e9dfc4"; c.fill(p); c.strokeStyle = T; c.lineWidth = 7; c.stroke(p);
   c.fillStyle = color; c.font = '700 60px "Caveat", cursive'; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(texto, 128, 73, 200);
 }) });
-const pancarta = (texto, fondo, letra) => lienzo(256, 150, (c) => {
-  c.fillStyle = fondo; c.fillRect(0, 0, 256, 150); c.strokeStyle = T; c.lineWidth = 10; c.strokeRect(5, 5, 246, 140);
-  c.fillStyle = letra; c.font = '700 66px "Caveat", cursive'; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(texto, 128, 80, 226);
-});
 
 export function crearPublico(plato) {
   const gatos = [];
@@ -71,6 +67,13 @@ export function crearPublico(plato) {
     for (let n = 0; n < 4; n++) { const z = -1.4 + n * 1.9; bola(fijo, 0.07, ORO, k * 9.55, 2.46 + alza, z, 0.006).material = brillo(0xffdfa0); halo(plato, k * 9.48, 2.44 + alza, z, 0.9, 0xffb060, 0.5); charco(plato, k * 9.4, z, 1.8, 1.4, 0xffb870, 0.03, 0.18); }
   }
 
+  // cuatro traen pancarta: la sostienen con las dos patas y saltan con ella
+  for (const [idx, texto, fondo, letra] of [[4, "¡Emilia!", "#e9dfc4", "#7c2238"], [13, "22.10", "#1b1c38", "#d8bd7a"], [27, "¡Otra!", "#7c2238", "#f0e6c8"], [44, "te queremos", "#e9dfc4", "#2a4a7a"]]) {
+    const g = gatos[idx];
+    g.cartel = texturaCartel(g.i, texto, fondo, letra); g.m.material.map = g.cartel; g.lado = 1;
+    const alto = g.m.geometry.parameters.height; g.m.geometry.translate(0, -alto / 2, 0); g.m.geometry.scale(1, 640 / 512, 1); g.m.geometry.translate(0, alto * 320 / 512 , 0);
+  }
+
   /* ---------- lo que cada quien trae en las patas ---------- */
   const dibujo = (f) => new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, map: lienzo(128, 128, (c) => { c.lineJoin = c.lineCap = "round"; c.strokeStyle = T; c.lineWidth = 5; f(c); }) });
   const traza = (c, d, color) => { const p = new Path2D(d); c.fillStyle = color; c.fill(p); c.stroke(p); };
@@ -84,7 +87,7 @@ export function crearPublico(plato) {
   ];
   const planoCosa = new THREE.PlaneGeometry(0.3, 0.3);
   gatos.forEach((g, n) => {
-    if ((n * 7) % 5 > 1) return;
+    if (g.cartel || (n * 7) % 5 > 1) return;
     const m = new THREE.Mesh(planoCosa, COSAS[n % COSAS.length]);
     m.position.set(n % 2 ? 0.2 : -0.2, 0.26, 0.04); m.rotation.z = (n % 3 - 1) * 0.14; g.m.add(m);
   });
@@ -130,13 +133,6 @@ export function crearPublico(plato) {
   const vendedor = actor(plato, 1, 0.9, 0, 0.2, 6.6); vendedor.rotation.y = Math.PI;
   const charola = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.46), COSAS[0]); charola.position.set(0, 0.3, 0.05); vendedor.add(charola);
 
-  const carteles = [["¡Emilia!", "#e9dfc4", "#7c2238", 4], ["22.10", "#1b1c38", "#d8bd7a", 13], ["¡Otra!", "#7c2238", "#f0e6c8", 27], ["te queremos", "#e9dfc4", "#2a4a7a", 44]].map(([texto, f, l, idx]) => {
-    const g = gatos[idx], grupo = new THREE.Group(); grupo.position.set(g.m.position.x, g.y + 1.25, g.m.position.z - 0.04); grupo.rotation.y = Math.PI; plato.add(grupo);
-    const hoja = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.42), new THREE.MeshBasicMaterial({ map: pancarta(texto, f, l), side: THREE.DoubleSide }));
-    const palo = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.34, 0.02), new THREE.MeshBasicMaterial({ color: 0x5a4430 }));
-    palo.position.y = -0.36; grupo.add(hoja, palo);
-    return { grupo, y: grupo.position.y, fase: idx };
-  });
   const textos = { fiesta: ["¡bravo!", "¡eso!", "¡uuuh!"], aplauso: ["¡bravo!", "clap clap", "¡eso!"], risa: ["jajaja", "jijiji", "¡ay, no!"], ooh: ["awww", "ooooh", "qué nervios"], abucheo: ["buuu", "zzz…", "¿y ya?"], flashes: ["¡¿qué?!", "¡foto!", "lo grabé"] };
   const colores = { fiesta: "#7c2238", aplauso: "#7c2238", risa: "#2a4a7a", ooh: "#5a2a6a", abucheo: "#3a3a44", flashes: "#7c2238" };
   const globos = Object.fromEntries(Object.entries(textos).map(([k, v]) => [k, v.map((t) => globo(t, colores[k]))]));
@@ -165,7 +161,7 @@ export function crearPublico(plato) {
         if ((p.ocio -= dt) < 0) { // ocio: parpadear, asomarse, acompañar
           p.ocio = 1.5 + Math.random() * 5; const r = Math.random();
           p.gesto = r < 0.18 ? "risa" : r < 0.26 ? "palma1" : "quieto";
-          p.lado = Math.random() < 0.18 ? -1 : 1;
+          p.lado = !p.cartel && Math.random() < 0.18 ? -1 : 1; // con letras no se voltea
         }
         let pose = p.ocio < 0.18 ? "risa" : p.gesto === "palma1" && p.ocio > 4 ? "palma1" : "quieto";
         if (activo) {
@@ -181,7 +177,7 @@ export function crearPublico(plato) {
         p.m.scale.set(p.lado * p.talla * (2 - respira), p.talla * respira, p.talla);
         p.m.position.y = p.y + salto;
         p.m.rotation.z = inclina;
-        const mapa = texturaGato(p.i, pose);
+        const mapa = p.cartel ?? texturaGato(p.i, pose);
         if (p.m.material.map !== mapa) p.m.material.map = mapa;
       }
       const vivo = euforia > 0 && tipo !== "abucheo";
@@ -189,7 +185,6 @@ export function crearPublico(plato) {
       vendedor.position.z = 6.5 + k * 4.3; vendedor.position.y = Math.floor(k * 4.3 / 1.05) * 0.4 + 0.1 + Math.abs(Math.sin(t * 6)) * 0.05; vendedor.rotation.z = Math.sin(t * 6) * 0.05;
       for (const g of globosAire) { g.g.position.y = g.y + Math.sin(t * 1.4 + g.fase) * 0.08 + (vivo ? Math.abs(Math.sin(t * 5 + g.fase)) * 0.12 : 0); g.g.rotation.z = Math.sin(t * 0.9 + g.fase) * 0.09; }
       barridos.forEach((b, i) => { b.rotation.z = Math.PI + Math.sin(t * (vivo ? 1.8 : 0.4) + i * 2.1) * 0.5; b.material.uniforms.fuerza.value = vivo ? 0.17 : 0.07; });
-      for (const c of carteles) { c.grupo.position.y = c.y + (vivo ? Math.abs(Math.sin(t * 6.5 + c.fase)) * 0.14 : 0); c.grupo.rotation.z = Math.sin(t * (vivo ? 5 : 1) + c.fase) * (vivo ? 0.14 : 0.03); }
       vinetas.forEach((v) => (v.visible = euforia > 0.25 && va > v.userData.sale));
       chispas.forEach((h) => {
         const destella = euforia > 0 && tipo === "flashes" && Math.random() < 0.05;

@@ -10,7 +10,7 @@ const SITIO = new THREE.Vector3(-0.35, 0, 1.4), FUERA = 6.5;
 const suave = (k) => k * k * (3 - 2 * k);
 const tabla = (w, h, mapa) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: mapa, transparent: true }));
 
-export function crearEventos(escenario, decir) {
+export function crearEventos(escenario, decir, celebrar = () => {}) {
   let tareas = [], activo = false, reloj = 0;
   const vivos = new Set();
   const durante = (seg, f = () => {}) => new Promise((listo) => tareas.push({ t: 0, seg, f, listo }));
@@ -72,10 +72,10 @@ export function crearEventos(escenario, decir) {
     const i = Math.floor(Math.random() * N), meta = Math.PI * 10 + Math.PI / 2 + (i + 0.5) * paso;
     let clavo = 0;
     await durante(3.6, (k) => { rueda.rotation.z = meta * (1 - (1 - k) ** 3.4); const n = Math.floor(rueda.rotation.z / paso); if (n !== clavo) { clavo = n; S.paso(); aguja.rotation.z = Math.PI + 0.35; } else aguja.rotation.z += (Math.PI - aguja.rotation.z) * 0.2; });
-    S.asombro(); decir(`Cayó en «${CORTOS[i].toLowerCase()}»: ${RETOS[i]}.`);
+    S.asombro(); celebrar(2, "ooh"); decir(`Cayó en «${CORTOS[i].toLowerCase()}»: ${RETOS[i]}.`);
     const r = await elegir(RETOS[i], ["Listo", "Paso"], "Hágalo aquí, como salga…");
     const pasa = r.i === 1, puntos = pasa ? 3 : Math.min(10, 5 + Math.ceil(r.texto.length / 12));
-    decir(`El público califica: ${puntos} de 10.`); puntos > 6 ? S.ovacion(2.5) : S.aplaudir(1.2);
+    decir(`El público califica: ${puntos} de 10.`); puntos > 6 ? S.ovacion(2.5) : S.aplaudir(1.2); celebrar(puntos > 6 ? 2.5 : 1.4, puntos > 6 ? "fiesta" : "aplauso");
     await durante(2.4);
     await llevar(g);
     return { titulo: "Ruleta: " + RETOS[i], texto: pasa ? "Pasó con mucha dignidad." : r.texto || "Lo actuó sin palabras.", sube: puntos - 5 };
@@ -105,7 +105,7 @@ export function crearEventos(escenario, decir) {
       const suyo = DEL_GATO[i], igual = r.i === suyo;
       if (igual) iguales.push(PARES[i][r.i]);
       cartas[r.i].m.scale.setScalar(1.14); cartas[suyo].marco.material = brillo(0xffd040);
-      decir(igual ? `¡Yo también: ${PARES[i][suyo].toLowerCase()}!` : `Yo me quedo con ${PARES[i][suyo].toLowerCase()}.`); igual ? S.ovacion(1.5) : S.ooh();
+      decir(igual ? `¡Yo también: ${PARES[i][suyo].toLowerCase()}!` : `Yo me quedo con ${PARES[i][suyo].toLowerCase()}.`); igual ? S.ovacion(1.5) : S.ooh(); celebrar(1.8, igual ? "fiesta" : "ooh");
       await durante(1.6);
     }
     decir(iguales.length ? `${iguales.length} de ${PARES.length}. Comparten: ${iguales.join(", ").toLowerCase()}.` : "Cero de cinco. Eso también da para otra charla.");
@@ -125,7 +125,7 @@ export function crearEventos(escenario, decir) {
     caja(auricular, 0.34, 0.045, 0.06, NEGRO, 0, 0, 0, 0.012); for (const x of [-0.16, 0.16]) caja(auricular, 0.085, 0.07, 0.09, NEGRO, x, -0.03, 0, 0.014);
     await traer(g);
     let suena = true;
-    const timbrar = async () => { while (suena) { S.cortinilla(); await durante(1.4, (k) => (tel.rotation.z = k < 0.6 ? Math.sin(k * 90) * 0.09 : 0)); } tel.rotation.z = 0; };
+    const timbrar = async () => { while (suena) { S.telefono(); await durante(1.4, (k) => (tel.rotation.z = k < 0.6 ? Math.sin(k * 90) * 0.09 : 0)); } tel.rotation.z = 0; };
     timbrar(); decir("Ese teléfono no suena desde la temporada pasada…");
     await elegir("Suena el teléfono negro", ["Contestar"]);
     suena = false;
@@ -134,7 +134,7 @@ export function crearEventos(escenario, decir) {
     const dichas = [["¡Qué tierno!", 4], ["¿Solo dos veces? Esperaba tres.", 9], ["A mí no me consta nada.", -4]];
     const r = await elegir("¿Qué le contesta?", ["«¡Qué tierno!»", "«¿Solo dos veces?»", "«No me consta»"]);
     const [texto, sube] = dichas[r.i];
-    sube > 0 ? S.reir() : S.asombro(); decir("Cuelgo con una dignidad que no tengo.");
+    sube > 0 ? S.reir() : S.asombro(); celebrar(2, sube > 0 ? "risa" : "ooh"); decir("Cuelgo con una dignidad que no tengo.");
     await durante(0.5, (k) => { auricular.position.set(-0.22 * (1 - k), 0.27 + 0.32 * (1 - suave(k)), 0.08 * (1 - k)); auricular.rotation.z = 1.1 * (1 - k); });
     await durante(1.8); await llevar(g);
     return { titulo: "Llamada al aire", texto, sube };
@@ -152,7 +152,7 @@ export function crearEventos(escenario, decir) {
     decir("Por una sola vez, el interrogado soy yo. Escriba y selle.");
     const r = await elegir("Su pregunta para quien la invitó", ["Dejarla en el buzón"], "Lo que quiera saber…");
     await durante(1.2, (k) => { sobre.position.set(0, 1.46 + Math.sin(k * Math.PI) * 0.5 - suave(k) * 0.54, 0.08 + Math.sin(k * Math.PI) * 0.3); sobre.rotation.y = k * Math.PI * 4; sobre.scale.setScalar(1 - k * 0.6); });
-    sobre.visible = false; S.asombro(); decir("Sellada. Se entrega después del programa.");
+    sobre.visible = false; S.asombro(); celebrar(1.8, "ooh"); decir("Sellada. Se entrega después del programa.");
     await durante(2.4); await llevar(g);
     return { titulo: "Emilia pregunta", texto: r.texto || "Se la guarda para decirla en persona.", sube: r.texto ? 8 : 0 };
   }

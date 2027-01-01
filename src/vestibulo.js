@@ -5,6 +5,7 @@ import { toon, brillo, pieza, caja, tubo, lienzo } from "./tinta.js";
 import { halo, charco, reflector } from "./efectos.js";
 import { espejar, cristal } from "./espejo.js";
 import { pegarNotas } from "./notas.js";
+import { relojPie, relojPared, percheroArbol, percheroBarra, campanilla, armadura } from "./enseres.js";
 import { platica } from "./senas.js";
 import { empleado } from "./personal.js";
 import { colgarCartel } from "./posters.js";
@@ -16,7 +17,8 @@ export const P2 = 6, Z = 9; // altura del segundo piso y medio ancho del edifici
 export const ESC = { z: -8.25, z0: -8.8, z1: -7.7 }; // la escalera, pegada al muro del fondo
 export const OBSTACULOS = { abajo: [], arriba: [] };
 
-const H = 5.9, X0 = E + 0.92, X1 = E + 9.98, LARGO = X1 - X0, CX = (X0 + X1) / 2;
+const H = 5.9, X0 = E + 0.92, X1 = E + 9.88; // el muro de la puerta queda por dentro de las molduras de la fachada
+const LARGO = X1 - X0, CX = (X0 + X1) / 2;
 const ORO = 0xc9a44c, LATON = 0x9a7430, NOGAL = 0x3a2010, CAOBA = 0x582c16, VERDE = 0x1c4a32, VERDE2 = 0x27603f, MARFIL = 0xd8c49a, CUERO = 0x6a3a1c, HIERRO = 0x241c18;
 const TINTA = "#140b06";
 const estorbo = (donde, x, z, w, d) => donde.push([x - w / 2, x + w / 2, z - d / 2, z + d / 2]);
@@ -215,6 +217,7 @@ export function vestibulo(g, fijo, vivos) {
     for (const x of k > 0 ? [E + 3.6, E + 6.45] : [E + 9.6]) aplique(g, fijo, x, 2.75, k * (Z - 0.03), k > 0 ? Math.PI : 0); // sin pisar cuadros ni escalera
     for (const z of [2.9, 5.6]) aplique(g, fijo, X0 + 0.05, 2.75, k * z, Math.PI / 2);
   }
+  caja(fijo, 0.16, 0.03, 1.9, LATON, E + 9.94, 0.012, 0, 0); caja(fijo, 0.16, 0.03, 2.1, LATON, E + 9.94, P2 + 0.012, 0, 0); // umbrales
   // camino de alfombra del ascensor a la puerta
   alfombra(g, 8.6, 1.5, E + 5.4, 0, 0);
 
@@ -226,15 +229,14 @@ export function vestibulo(g, fijo, vivos) {
   hoja(g, 0.62, 0.3, new THREE.MeshBasicMaterial({ map: letrero("22.10", 320, 150, 82), color: 0xe8d8c0 }), RX, 0.6, RZ + 0.345);
   const lila = empleado(g, "recepcion", 1.55, RX, 0.48, RZ - 0.55);
   caja(fijo, 0.52, 0.045, 0.36, MARFIL, RX - 0.5, 1.15, RZ + 0.05, 0.008); caja(fijo, 0.02, 0.055, 0.36, 0x8a2414, RX - 0.5, 1.16, RZ + 0.05, 0);
-  caja(fijo, 0.16, 0.05, 0.16, NOGAL, RX + 0.5, 1.15, RZ + 0.15, 0.006); pieza(new THREE.ConeGeometry(0.08, 0.09, 8), toon(ORO), { x: RX + 0.5, y: 1.22, z: RZ + 0.15, borde: 0.01, padre: fijo });
+  campanilla(fijo, RX + 0.5, 1.125, RZ + 0.15);
   caja(fijo, 0.3, 0.12, 0.22, HIERRO, RX + 0.98, 1.18, RZ - 0.05, 0.012); caja(fijo, 0.36, 0.05, 0.07, HIERRO, RX + 0.98, 1.27, RZ - 0.05, 0.008);
   velador(g, fijo, RX - 1.1, 1.12, RZ - 0.02, true);
   taza(fijo, RX + 0.16, 1.125, RZ + 0.2);
   caja(fijo, 3, 3.1, 0.16, NOGAL, RX, 1.55, -3.72, 0.02); caja(fijo, 3.16, 0.14, 0.26, LATON, RX, 3.16, -3.7, 0.012);
   friso(g, 3, 3.38, RX, -3.62, 0, 0.3);
   hoja(g, 1.9, 1.5, pintada(casillas()), RX - 0.1, 1.9, -3.62);
-  caja(fijo, 0.5, 0.5, 0.1, LATON, RX + 1.15, 2.45, -3.6, 0.012);
-  hoja(g, 0.4, 0.4, new THREE.MeshBasicMaterial({ color: 0xe8d8b8, map: lienzo(128, 128, (c) => { c.fillStyle = "#f0e0b8"; c.fillRect(0, 0, 128, 128); c.strokeStyle = TINTA; c.lineWidth = 5; c.strokeRect(6, 6, 116, 116); c.fillStyle = TINTA; c.font = "700 17px Georgia, serif"; c.textAlign = "center"; c.fillText("XII", 64, 26); c.fillText("VI", 64, 116); c.fillText("III", 108, 70); c.fillText("IX", 20, 70); c.lineCap = "round"; c.lineWidth = 7; c.beginPath(); c.moveTo(64, 64); c.lineTo(36, 46); c.stroke(); c.lineWidth = 4; c.beginPath(); c.moveTo(64, 64); c.lineTo(98, 42); c.stroke(); }) }), RX + 1.15, 2.45, -3.545);
+  relojPared(g, fijo, RX + 1.17, 2.42, -3.61, 0, 0.19);
   hoja(g, 1.6, 0.36, new THREE.MeshBasicMaterial({ map: letrero("RECEPCIÓN", 520, 120, 68), color: 0xf0dcc0 }), RX, 2.86, -3.62);
   estorbo(ab, RX, -2.85, 3.05, 2);
   bajo(g, RX, RZ, 3, 1);
@@ -285,16 +287,10 @@ export function vestibulo(g, fijo, vivos) {
 
   /* ----- reloj de pie, perchero con el abrigo olvidado y el carrito de equipaje ----- */
   const KX = E + 9.35, KZ = Z - 0.35;
-  caja(fijo, 0.56, 1.5, 0.34, CAOBA, KX, 0.75, KZ, 0.02); caja(fijo, 0.68, 0.74, 0.4, NOGAL, KX, 1.88, KZ, 0.022); pieza(new THREE.ConeGeometry(0.42, 0.28, 4), toon(CAOBA), { x: KX, y: 2.39, z: KZ, borde: 0.016, padre: fijo }).rotation.y = Math.PI / 4;
-  hoja(g, 0.5, 0.5, new THREE.MeshBasicMaterial({ color: 0xe8d8b8, map: lienzo(128, 128, (c) => { c.fillStyle = "#c99a4c"; c.fillRect(0, 0, 128, 128); c.fillStyle = "#f0e0b8"; c.fillRect(12, 12, 104, 104); c.strokeStyle = TINTA; c.lineWidth = 3; c.strokeRect(12, 12, 104, 104); c.fillStyle = TINTA; for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6; c.fillRect(62 + Math.sin(a) * 42, 62 - Math.cos(a) * 42, 4, 4); } c.lineWidth = 6; c.beginPath(); c.moveTo(64, 64); c.lineTo(40, 48); c.stroke(); c.lineWidth = 4; c.beginPath(); c.moveTo(64, 64); c.lineTo(96, 46); c.stroke(); }) }), KX, 1.9, KZ - 0.205, Math.PI);
-  hoja(g, 0.24, 0.8, new THREE.MeshBasicMaterial({ color: 0x1a0c06 }), KX, 0.9, KZ - 0.175, Math.PI);
-  const pendulo = new THREE.Group(); pendulo.position.set(KX, 1.28, KZ - 0.19); g.add(pendulo);
-  caja(pendulo, 0.018, 0.6, 0.01, ORO, 0, -0.3, 0, 0); caja(pendulo, 0.13, 0.13, 0.015, ORO, 0, -0.62, 0, 0.008).rotation.z = Math.PI / 4;
+  const pendulo = relojPie(g, fijo, KX, KZ, Math.PI);
   estorbo(ab, KX, KZ, 0.7, 0.45);
   const GX = E + 9.25, GZ = 4.9;
-  tubo(fijo, 0.03, 0.03, 1.8, NOGAL, GX, 0.9, GZ, 0.008); for (const a of [0, 1.57, 3.14, 4.71]) { caja(fijo, 0.34, 0.04, 0.05, NOGAL, GX + Math.cos(a) * 0.16, 0.03, GZ + Math.sin(a) * 0.16, 0.006).rotation.y = -a; const b = caja(fijo, 0.2, 0.025, 0.025, LATON, GX + Math.cos(a) * 0.1, 1.74, GZ + Math.sin(a) * 0.1, 0.004); b.rotation.set(0, -a, 0.4); }
-  pieza(new THREE.CylinderGeometry(0.11, 0.27, 0.95, 5), toon(0x6a4a24), { x: GX - 0.14, y: 1.18, z: GZ, borde: 0.018, padre: fijo }).rotation.z = -0.06; caja(fijo, 0.08, 0.5, 0.1, NOGAL, GX - 0.34, 1.2, GZ, 0.006);
-  caja(fijo, 0.34, 0.025, 0.34, HIERRO, GX + 0.02, 1.83, GZ, 0.008); tubo(fijo, 0.11, 0.13, 0.13, HIERRO, GX + 0.02, 1.9, GZ, 0.01);
+  percheroArbol(g, fijo, GX, GZ, -Math.PI / 2);
   estorbo(ab, GX - 0.05, GZ, 0.5, 0.5);
   const CARX = E + 8.6, CARZ = -3.1;
   caja(fijo, 1.1, 0.07, 0.62, 0x8a2414, CARX, 0.26, CARZ, 0.016); for (const a of [-0.5, 0.5]) for (const b of [-0.27, 0.27]) { tubo(fijo, 0.018, 0.018, 1.5, ORO, CARX + a, 1, CARZ + b, 0.006); caja(fijo, 0.09, 0.14, 0.06, HIERRO, CARX + a * 0.9, 0.12, CARZ + b, 0.006); }
@@ -453,11 +449,11 @@ export function segundo(g, fijo, vivos) {
       c.fillStyle = "#f0d070"; c.fill(p); c.save(); c.clip(p); c.strokeStyle = "#8a5a1870"; c.lineWidth = 3; for (let x = -200; x < 256; x += 11) { c.beginPath(); c.moveTo(x, 256); c.lineTo(x + 130, 40); c.stroke(); } c.restore();
       c.strokeStyle = "#1c0e10"; c.lineWidth = 7; c.stroke(p); c.lineWidth = 5; c.beginPath(); c.moveTo(56, 112); c.quadraticCurveTo(72, 124, 88, 112); c.moveTo(90, 118); c.lineTo(108, 146); c.lineTo(90, 150); c.moveTo(60, 178); c.quadraticCurveTo(80, 190, 98, 174); c.stroke(); }) }));
     luna.position.set(UX + 1.6, Y + 1.1, UZ + 0.7); luna.rotation.y = -Math.PI / 2; g.add(luna); }
+  caja(fijo, 0.5, 0.07, 0.8, NOGAL, UX + 1.64, Y + 0.035, UZ + 0.7, 0.012); tubo(fijo, 0.03, 0.03, 0.62, NOGAL, UX + 1.64, Y + 0.36, UZ + 0.7, 0.007); // la luna va clavada a su bastidor
   tubo(fijo, 0.02, 0.02, 0.62, NOGAL, UX + 1.6, Y + 0.31, UZ + 0.7, 0.006); caja(fijo, 0.5, 0.05, 0.5, NOGAL, UX + 1.6, Y + 0.03, UZ + 0.7, 0.008);
   caja(fijo, 0.8, 0.4, 0.5, 0x5a2a14, UX - 1.35, Y + 0.2, UZ + 0.4, 0.02); const tapa = caja(fijo, 0.8, 0.1, 0.5, 0x6a3418, UX - 1.35, Y + 0.6, UZ + 0.66, 0.016); tapa.rotation.x = -1.1;
   for (let i = 0; i < 12; i++) caja(fijo, 0.07, 0.07, 0.07, [ORO, 0xff70a0, 0x60d8c0][i % 3], UX - 1.62 + (i % 5) * 0.13, Y + 0.43 + (i % 3) * 0.04, UZ + 0.34 + (i % 4) * 0.07, 0.01).rotation.set(i, i * 2, 0);
-  { const x = UX + 0.6, z = UZ + 1.05; for (const d of [-0.09, 0.09]) tubo(fijo, 0.06, 0.07, 0.6, 0x4a5068, x + d, Y + 0.3, z, 0.012); caja(fijo, 0.4, 0.46, 0.24, 0x565c78, x, Y + 0.84, z, 0.018); for (const d of [-0.26, 0.26]) tubo(fijo, 0.05, 0.06, 0.48, 0x4a5068, x + d, Y + 0.84, z, 0.012);
-    caja(fijo, 0.24, 0.24, 0.22, 0x6a7090, x, Y + 1.22, z, 0.016); caja(fijo, 0.18, 0.035, 0.02, HIERRO, x, Y + 1.23, z - 0.118, 0); pieza(new THREE.ConeGeometry(0.07, 0.22, 4), toon(0x9a1c4a), { x, y: Y + 1.45, z, borde: 0.01, padre: fijo }); }
+  armadura(g, fijo, UX + 0.6, Y, UZ + 1.05, -Math.PI / 2);
   for (const [d, col] of [[0, 0x2a4a8a], [0.17, 0x8a2a5a], [0.08, 0x2a6a4a]]) tubo(fijo, 0.075, 0.075, 2.1, col, UX - 0.4 + d * 2.4, Y + 0.09 + (d === 0.08 ? 0.14 : 0), UZ + 1.5, 0.012).rotation.z = Math.PI / 2;
   estorbo(ar, UX, UZ, 1.6, 0.9); estorbo(ar, UX + 1.6, UZ + 0.7, 0.6, 0.6); estorbo(ar, UX - 1.35, UZ + 0.5, 0.85, 0.65); estorbo(ar, UX + 0.6, UZ + 1.05, 0.65, 0.4); estorbo(ar, UX, UZ + 1.5, 2.2, 0.25); bajo(g, UX, UZ, 1.7, 1, Y);
 
@@ -465,10 +461,7 @@ export function segundo(g, fijo, vivos) {
 
   // percheros con el vestuario
   for (const [x, z] of [[E + 7.8, -6.6], [E + 6, -6.6]]) {
-    for (const d of [-0.72, 0.72]) { tubo(fijo, 0.022, 0.022, 1.6, ORO, x + d, Y + 0.8, z, 0.006); caja(fijo, 0.06, 0.04, 0.5, ORO, x + d, Y + 0.03, z, 0.004); }
-    caja(fijo, 1.5, 0.04, 0.04, ORO, x, Y + 1.6, z, 0.006);
-    for (let i = 0; i < 9; i++) { const col = [0x8a2414, 0x1c4a32, 0xb8862e, 0x5a3a1a, 0xd8c49a][(i + Math.round(x)) % 5], h = 0.75 + (i % 3) * 0.14;
-      pieza(new THREE.CylinderGeometry(0.06, 0.2, h, 4), toon(col), { x: x - 0.62 + i * 0.155, y: Y + 1.5 - h / 2, z, borde: 0.01, padre: fijo }).scale.x = 0.36; }
+    percheroBarra(g, fijo, x, z, 1.5, 0, Y, Math.round(x));
     estorbo(ar, x, z, 1.6, 0.55); bajo(g, x, z, 1.6, 0.6, Y);
   }
   // maniquíes de costura
@@ -508,9 +501,9 @@ export function segundo(g, fijo, vivos) {
   for (const [x, z] of [[E + 9.4, 4.9], [E + 9.4, -1.5 - 7], [E + 1.5, -2], [E + 1.5, 3]]) { helecho(fijo, x, z, Y, 12); estorbo(ar, x, z, 0.5, 0.5); }
 
   // en los muros: cuadros, carteles y avisos
-  colgarPintura(g, 4, 0.86, E + 3.6, Y + 1.8, -Z + 0.06, 0); colgarPintura(g, 5, 0.86, E + 6.5, Y + 2.2, Z - 0.06, Math.PI);
-  colgarPintura(g, 6, 0.8, X0 + 0.08, Y + 1.75, 3, Math.PI / 2); colgarPintura(g, 7, 0.8, X0 + 0.08, Y + 1.75, -2.6, Math.PI / 2);
-  colgarCartel(g, 5, 0.7, X1 - 0.08, Y + 1.6, 1.9, -Math.PI / 2); colgarCartel(g, 15, 0.7, X1 - 0.08, Y + 1.6, -1.9, -Math.PI / 2);
+  colgarPintura(g, 4, 0.86, E + 3.6, Y + 2.12, -Z + 0.06, 0); colgarPintura(g, 5, 0.86, E + 6.5, Y + 2.2, Z - 0.06, Math.PI);
+  colgarPintura(g, 6, 0.8, X0 + 0.08, Y + 2.1, 3, Math.PI / 2); colgarPintura(g, 7, 0.8, X0 + 0.08, Y + 2.1, -2.6, Math.PI / 2);
+  colgarCartel(g, 5, 0.7, X1 - 0.08, Y + 2.06, 1.9, -Math.PI / 2); colgarCartel(g, 15, 0.7, X1 - 0.08, Y + 2.06, -1.9, -Math.PI / 2);
   hoja(g, 1.9, 0.4, new THREE.MeshBasicMaterial({ map: letrero("PISO 2 · PRODUCCIÓN", 680, 140, 56), color: 0xf0dcc0 }), X0 + 0.1, Y + 2.7, 2.4, Math.PI / 2);
   hoja(g, 1.2, 0.3, new THREE.MeshBasicMaterial({ map: letrero("SOLO PERSONAL", 480, 120, 54), color: 0xf0c0a0 }), X1 - 0.09, Y + 2.68, 6, -Math.PI / 2);
 

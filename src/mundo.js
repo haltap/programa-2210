@@ -187,7 +187,7 @@ export function crearMundo({ plato, alas, llegada, S, pedirLlave }) {
       const llega = llamada.t >= llamada.dura;
       if (!llega) { if (abierta === 0) cabina.marcar(piso, llamada.a > piso ? "▲" : "▼"); return; }
       piso = llamada.a; llamada = null; espera = 9;
-      cabina.grupo.position.set(piso === 3 ? CAJA3 : E, piso === 2 ? P2 : 0, 0); cabina.marcar(piso); S.cortinilla();
+      cabina.grupo.position.set(piso === 3 ? CAJA3 : E, piso === 2 ? P2 : 0, 0); cabina.marcar(piso); S.campana();
     }
     if (dentro) espera = 4; else if (espera > 0 && !cerca) espera = Math.max(0, espera - dt);
     const quiere = piso === p1 && (dentro || espera > 0) ? 1 : 0;

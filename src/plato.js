@@ -3,6 +3,7 @@ import { espejar } from "./espejo.js";
 import { colgarCartel } from "./posters.js";
 import { colgarPotro } from "./potros.js";
 import { pegarNotas } from "./notas.js";
+import { percheroBarra } from "./enseres.js";
 import { cielo as cieloNocturno, torres } from "./ciudad.js";
 import * as THREE from "three";
 import { toon, brillo, pieza, caja, bola, tubo, lienzo, tapiz, tablas, ajedrez } from "./tinta.js";
@@ -181,9 +182,7 @@ export function crearPlato(escena) {
     pegarNotas(camerino, 22, [[X - 1.5, 1.62, 3.37, Math.PI], [X - 4.17, 1.42, -0.5, Math.PI / 2], [X - 4.17, 2.02, 2.75, Math.PI / 2], [X + 4.17, 1.38, 2.62, -Math.PI / 2]]);
     // perchero con vestidos y sombreros
     const PZ = 3.05;
-    for (const k of [-1, 1]) { tubo(camerino, 0.022, 0.022, 1.75, ORO, X + 0.4 + k * 0.8, 0.88, PZ); tubo(camerino, 0.14, 0.16, 0.04, ORO, X + 0.4 + k * 0.8, 0.02, PZ); }
-    tubo(camerino, 0.018, 0.018, 1.62, ORO, X + 0.4, 1.74, PZ).rotation.z = Math.PI / 2;
-    [0x8a1c3c, 0x2a2a6a, 0xd8a840, 0x1c5a52, 0xc8486a, 0x14101c].forEach((col, i) => { const x = X - 0.25 + i * 0.26; tubo(camerino, 0.07, 0.19, 0.95, col, x, 1.18, PZ).scale.z = 0.4; tubo(camerino, 0.006, 0.006, 0.08, ORO, x, 1.7, PZ); });
+    percheroBarra(camerino, camerino, X + 0.4, PZ, 1.6, 0, 0, 5);
     for (const [x, col] of [[-0.5, 0x2a1830], [0.5, 0x8a4430], [1.2, 0x2c543e]]) { tubo(camerino, 0.17, 0.17, 0.03, col, X + x, 2.62, 3.22); tubo(camerino, 0.09, 0.11, 0.14, col, X + x, 2.7, 3.22); }
     // diván, mesita con ramo y tarjeta, maleta y bombillas
     caja(camerino, 1.5, 0.3, 0.62, VINO, X - 2.5, 0.33, 2.9); caja(camerino, 1.5, 0.5, 0.16, 0x6a1c34, X - 2.5, 0.68, 3.18); bola(camerino, 0.16, 0xd8a840, X - 3.05, 0.6, 2.95).scale.set(1, 0.7, 0.8);

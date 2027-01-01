@@ -5,11 +5,13 @@ import { lapiz } from "./gatos.js";
 import { guardaCuadros } from "./cuadros.js";
 import { FLACOS, dibujarFlaco } from "./presentador2.js";
 import { NUEVOS, dibujarNuevo } from "./presentador3.js";
+import { dibujarGordo } from "./gordo.js";
 
 const T = "#0d0812", ORO = "#e0bc5c";
 
-// cuatro vestuarios del primer anfitrión y cinco anfitriones de complexión media; se prueban con ?bigotes=1..17
+// cuatro vestuarios del primer anfitrión y cinco anfitriones de complexión media; se prueban con ?bigotes=1..18
 export const DISENOS = [
+  { nombre: "Don Bigotes", gordo: true },
   { nombre: "El Mago de Medianoche", pelo: "#262230", mascara: "#e8e2d4", abrigo: "#1b1c3e", manga: "#222a58", camisa: "#d8d0c0", solapa: "#0f1030", capa: ["#120c1c", "#5c1830"], ancho: 1, largo: 1, ojos: "ambar", iris: "#ffc94a", bigote: "cera", sombrero: "chistera", monoculo: true },
   { nombre: "El Enterrador", pelo: "#a9a3ae", mascara: "#efe9dc", abrigo: "#15131a", manga: "#1c1a22", camisa: "#8a8690", solapa: "#08070c", capa: ["#08070c", "#26222e"], ancho: 0.82, largo: 1.13, ojos: "huecos", iris: "#dff6ff", bigote: "caido", sombrero: "ala" },
   { nombre: "El Muñeco Cosido", pelo: "#5a4668", mascara: "#d8c8a8", abrigo: "#3a2028", manga: "#4a2834", camisa: "#e0d4bc", solapa: "#6a1c30", capa: null, ancho: 1.14, largo: 0.93, ojos: "boton", iris: "#b8e860", bigote: "hilos", sombrero: "mechon", cosido: true },
@@ -32,9 +34,10 @@ const CARAS = {
 };
 export function dibujarPresentador(c, pose = "quieto", t = 0, cuadro = 0, parpadeo = false, mira = 0, cual = diseno) {
   const cara = CARAS[pose] ?? {}, D = DISENOS[cual];
+  if (D.gordo) return dibujarGordo(c, pose, t, cuadro, parpadeo, mira);
   if (D.nuevo) return dibujarNuevo(c, D, cara, pose, t, cuadro, parpadeo, mira);
   if (D.extra) return dibujarFlaco(c, D, cara, pose, t, cuadro, parpadeo, mira);
-  const PELO = D.pelo, AZUL = D.manga, BLANCO = cual === 3 ? "#d8d0e4" : "#e8e2d4";
+  const PELO = D.pelo, AZUL = D.manga, BLANCO = cual - 1 === 3 ? "#d8d0e4" : "#e8e2d4";
   const { forma, linea, ovalo, punto, miembro, relleno } = lapiz(c, cuadro + 11);
   const { borde } = lapiz(c, cuadro + 11);
   const M = (p) => p.map(([x, y]) => [512 - x, y]);
@@ -51,7 +54,7 @@ export function dibujarPresentador(c, pose = "quieto", t = 0, cuadro = 0, parpad
   /* hombros caídos y frac gastado */
   forma([[190, 330], [128, 352], [84, 430], [52, 640], [460, 640], [428, 430], [384, 352], [322, 330]], D.abrigo);
   forma([[214, 328], [298, 328], [284, 476], [256, 556], [228, 476]], D.camisa, { sombra: 0.5 });
-  if (cual === 2) for (const x of [118, 150, 362, 394]) linea([[x, 420], [x + (x < 256 ? -12 : 12), 636]], 9, "#c8a878", 1.5, 0.55);
+  if (cual - 1 === 2) for (const x of [118, 150, 362, 394]) linea([[x, 420], [x + (x < 256 ? -12 : 12), 636]], 9, "#c8a878", 1.5, 0.55);
   for (const y of [404, 442, 480]) { punto(256, y, 8, T); punto(256, y, 5, "#8a1c34"); for (const k of [-1, 1]) linea([[256 + k * 3, y - 2], [256 - k * 3, y + 2]], 1.5, T, 0.4); }
   const solapa = [[204, 332], [166, 364], [194, 410], [172, 428], [246, 590], [232, 452], [218, 372]];
   forma(solapa, D.solapa, { sombra: 0.5 }); forma(M(solapa), D.solapa, { sombra: 0.5 });
@@ -72,7 +75,7 @@ export function dibujarPresentador(c, pose = "quieto", t = 0, cuadro = 0, parpad
   const ladea = pose === "sorpresa" ? 0 : pose === "rie" ? Math.sin(t * 9) * 0.08 : Math.sin(t * 0.8) * 0.06 + 0.03;
   c.translate(256 + mira * 14, 320); c.rotate(ladea + mira * 0.05); c.scale(D.ancho, D.largo); c.translate(-256, -320);
   for (const k of [-1, 1]) {
-    const oreja = cual === 3 ? [[256 + k * 96, 172], [256 + k * 150, 60], [256 + k * 204, 10], [256 + k * 172, 92], [256 + k * 128, 196]] : cual === 2 && k > 0 ? [[352, 170], [420, 96], [406, 132], [436, 140], [384, 196]] : [[256 + k * 96, 170], [256 + k * 182, 48], [256 + k * 166, 92], [256 + k * 186, 104], [256 + k * 128, 196]];
+    const oreja = cual - 1 === 3 ? [[256 + k * 96, 172], [256 + k * 150, 60], [256 + k * 204, 10], [256 + k * 172, 92], [256 + k * 128, 196]] : cual - 1 === 2 && k > 0 ? [[352, 170], [420, 96], [406, 132], [436, 140], [384, 196]] : [[256 + k * 96, 170], [256 + k * 182, 48], [256 + k * 166, 92], [256 + k * 186, 104], [256 + k * 128, 196]];
     forma(oreja, PELO); relleno([[256 + k * 114, 168], [256 + k * 158, 88], [256 + k * 128, 180]], "#7a3a54", 2, 0.9);
   }
   forma([[256, 104], [326, 116], [368, 164], [374, 222], [432, 252], [378, 262], [418, 300], [350, 292], [312, 326], [256, 346], [200, 326], [162, 292], [94, 300], [134, 262], [80, 252], [138, 222], [144, 164], [186, 116]], PELO);
@@ -85,7 +88,7 @@ export function dibujarPresentador(c, pose = "quieto", t = 0, cuadro = 0, parpad
   }
   if (D.antifaz) { forma([[256, 156], [300, 168], [358, 170], [372, 214], [344, 262], [300, 252], [268, 268], [256, 240]], "#efe9f2", { sombra: 0.4, grosor: 2.5 }); linea([[330, 170], [318, 198], [330, 214], [322, 240]], 2, "#5a4a6a", 1.5); }
   if (D.cosido) { for (const [a, b] of [[[150, 150], [210, 128]], [[322, 118], [356, 176]], [[170, 290], [216, 326]]]) { linea([a, b], 2.5, "#e8d8b0", 1); for (let i = 1; i < 6; i++) { const x = a[0] + ((b[0] - a[0]) * i) / 6, y = a[1] + ((b[1] - a[1]) * i) / 6; linea([[x - 7, y + 5], [x + 7, y - 5]], 2.5, "#e8d8b0", 0.5); } } }
-  if (cual === 1) for (const k of [-1, 1]) relleno([[256 + k * 52, 250], [256 + k * 88, 268], [256 + k * 62, 306], [256 + k * 38, 282]], "#5a5468", 2, 0.4);
+  if (cual - 1 === 1) for (const k of [-1, 1]) relleno([[256 + k * 52, 250], [256 + k * 88, 268], [256 + k * 62, 306], [256 + k * 38, 282]], "#5a5468", 2, 0.4);
 
   /* ojos hundidos que brillan */
   const abre = cara.abre ?? 1, [mx, my] = cara.mirada ?? [mira * 7, 0];

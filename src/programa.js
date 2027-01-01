@@ -80,11 +80,17 @@ function decir(texto, quien = "Don Bigotes") {
   $("#dialogo").hidden = false; $("#dialogo").classList.remove("listo"); $("#quien").textContent = quien;
   clearInterval(decir.reloj);
   const el = $("#frase"); let i = 0;
-  decir.reloj = setInterval(() => { el.textContent = texto.slice(0, ++i); if (i >= texto.length) { clearInterval(decir.reloj); $("#dialogo").classList.add("listo"); } }, 20);
+  decir.reloj = setInterval(() => { el.textContent = texto.slice(0, ++i); if (i >= texto.length) { clearInterval(decir.reloj); decir.reloj = null; $("#dialogo").classList.add("listo"); } }, 38);
   // él habla de verdad; quien pregunta desde las gradas solo murmura
   if (quien === "Don Bigotes") { if (!PREGUNTAS.some((p, i) => VOZ[i] && texto.endsWith(p))) Habla.hablar(texto); }
   else S.balbuceo(texto.length, 1.25);
-  if (quien === "Don Bigotes" && presentador.pose === "quieto") presentador.hacer("habla", Math.min(3.2, texto.length * 0.05));
+  if (quien === "Don Bigotes" && presentador.pose === "quieto") presentador.hacer("habla", Math.min(6, texto.length * 0.07));
+}
+// nada nuevo empieza mientras él siga escribiendo o hablando: primero que termine, y un respiro
+function cuandoCalle(minimo, hacer) {
+  let vueltas = 0;
+  const mirar = () => { if ((decir.reloj || Habla.hablando()) && vueltas++ < 60) despues(0.4, mirar); else despues(1.1, hacer); };
+  despues(minimo, mirar);
 }
 
 /* ---------- el vestidor ---------- */
@@ -402,7 +408,7 @@ function conversar(id) {
   const [frase, respuestas] = vida.charla[turnoCharla++ % vida.charla.length];
   habla(frase, undefined, undefined, 30); S.paso();
   const r = menu("¿Qué le contesta?");
-  for (const [texto, replica] of respuestas) boton(r, texto, () => { habla(replica, undefined, undefined, 9); ella.hacer("risa", 2); S.reir(); cerca = null; }, "claro");
+  for (const [texto, replica] of respuestas) boton(r, texto, () => { habla(replica, undefined, undefined, 9); ella.hacer("risa", 2); S.balbuceo(); cerca = null; }, "claro");
 }
 // en cada cuarto solo se ofrece lo que tiene a la mano
 function opcionesDeSala(id, q) {
@@ -411,7 +417,7 @@ function opcionesDeSala(id, q) {
     sala.saludar();
     lista.push(["habla", "Conversar", () => conversar(id)]);
     const [verbo, oye, reclamo] = ala.chisme;
-    if (!secretos.some((s) => s.id === id + "-chisme")) lista.push(["chisme", verbo, () => { habla(oye); guardar(id + "-chisme", reclamo); ella.hacer("risa", 2); S.ooh(); cerca = null; }]);
+    if (!secretos.some((s) => s.id === id + "-chisme")) lista.push(["chisme", verbo, () => { habla(oye); guardar(id + "-chisme", reclamo); ella.hacer("risa", 2); S.balbuceo(); cerca = null; }]);
   }
   if (Math.hypot(q.x - (ala.x - 4.4), q.z + 0.6) < 1.6 && !secretos.some((s) => s.id === id + "-robo")) {
     const [toma, nota, reclamo] = ala.robo;
@@ -625,21 +631,21 @@ $("#responder").onsubmit = (ev) => {
   const eco = audio ? OIDAS[n % OIDAS.length] : ECOS[n % ECOS.length](cita(texto));
   decir(eco); gesticular(["intriga", "ceja", "picardia", "sorpresa"][n % 4], 2.4);
   despues(1.1, () => { const [sonido, gesto] = [[S.asombro, "ooh"], [S.reir, "risa"], [S.ternura, "ooh"], [() => S.aplaudir(1.8), "aplauso"]][n % 4]; sonido(); plato.celebrar(1.8, gesto); });
-  despues(Math.max(2.8, eco.length * 0.045 + 1.2), () => {
+  cuandoCalle(2.2, () => {
     const m = REMATES[r.tema ?? "otro"] ?? REMATES.otro;
     decir(m.lineas[nivel()]); gesticular(m.cara, 4);
     plato.celebrar(3, m.publico, 0.5 + nivel() * 0.4);
     ({ risa: () => { S.reir(); S.aplaudir(1.2); }, ooh: S.ternura, aplauso: () => S.aplaudir(2.5), fiesta: () => S.ovacion(3.5), flashes: () => { S.asombro(); S.aplaudir(1.8); }, abucheo: S.ooh })[m.publico]();
     ella.hacer({ pena: "pena", picante: "pena", secreto: "piensa", risa: "risa", plano: "piensa", usted: "saludo" }[r.tema] ?? "aplauso", 2.2);
     publicoHasta = tiempo + 2.4; tCorte = 0;
-    despues(Math.max(4.4, m.lineas[nivel()].length * 0.05), () => premio(r));
+    cuandoCalle(3.4, () => premio(r));
   });
 };
 function premio(r) {
   const regalo = r.sube >= 7 ? plato.regalar() : null;
   if (!regalo) return reclamar();
   decir(`El público le manda ${regalo}. Ya está en el sofá.`); gesticular("aplaude", 2.2); ella.hacer("saludo", 1.8); S.ovacion(2);
-  despues(2.8, reclamar);
+  cuandoCalle(2, reclamar);
 }
 // lo que vio en el pasillo vuelve en el momento oportuno
 function reclamar() {
@@ -647,10 +653,10 @@ function reclamar() {
   if (!s) return siguiente();
   s.usado = true; mover(10);
   decir(s.linea); gesticular("incomodo", 3.4); ella.hacer("pena", 2.6); plato.celebrar(2.8, "flashes"); S.ooh();
-  despues(6, siguiente);
+  cuandoCalle(3.4, siguiente);
 }
 // antes de cada cosa nueva, una pantallita avisa qué viene y cuánto falta
-const eventos = crearEventos(plato.lugares.plato, (t, q) => decir(t, q));
+const eventos = crearEventos(plato.lugares.plato, (t, q) => decir(t, q), (seg, como) => plato.celebrar(seg, como));
 function anunciar(ceja, titulo, texto, seguir) {
   const a = $("#anuncio");
   a.querySelector("small").textContent = ceja; a.querySelector("b").textContent = titulo; a.querySelector("span").textContent = texto;
@@ -694,8 +700,8 @@ function desdeLasGradas(seguir) {
     for (const [texto, replica, cierre, sube] of g.opciones) boton(fila, texto, () => {
       panel.hidden = true; mover(sube); ella.hacer(sube > 0 ? "risa" : "pena", 2.2); posarPregunton(sube > 0 ? "arriba" : "cruzado");
       extras.push({ titulo: g.pregunta, texto, sube });
-      decir(replica, g.quien); plato.celebrar(3, sube > 8 ? "fiesta" : sube > 0 ? "aplauso" : "abucheo"); (sube > 0 ? S.aplaudir : S.reir)(2);
-      despues(5.5, () => { pedestalArriba = false; publicoHasta = 0; tCorte = 0; decir(cierre); gesticular(sube > 0 ? "aplaude" : "ceja", 2.5); despues(3.6, seguir); });
+      decir(replica, g.quien); plato.celebrar(3, sube > 8 ? "fiesta" : sube > 0 ? "aplauso" : "abucheo"); sube > 0 ? S.aplaudir(2) : S.asombro();
+      cuandoCalle(3.5, () => { pedestalArriba = false; publicoHasta = 0; tCorte = 0; decir(cierre); gesticular(sube > 0 ? "aplaude" : "ceja", 2.5); cuandoCalle(2, seguir); });
     }, "claro");
     panel.hidden = false;
   });
@@ -708,8 +714,8 @@ function siguiente() {
   const [ceja, titulo, texto, abrir] = juego;
   anunciar(ceja, titulo, texto, () => abrir().then((res) => {
     extras.push(res); mover(res.sube);
-    gesticular(res.sube > 4 ? "aplaude" : res.sube < 0 ? "ceja" : "ironia", 2.4); plato.celebrar(2.4, res.sube < 0 ? "abucheo" : "aplauso"); S.aplaudir(1.4);
-    despues(1.6, seguir);
+    gesticular(res.sube > 4 ? "aplaude" : res.sube < 0 ? "ceja" : "ironia", 2.4); plato.celebrar(2.4, res.sube < 0 ? "abucheo" : "aplauso"); res.sube < 0 ? S.asombro() : S.aplaudir(1.4);
+    cuandoCalle(1.2, seguir);
   }));
 }
 $("#grabar").onclick = async () => {

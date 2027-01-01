@@ -11,11 +11,12 @@ export const reflejo = { antes: null, despues: null };
 export function espejar(m, geometria = m.geometry, tinte = 0xa8a8c8) {
   const r = new Reflector(geometria, { textureWidth: 384, textureHeight: 512, color: tinte, clipBias: 0.003 });
   r.position.copy(m.position); r.quaternion.copy(m.quaternion); r.scale.copy(m.scale); r.userData.vivo = true;
+  r.translateZ(0.032); // por delante del marco: si no, el cristal refleja el contorno negro que tiene justo detrás
   const pintar = r.onBeforeRender;
   let vez = 0; // de lejos se refresca a ratos, para no quedarse en negro
   r.onBeforeRender = (render, escena, camara) => {
-    const cerca = camara.getWorldPosition(yo).distanceTo(r.getWorldPosition(el)) < (calidad.ligera ? 3 : 7);
-    if (!cerca && vez++ % 40 !== 0) return;
+    const cerca = camara.getWorldPosition(yo).distanceTo(r.getWorldPosition(el)) < (calidad.ligera ? 6 : 12);
+    if (!cerca && vez++ % (calidad.ligera ? 10 : 4) !== 0) return;
     reflejo.antes?.(r, camara); pintar.call(r, render, escena, camara); reflejo.despues?.();
   };
   m.parent.add(r); m.removeFromParent();

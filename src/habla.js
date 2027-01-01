@@ -14,6 +14,7 @@ if (motor) { elegir(); motor.addEventListener?.("voiceschanged", elegir); }
 // el navegador solo deja hablar si la primera vez nace de un toque
 export function despertar() { if (!motor) return; const u = new SpeechSynthesisUtterance(" "); u.volume = 0; motor.speak(u); }
 export function callar() { motor?.cancel(); }
+export const hablando = () => !!motor && !mudo && motor.speaking;
 export function enmudecer(si) { mudo = si; if (si) callar(); }
 export function hablar(texto) {
   if (!motor || mudo) return false;
@@ -23,7 +24,7 @@ export function hablar(texto) {
   if (!voz.localService) limpio = limpio.replace(/«[^»]*»/g, "eso que dijo");
   motor.cancel();
   const u = new SpeechSynthesisUtterance(limpio.replace(/[«»]/g, "").trim());
-  u.voice = voz; u.lang = voz.lang; u.pitch = 1.12; u.rate = 1.04; u.volume = 1;
+  u.voice = voz; u.lang = voz.lang; u.pitch = 1.05; u.rate = 0.86; u.volume = 1;
   motor.speak(u);
   return true;
 }

@@ -74,6 +74,7 @@ export function dibujarMiembro(c, i, pose = "quieto", cuadro = 0) {
   }
   const { lienzo, manga } = bases.get(clave);
   c.drawImage(lienzo, 0, 0);
+  if (pose === "sinBrazos") return;
   const [der, izq] = BRAZOS[pose] ?? BRAZOS.quieto;
   for (const [k, par] of [[-1, izq], [1, der]]) {
     const codo = par ? par[0] : [384 - der[0][0], der[0][1]], mano = par ? par[1] : [384 - der[1][0], der[1][1]];
@@ -97,6 +98,24 @@ export function texturaGato(i, pose = "quieto") {
     hechos.set(clave, t);
   }
   return hechos.get(clave);
+}
+
+// un gato con su pancarta en alto: el cartón, los brazos y las patas van en el mismo dibujo, así nunca se separan
+export function texturaCartel(i, texto, fondo, letra) {
+  const m = ELENCO[i], [pelo] = m.gato;
+  const l = document.createElement("canvas"); l.width = 384; l.height = 640;
+  const c = l.getContext("2d"); c.lineJoin = c.lineCap = "round";
+  c.translate(0, 128); dibujarMiembro(c, i, "sinBrazos"); c.translate(0, -128);
+  const manga = bases.get(i + "-0-false").manga;
+  f(c, "M22 22H362V140H22Z", fondo, 9);
+  c.fillStyle = letra; c.font = '700 74px "Caveat", cursive'; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(texto, 192, 84, 316);
+  for (const k of [-1, 1]) {
+    const d = `M${192 + k * 42} 420Q${192 + k * 190} 350 ${192 + k * 146} 150`, x = 192 + k * 146;
+    f(c, d, null, 34); f(c, d, null, 25, manga); f(c, d, null, 5, "#ffffff22");
+    o(c, x, 140, 20, pelo, 5); for (const dx of [-8, 0, 8]) f(c, `M${x + dx} 126v14`, null, 3); // los dedos abrazan el borde
+  }
+  const t = new THREE.CanvasTexture(l); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
 }
 
 // las poses del público se preparan poco a poco, antes de que haga falta aplaudir

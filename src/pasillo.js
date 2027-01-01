@@ -5,6 +5,7 @@ import { halo, sombra, charco, polvo } from "./efectos.js";
 import { colgarCartel } from "./posters.js";
 import { espejar } from "./espejo.js";
 import { pegarNotas } from "./notas.js";
+import { relojPie, percheroBarra } from "./enseres.js";
 import { empleado } from "./personal.js";
 import { platica } from "./senas.js";
 import { fusionar } from "./fusionar.js";
@@ -197,18 +198,10 @@ export function crearPasillo(grupo, X, animables) {
   /* trastos de teatro */
   // reloj de pie detenido a las 22:10
   { const x = X - 0.6, z = -1.42;
-    caja(fijo, 0.52, 2.1, 0.3, MADERA, x, 1.05, z, 0.022); caja(fijo, 0.64, 0.12, 0.36, ORO, x, 2.16, z, 0.012);
-    pega(0.42, 0.42, dibujo(128, 128, (c) => { c.fillStyle = "#f2e8d0"; c.beginPath(); c.arc(64, 64, 60, 0, 7); c.fill(); c.strokeStyle = "#1d160f"; c.lineWidth = 6; c.stroke(); c.lineWidth = 3; for (let i = 0; i < 12; i++) { const a = i * 0.5236; c.beginPath(); c.moveTo(64 + Math.cos(a) * 46, 64 + Math.sin(a) * 46); c.lineTo(64 + Math.cos(a) * 55, 64 + Math.sin(a) * 55); c.stroke(); } c.lineWidth = 7; c.beginPath(); c.moveTo(64, 64); c.lineTo(40, 48); c.stroke(); c.lineWidth = 5; c.beginPath(); c.moveTo(64, 64); c.lineTo(103, 40); c.stroke(); }), x, 1.75, z + 0.165);
-    caja(fijo, 0.24, 0.9, 0.02, 0x17101c, x, 0.9, z + 0.16, 0.006);
-  }
-  const pendulo = new THREE.Group(); pendulo.position.set(X - 0.6, 1.3, -1.24); grupo.add(pendulo);
-  tubo(pendulo, 0.008, 0.008, 0.6, ORO, 0, -0.3, 0, 0); bola(pendulo, 0.07, ORO, 0, -0.62, 0, 0.008).scale.z = 0.4;
+    relojPie(grupo, fijo, x, z, 0); }
+  const pendulo = { rotation: { z: 0 } };
   // perchero de vestuario
-  { const x = X + 4.3, z = 1.32;
-    for (const d of [-0.55, 0.55]) tubo(fijo, 0.02, 0.02, 1.5, 0x8a8494, x + d, 0.75, z, 0.006);
-    tubo(fijo, 0.018, 0.018, 1.2, 0x8a8494, x, 1.5, z, 0.006).rotation.z = Math.PI / 2;
-    [0xc8486a, 0xd8a840, 0x2e5a56, 0x74629f, 0xe9dfc4, 0x8a1c34].forEach((col, i) => { tubo(fijo, 0.05, 0.17 + (i % 2) * 0.05, 0.8 + (i % 3) * 0.12, col, x - 0.45 + i * 0.18, 1.06 - (i % 3) * 0.05, z, 0.012).scale.x = 0.5; bola(fijo, 0.028, ORO, x - 0.45 + i * 0.18, 1.49, z, 0.005); });
-  }
+  percheroBarra(grupo, fijo, X + 4.3, 1.32, 1.15, 0, 0, 2);
   // baúles de gira apilados
   for (const [dx, y, w, h, z, col] of [[-6.2, 0.21, 0.6, 0.42, 1.36, 0x2e3a5a], [-6.18, 0.57, 0.46, 0.3, 1.36, 0x6a3420], [7.9, 0.24, 0.78, 0.48, -1.28, 0x3a2438], [7.95, 0.62, 0.5, 0.28, -1.28, 0x2e5a56], [1.5, 0.18, 0.56, 0.36, -1.34, 0x5a2a3a]]) {
     caja(fijo, w, h, 0.4, col, X + dx, y, z, 0.018);
