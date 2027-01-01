@@ -110,11 +110,14 @@ function calle(g, fijo, vivos) {
   for (let i = 0; i < 3; i++) caja(fijo, 0.46 - i * 0.1, 0.13, 2.4 + i * 0.26, i % 2 ? ORO : 0xc8b898, F + 0.22 - i * 0.05, 3.02 + i * 0.13, 0, 0.012);
   const hojas = [-1, 1].map((k) => {
     const eje = new THREE.Group(); eje.position.set(F, 0, k); g.add(eje);
-    caja(eje, 0.09, 2.86, 0.98, 0x5a2c1c, 0, 1.43, -k * 0.5, 0.014);
-    caja(eje, 0.11, 1.5, 0.6, 0xffd890, 0, 1.85, -k * 0.5, 0.008).material = brillo(0xe8a858);
-    for (let i = -3; i <= 3; i++) caja(eje, 0.13, 0.9, 0.018, ORO, 0, 2.1, -k * 0.5 + i * 0.06, 0).rotation.x = i * 0.18;
-    for (const y of [1.2, 1.65]) caja(eje, 0.13, 0.04, 0.66, ORO, 0, y, -k * 0.5, 0);
-    tubo(eje, 0.025, 0.025, 0.8, ORO, 0.1, 1.25, -k * 0.88, 0.006);
+    // de cristal, con marco de latón y abanico Art Déco grabado
+    const m = -k * 0.5;
+    for (const y of [0.07, 2.83]) caja(eje, 0.08, 0.14, 0.98, ORO, 0, y, m, 0.01);
+    for (const d of [-0.46, 0.46]) caja(eje, 0.08, 2.86, 0.07, ORO, 0, 1.43, m + d, 0.008);
+    caja(eje, 0.06, 0.05, 0.9, ORO, 0, 0.62, m, 0.004);
+    for (let i = -3; i <= 3; i++) { const r = caja(eje, 0.02, 0.42, 0.012, ORO, 0, 2.5 + Math.abs(i) * 0.012, m + i * 0.085, 0); r.rotation.x = i * 0.24; }
+    cristal(eje, 0.86, 2.62, 0, 1.45, m, Math.PI / 2, 0xbfe0ff);
+    for (const x of [0.09, -0.09]) tubo(eje, 0.022, 0.022, 0.72, ORO, x, 1.2, -k * 0.86, 0.006);
     return { eje, k };
   });
   // marquesina clásica con abanico dorado, letrero vertical y focos que persiguen
@@ -208,9 +211,11 @@ function vestibulo(g, fijo, vivos) {
       bola(fijo, 0.09, ORO, x, 2.35, z - k * 0.34, 0.008).material = brillo(0xffe0a0); halo(g, x, 2.35, z - k * 0.44, 1.3, 0xffb860, 0.55); charco(g, x, z - k * 0.5, 1.6, 1.4, 0xffb060, 0.02, 0.3);
     }
   }
-  plano(g, largo, Z * 2, lienzo(8, 8, (c) => { c.fillStyle = "#1c120a"; c.fillRect(0, 0, 8, 8); }), cx, H, 0).rotation.set(Math.PI / 2, 0, 0);
-  for (let i = 0; i <= 5; i++) caja(fijo, 0.18, 0.2, Z * 2, NOGAL, x0 + (i * largo) / 5, H - 0.1, 0, 0.006);
-  for (const z of [-4.6, -2.2, 0, 2.2, 4.6]) { caja(fijo, largo, 0.16, 0.16, NOGAL, cx, H - 0.09, z, 0.006); caja(fijo, largo, 0.02, 0.06, ORO, cx, H - 0.19, z, 0); }
+  const HX = E + 4.3; // el hueco por donde la escalera atraviesa el techo
+  for (const [a, b, c, d] of [[HX, x1, -Z, Z], [x0, HX, -2.7, Z], [x0, HX, -Z, -5.8]]) plano(g, b - a, d - c, lienzo(8, 8, (p) => { p.fillStyle = "#1c120a"; p.fillRect(0, 0, 8, 8); }), (a + b) / 2, H, (c + d) / 2).rotation.set(Math.PI / 2, 0, 0);
+  for (let i = 0; i <= 5; i++) { const x = x0 + (i * largo) / 5, corta = x < HX; caja(fijo, 0.18, 0.2, corta ? Z + 2.7 : Z * 2, NOGAL, x, H - 0.1, corta ? (Z - 2.7) / 2 : 0, 0.006); }
+  for (const z of [-4.6, -2.2, 0, 2.2, 4.6]) { const a = z === -4.6 ? HX : x0, l = x1 - a; caja(fijo, l, 0.16, 0.16, NOGAL, a + l / 2, H - 0.09, z, 0.006); caja(fijo, l, 0.02, 0.06, ORO, a + l / 2, H - 0.19, z, 0); }
+  plano(g, 1.8, H - 2.9, repetir(ladrillo("#3a2614", "#0c0814"), 0.9, (H - 2.9) / 2), x1 - 0.02, (H + 2.9) / 2, 0, -Math.PI / 2); // sobre la puerta de cristal
   // la gran araña, en dos aros con lágrimas
   const arana = new THREE.Group(); arana.position.set(E + 5.6, 4.35, 0); g.add(arana);
   tubo(arana, 0.025, 0.025, H - 4.35, ORO, 0, (H - 4.35) / 2, 0, 0);
@@ -251,7 +256,7 @@ function vestibulo(g, fijo, vivos) {
     for (const k of [-1, 1]) { caja(s2, 0.2, 0.5, 0.82, col, k * 0.9, 0.42, 0, 0.016); tubo(s2, 0.13, 0.13, 0.84, claro, k * 0.9, 0.7, 0, 0.012).rotation.x = Math.PI / 2; for (const d of [-0.28, 0.28]) tubo(s2, 0.035, 0.02, 0.15, ORO, k * 0.82, 0.08, d, 0.004); }
     for (const k of [-0.42, 0.42]) { caja(s2, 0.8, 0.15, 0.62, claro, k, 0.55, -0.05, 0.012); for (const d of [-0.2, 0.2]) bola(s2, 0.022, ORO, k + d, 0.86, 0.2, 0); }
   };
-  for (const [k, col, claro] of [[1, 0x5a1c34, 0x7a2848], [-1, 0x1e4a3a, 0x2c6a52]]) {
+  for (const [k, col, claro] of [[1, 0x5a1c34, 0x7a2848]]) {
     const tapete = new THREE.Mesh(new THREE.PlaneGeometry(3, 2.4), toon(0xffffff, lienzo(300, 240, (c) => { c.fillStyle = "#6a1c2c"; c.fillRect(0, 0, 300, 240); c.strokeStyle = "#c9a44c"; c.lineWidth = 6; c.strokeRect(8, 8, 284, 224); c.lineWidth = 2; c.strokeRect(22, 22, 256, 196); for (let i = 0; i < 4; i++) { c.beginPath(); c.ellipse(150, 120, 20 + i * 24, 14 + i * 17, 0, 0, 7); c.stroke(); } for (let x = 40; x < 280; x += 30) { c.fillStyle = "#c9a44c"; c.fillRect(x, 32, 6, 6); c.fillRect(x, 202, 6, 6); } })));
     tapete.rotation.x = -Math.PI / 2; tapete.position.set(E + 5.9, 0.012, k * 4.7); g.add(tapete);
     sillon(E + 5.9, k * 5.6, k > 0 ? 0 : Math.PI, col, claro); sillon(E + 7.5, k * 4.4, k > 0 ? -Math.PI / 2 : -Math.PI / 2, col, claro);
@@ -260,6 +265,7 @@ function vestibulo(g, fijo, vivos) {
     tubo(fijo, 0.02, 0.1, 1.2, ORO, E + 4.4, 0.6, k * 5.4); tubo(fijo, 0.16, 0.32, 0.28, 0xe8c878, E + 4.4, 1.32, k * 5.4).material = brillo(0xe8c878); halo(g, E + 4.4, 1.32, k * 5.4, 1.5, 0xffc060, 0.5); charco(g, E + 4.6, k * 5.1, 2, 2, 0xffc060, 0.022, 0.35);
     maceta(fijo, E + 9.3, 0, k * 5.9); maceta(fijo, E + 4.2, 0, k * 3.9); maceta(fijo, E + 9.35, 0, k * 1.9);
   }
+  maceta(fijo, E + 9.3, 0, -5.9); maceta(fijo, E + 9.35, 0, -1.9);
   // vitrinas con recuerdos del programa
   [[E + 8.9, "corona"], [E + 8.9, "micro"]].forEach(([x, que], i) => {
     const z = i ? -3.4 : 3.4 + 1.4, vx = x - (i ? 0 : 0.1), vz = i ? -5.9 : 5.9;
@@ -274,16 +280,22 @@ function vestibulo(g, fijo, vivos) {
   // la galería de la casa: ocho pinturas famosas, versión gato
   [E + 1.9, E + 3.5, E + 5.5, E + 7.6].forEach((x, n) => {
     colgarPintura(g, n, 0.86, x, 2.2, Z - 0.09, Math.PI);
-    colgarPintura(g, n + 4, n ? 0.86 : 0.7, n ? x : x + 1.05, n ? 2.2 : 2.25, -(Z - 0.09), 0);
+    // las otras cuatro: dos junto a la escalera y dos arriba, en el piso de producción
+    const [px, py, pz] = [[E + 7.45, 2.35, -(Z - 0.09)], [E + 8.75 - 0.2, 3.0, -(Z - 0.09)], [E + 2.7, P2 + 1.75, -2.64], [E + 3.9, P2 + 1.75, -2.64]][n];
+    colgarPintura(g, n + 4, 0.74, px, py, pz, 0);
   });
   // dos carteles de la colección, en las columnas del fondo
   colgarCartel(g, 3, 0.82, E + 8.75, 2.2, -Z + 0.08, 0);
   colgarCartel(g, 4, 0.82, E + 8.75, 2.2, Z - 0.08, Math.PI);
+  // en lo alto, sobre la galería, más funciones; y las dos pinturas nuevas junto a la puerta
+  [[12, E + 2.4, 1], [13, E + 7, 1], [14, E + 4.7, -1]].forEach(([i, x, k]) => colgarCartel(g, i, 0.8, x, 5.0, k * (Z - 0.06), k > 0 ? Math.PI : 0));
+  colgarPintura(g, 8, 0.9, E + 9.9, 2.2, 3.3, -Math.PI / 2);
+  colgarPintura(g, 9, 0.9, E + 9.9, 2.2, -3.3, -Math.PI / 2);
   // la escalera que sube al segundo piso
   const PASOS = 22;
-  for (let i = 0; i < PASOS; i++) { const x = E + 6.4 - i * 0.245, y = (i + 1) * (P2 / PASOS); caja(fijo, 0.28, 0.09, 1.3, 0x8a5a30, x, y, -5.2, 0.01); caja(fijo, 0.04, 0.27, 1.3, NOGAL, x + 0.12, y - 0.15, -5.2, 0); caja(fijo, 0.29, 0.012, 0.72, VINO, x, y + 0.052, -5.2, 0); if (i % 2 === 0) { tubo(fijo, 0.018, 0.018, 0.9, ORO, x, y + 0.48, -4.56, 0.004); bola(fijo, 0.035, ORO, x, y + 0.95, -4.56, 0.004); } }
-  caja(fijo, Math.hypot(PASOS * 0.245, P2), 0.07, 0.08, NOGAL, E + 6.4 - (PASOS - 1) * 0.1225, P2 / 2 + 1.06, -4.56, 0.008).rotation.z = -Math.atan2(P2, PASOS * 0.245);
-  plano(g, 1.7, 0.34, rotulo("ESCALERA · PISOS 2 Y 3", { w: 640, h: 128, px: 44, color: "#f4ecdc" }), E + 6.5, 2.5, -4.5);
+  for (let i = 0; i < PASOS; i++) { const x = E + 6.4 - i * 0.245, y = (i + 1) * (P2 / PASOS); caja(fijo, 0.28, 0.09, 1.1, 0x8a5a30, x, y, -4.95, 0.01); caja(fijo, 0.04, 0.27, 1.1, NOGAL, x + 0.12, y - 0.15, -4.95, 0); caja(fijo, 0.29, 0.012, 0.72, VINO, x, y + 0.052, -4.95, 0); if (i % 2 === 0) { tubo(fijo, 0.018, 0.018, 0.9, ORO, x, y + 0.48, -4.4, 0.004); bola(fijo, 0.035, ORO, x, y + 0.95, -4.4, 0.004); } }
+  caja(fijo, Math.hypot(PASOS * 0.245, P2), 0.07, 0.08, NOGAL, E + 6.4 - (PASOS - 1) * 0.1225, P2 / 2 + 1.06, -4.4, 0.008).rotation.z = -Math.atan2(P2, PASOS * 0.245);
+  plano(g, 1.7, 0.34, rotulo("ESCALERA · PISOS 2 Y 3", { w: 640, h: 128, px: 44, color: "#f4ecdc" }), E + 6.7, 2.8, -4.3);
   vestibuloExtra(g, fijo, E, Z, H, P2, PASOS);
   // el muro del ascensor, vestido: tapiz, zoclo, pilastras y espejos Art Déco
   for (const k of [-1, 1]) {
@@ -301,14 +313,13 @@ function vestibulo(g, fijo, vivos) {
   // abanico dorado sobre el ascensor
   for (let i = 0; i <= 12; i++) { const a = (i / 12) * Math.PI; const r = caja(fijo, 0.03, 1.15, 0.07, i % 2 ? ORO : 0xa8843c, E + 1.02, 3.3 + Math.sin(a) * 0.72, Math.cos(a) * 0.72, 0.006); r.rotation.x = Math.PI / 2 - a; }
   plano(g, 2, 0.42, rotulo("PISO 1 · VESTÍBULO", { w: 640, h: 140, px: 54, color: "#f4ecdc", fondo: "#101826" }), E + 0.98, 3.2, 2.9, Math.PI / 2);
-  plano(g, 1.8, 0.42, rotulo("SOLO PERSONAL ↗", { w: 560, h: 130, px: 50, color: "#ff8a96", fondo: "#2a0e16" }), E + 0.98, 3.2, -2.9, Math.PI / 2);
-  const camino = new THREE.Mesh(new THREE.PlaneGeometry(8.8, 1.4), toon(0x7a1c30)); camino.rotation.x = -Math.PI / 2; camino.position.set(E + 5.4, 0.018, 0); g.add(camino);
+    const camino = new THREE.Mesh(new THREE.PlaneGeometry(8.8, 1.4), toon(0x7a1c30)); camino.rotation.x = -Math.PI / 2; camino.position.set(E + 5.4, 0.018, 0); g.add(camino);
   for (const k of [-0.73, 0.73]) caja(fijo, 8.8, 0.008, 0.06, ORO, E + 5.4, 0.022, k, 0);
   // Pelusa espera junto al ascensor, y alguien de seguridad cuida la escalera
   const pelusa = empleado(g, "botones", 1.35, E + 2.2, 0, 1.35);
   pelusa.rotation.y = Math.PI / 2; // de frente a quien viene por la alfombra
-  empleado(g, "seguridad", 1.5, E + 6.9, 0, -4.4).rotation.y = 0.5;
-  const charla = platica(g, [[RX, 2.25, RZ - 0.5], [E + 2.2, 1.75, 1.5], [E + 6.9, 1.9, -4.4]], [[0, "Ese libro pesa…"], [1, "¡Ya llegó la invitada!"], [2, "Despejado."], [0, "Siete vidas y ni un café."]], 3.6);
+  empleado(g, "seguridad", 1.5, E + 8.7, 0, -4.2).rotation.y = 0.5;
+  const charla = platica(g, [[RX, 2.25, RZ - 0.5], [E + 2.2, 1.75, 1.5], [E + 8.7, 1.9, -4.2]], [[0, "Ese libro pesa…"], [1, "¡Ya llegó la invitada!"], [2, "Despejado."], [0, "Siete vidas y ni un café."]], 3.6);
   vivos.push((dt, t) => {
     charla(t);
     lila.position.y = 0.48 + Math.sin(t * 2.2) * 0.012; llave.position.y = 1.27 + Math.sin(t * 3) * 0.03; llave.rotation.y = t * 1.4; pelusa.rotation.z = Math.sin(t * 2.6) * 0.03;
@@ -322,7 +333,11 @@ function segundo(g, fijo, vivos) {
   const Y = P2;
   const suelo = new THREE.Mesh(new THREE.PlaneGeometry(6, 5.4), toon(0xffffff, tablas("#4a2c20", [8, 7]))); suelo.rotation.x = -Math.PI / 2; suelo.position.set(E + 3.95, Y, 0); g.add(suelo);
   muro(g, 5.4, 2.9, "#5a3a2a", E + 6.9, Y + 1.45, 0, -Math.PI / 2);
-  for (const k of [-1, 1]) muro(g, 6, 2.9, "#4a2c24", E + 3.95, Y + 1.45, k * 2.7, k > 0 ? Math.PI : 0);
+  muro(g, 6, 2.9, "#4a2c24", E + 3.95, Y + 1.45, 2.7, Math.PI);
+  muro(g, 5, 2.9, "#4a2c24", E + 4.45, Y + 1.45, -2.7, 0);
+  { const d = new THREE.Mesh(new THREE.PlaneGeometry(1, 2.8), toon(0xffffff, tablas("#4a2c20", [2, 4]))); d.rotation.x = -Math.PI / 2; d.position.set(E + 1.45, Y, -4.1); g.add(d); }
+  muro(g, 1, 2.9, "#4a2c24", E + 1.45, Y + 1.45, -5.55, 0); muro(g, 2.85, 2.9, "#4a2c24", E + 0.93, Y + 1.45, -4.12, Math.PI / 2);
+  halo(g, E + 1.3, Y + 2.3, -3.6, 1.4, 0xffc878, 0.45);
   plano(g, 6, 5.4, lienzo(8, 8, (c) => { c.fillStyle = "#14101c"; c.fillRect(0, 0, 8, 8); }), E + 3.95, Y + 2.9, 0).rotation.set(Math.PI / 2, 0, 0);
   for (const [z, nombre] of [[-1.7, "VESTUARIO"], [1.7, "UTILERÍA"]]) {
     caja(fijo, 0.08, 2.15, 0.92, 0x7a2438, E + 6.84, Y + 1.08, z, 0.014); bola(fijo, 0.04, ORO, E + 6.76, Y + 1.05, z + 0.3, 0.006);
@@ -331,13 +346,14 @@ function segundo(g, fijo, vivos) {
   plano(g, 1.9, 0.4, rotulo("PISO 2 · PRODUCCIÓN", { w: 680, h: 140, px: 56, color: "#f4ecdc", fondo: "#101826" }), E + 6.82, Y + 2.62, 0, -Math.PI / 2);
   plano(g, 1.2, 0.3, rotulo("SOLO PERSONAL", { w: 480, h: 120, px: 54, color: "#ff8a96", fondo: "#2a0e16" }), E + 4, Y + 2.2, -2.66);
   colgarCartel(g, 5, 0.66, E + 6.8, Y + 1.5, 0, -Math.PI / 2);
+  colgarCartel(g, 15, 0.6, E + 5.3, Y + 2.15, -2.64, 0);
   for (let i = 0; i < 8; i++) tubo(fijo, 0.06, 0.18, 0.9, [0xc8486a, 0x2e5a56, 0xd8a840, 0x74629f][i % 4], E + 3 + i * 0.16, Y + 1.05, 2.2, 0.012).scale.z = 0.5;
   caja(fijo, 1.5, 0.04, 0.04, ORO, E + 3.55, Y + 1.52, 2.2, 0.006);
   for (const [x, h, col] of [[2.6, 0.5, 0x2a3a5a], [3.3, 0.38, 0x6a3420], [4, 0.62, 0x3a2438]]) caja(fijo, 0.6, h, 0.45, col, E + x, Y + h / 2, -2.3, 0.016);
   personalExtra(g, fijo, E, Y);
   // barandal de la galería
-  for (let i = 0; i <= 22; i++) tubo(fijo, 0.018, 0.018, 0.9, ORO, E + 1.5, Y + 0.45, -2.6 + i * 0.236, 0);
-  caja(fijo, 0.08, 0.07, 5.4, NOGAL, E + 1.5, Y + 0.92, 0, 0.008);
+  for (let i = 0; i <= 8; i++) tubo(fijo, 0.018, 0.018, 0.9, ORO, E + 1.95, Y + 0.45, -4.4 + i * 0.212, 0);
+  caja(fijo, 0.08, 0.07, 1.74, NOGAL, E + 1.95, Y + 0.92, -3.55, 0.008);
   for (const z of [-1.4, 1.4]) { halo(g, E + 5.6, Y + 2.6, z, 1.9, 0xffc878, 0.5); charco(g, E + 4.5, z, 2.4, 2.4, 0xffb870, Y + 0.02, 0.22); }
   const gente = [["tecnica", 2.6, 0.5, 1], ["limpieza", 3.6, -1.3, -1], ["vestuario", 4.6, 1.2, 1]].map(([rol, x, z, dir]) => ({ m: empleado(g, rol, 1.3, E + x, Y, z), z, dir }));
   for (const p of gente) p.m.rotation.y = -Math.PI / 2;
@@ -382,6 +398,19 @@ function cabina() {
     caja(fijo, 1.7, 0.16, 0.06, HIERRO, 0, 0.08, k * 0.85, 0.006);
   }
   caja(c, 0.05, 2.6, 1.7, acero, -0.88, 1.3, 0, 0.008);
+  // terciopelo capitoné, cenefa dorada, alfombra, rosetón y un cartel enmarcado
+  for (const k of [-1, 1]) {
+    caja(fijo, 1.68, 0.62, 0.02, 0x6a1430, -0.02, 2.14, k * 0.842, 0.005);
+    for (let f = 0; f < 3; f++) for (let i = 0; i < 9 - (f % 2); i++) bola(fijo, 0.018, ORO, -0.74 + i * 0.18 + (f % 2) * 0.09, 1.94 + f * 0.2, k * 0.828, 0);
+    for (const y of [1.8, 2.48]) caja(fijo, 1.72, 0.035, 0.03, ORO, -0.02, y, k * 0.834, 0);
+    for (let i = 0; i < 17; i++) caja(fijo, 0.05, 0.08, 0.012, ORO, -0.8 + i * 0.1, 2.57, k * 0.846, 0);
+  }
+  for (let i = 0; i <= 12; i++) { const a = (i / 12) * Math.PI; const r = caja(fijo, 0.012, 0.3, 0.022, ORO, -0.845, 2.3 + Math.sin(a) * 0.17, Math.cos(a) * 0.17, 0); r.rotation.x = Math.PI / 2 - a; }
+  const pisoRojo = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.1), toon(0xffffff, lienzo(260, 220, (p) => { p.fillStyle = "#6a1028"; p.fillRect(0, 0, 260, 220); p.strokeStyle = "#c9a44c"; p.lineWidth = 7; p.strokeRect(8, 8, 244, 204); p.lineWidth = 3; for (let i = 1; i < 5; i++) { p.beginPath(); p.moveTo(130, 110 - i * 22); p.lineTo(130 + i * 28, 110); p.lineTo(130, 110 + i * 22); p.lineTo(130 - i * 28, 110); p.closePath(); p.stroke(); } })));
+  pisoRojo.rotation.x = -Math.PI / 2; pisoRojo.position.y = 0.02; c.add(pisoRojo);
+  pieza(new THREE.TorusGeometry(0.5, 0.025, 8, 30), toon(ORO), { x: 0, y: 2.62, z: 0, borde: 0.008, padre: fijo }).rotation.x = Math.PI / 2;
+  for (const [x, z] of [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]]) { bola(fijo, 0.045, ORO, x, 2.62, z, 0).material = brillo(0xfff0c0); halo(c, x, 2.56, z, 0.4, 0xffd890, 0.5); }
+  colgarCartel(c, 2, 0.42, -0.35, 1.38, -0.835, 0);
   // botonera junto a la puerta
   caja(fijo, 0.28, 0.66, 0.05, CROMADO, 0.56, 1.3, 0.83, 0.01);
   plano(c, 0.24, 0.6, lienzo(96, 240, (g) => { g.fillStyle = "#9aa0b0"; g.fillRect(0, 0, 96, 240); g.strokeStyle = "#17101c"; g.lineWidth = 4; g.strokeRect(2, 2, 92, 236);
@@ -451,5 +480,6 @@ export function crearEdificio(escena) {
     grupo: g, tercero, caja: caja3, puertas, auto, lobby, descansa,
     encender(si) { g.visible = si; for (const l of luces) l.visible = si; },
     animar(dt, t) { for (const f of vivos) f(dt, t); },
+    parpadeo(v) { for (const l of luces) { l.userData.fuerza ??= l.intensity; l.intensity = l.userData.fuerza * v; } },
   };
 }

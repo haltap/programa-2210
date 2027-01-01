@@ -78,12 +78,20 @@ function amueblar(g, X, id) {
   const [c1, c2, c3, fondo] = TONOS[id], NOGAL = 0x3a2016, MADERA = 0x6a3a1c;
   const grupo = new THREE.Group(); g.add(grupo);
   const pared = tapiz(fondo, "rayas", "#000000", 10, 5); pared.repeat.set(3, 1.8);
-  const frente = new THREE.Mesh(new THREE.PlaneGeometry(12, 4.4), toon(0xffffff, pared)); frente.position.set(X, 2.2, 6); frente.rotation.y = Math.PI; g.add(frente);
+  // la pared del frente, con el hueco de la puerta por donde se entra caminando
+  for (const [a, b, y0] of [[-6, -2.92, 0], [-2.92, -1.88, 2.32], [-1.88, 6, 0]]) {
+    const t = pared.clone(); t.needsUpdate = true; t.repeat.set((b - a) / 4, (1.8 * (4.4 - y0)) / 4.4);
+    const frente = new THREE.Mesh(new THREE.PlaneGeometry(b - a, 4.4 - y0), toon(0xffffff, t)); frente.position.set(X + (a + b) / 2, (4.4 + y0) / 2, 6); frente.rotation.y = Math.PI; g.add(frente);
+  }
   // boiserie, rodapié y cornisa en las cuatro paredes; techo con vigas
   for (const [x, z, w, ry] of [[X, -3.97, 12, 0], [X, 5.97, 12, Math.PI], [X - 5.97, 1, 10, Math.PI / 2], [X + 5.97, 1, 10, -Math.PI / 2]]) {
     const lado = new THREE.Group(); lado.position.set(x, 0, z); lado.rotation.y = ry; grupo.add(lado);
-    caja(lado, w, 0.86, 0.05, MADERA, 0, 0.45, 0.02, 0); caja(lado, w, 0.14, 0.1, NOGAL, 0, 0.07, 0.04, 0.006); caja(lado, w, 0.07, 0.1, ORO, 0, 0.9, 0.04, 0.006);
-    for (let i = 0; i < Math.floor(w / 1.1); i++) caja(lado, 0.8, 0.54, 0.03, NOGAL, -w / 2 + 0.65 + i * 1.1, 0.47, 0.05, 0.006);
+    const vano = z === 5.97 ? [1.86, 2.94] : null; // de este lado está la puerta
+    for (const [a, b] of vano ? [[-w / 2, vano[0]], [vano[1], w / 2]] : [[-w / 2, w / 2]]) {
+      const c = (a + b) / 2, l = b - a;
+      caja(lado, l, 0.86, 0.05, MADERA, c, 0.45, 0.02, 0); caja(lado, l, 0.14, 0.1, NOGAL, c, 0.07, 0.04, 0.006); caja(lado, l, 0.07, 0.1, ORO, c, 0.9, 0.04, 0.006);
+    }
+    for (let i = 0; i < Math.floor(w / 1.1); i++) { const u = -w / 2 + 0.65 + i * 1.1; if (!vano || u + 0.4 < vano[0] || u - 0.4 > vano[1]) caja(lado, 0.8, 0.54, 0.03, NOGAL, u, 0.47, 0.05, 0.006); }
     caja(lado, w, 0.2, 0.14, NOGAL, 0, 4.28, 0.06, 0.008); caja(lado, w, 0.05, 0.17, ORO, 0, 4.16, 0.06, 0);
   }
   const techo = new THREE.Mesh(new THREE.PlaneGeometry(12, 10), toon(0x1c1018)); techo.rotation.x = Math.PI / 2; techo.position.set(X, 4.4, 1); g.add(techo);
@@ -92,9 +100,10 @@ function amueblar(g, X, id) {
   // alfombra propia
   const alfombra = new THREE.Mesh(new THREE.CircleGeometry(2.3, 48), toon(0xffffff, lienzo(256, 256, (c) => { const h = (n) => "#" + n.toString(16).padStart(6, "0"); [[128, h(c1)], [112, h(c2)], [102, fondo], [70, h(c3)], [60, h(c1)], [28, h(c2)]].forEach(([r, col]) => { c.fillStyle = col; c.beginPath(); c.arc(128, 128, r, 0, 7); c.fill(); }); c.fillStyle = h(c3); for (let i = 0; i < 24; i++) { c.beginPath(); c.arc(128 + Math.cos(i * 0.262) * 88, 128 + Math.sin(i * 0.262) * 88, 5, 0, 7); c.fill(); } })));
   alfombra.rotation.x = -Math.PI / 2; alfombra.position.set(X, 0.012, 1.2); alfombra.scale.set(1.5, 1, 1); g.add(alfombra);
-  // la puerta por la que entró, con su estrella
-  caja(grupo, 1.5, 2.7, 0.08, ORO, X - 2.4, 1.35, 5.93, 0.012); caja(grupo, 1.32, 2.56, 0.08, c1, X - 2.4, 1.3, 5.89, 0.012); for (const y of [0.7, 1.9]) caja(grupo, 0.94, 0.86, 0.05, NOGAL, X - 2.4, y, 5.84, 0.006); bola(grupo, 0.06, ORO, X - 1.9, 1.25, 5.8, 0.008);
-  plano(g, 0.5, 0.5, letrero("★", 128, 128, 96, "#ffd860"), X - 2.4, 2.25, 5.8, Math.PI);
+  // el marco de la puerta por la que entró, con su estrella encima
+  for (const d of [-0.6, 0.6]) caja(grupo, 0.12, 2.42, 0.14, ORO, X - 2.4 + d, 1.21, 5.94, 0.012);
+  caja(grupo, 1.34, 0.12, 0.16, ORO, X - 2.4, 2.38, 5.94, 0.012);
+  plano(g, 0.44, 0.44, letrero("★", 128, 128, 96, "#ffd860"), X - 2.4, 2.72, 5.93, Math.PI);
   // recortes de prensa enmarcados: uno distinto cada uno
   RECORTES[id].forEach((t, i) => {
     const x = X + 0.2 + i * 1.5, y = 2.25 + (i % 2) * 0.35;
@@ -242,7 +251,7 @@ export function crearAlas(escena, globo) {
     const alto = a.id === "gatlish" ? 1.75 : 2.5;
     const murmullo = platica(g, artistas.map((p) => [p.x + (a.id === "gatlish" ? -0.8 : 0), alto, p.m.position.z]), MURMULLOS[a.id], 3.4);
     const boca = () => cabeza.set(artistas[0].m.position.x, a.id === "gatlish" ? 1.45 : 2.25, artistas[0].m.position.z);
-    const decir = (texto, quien = vida.artista, donde = boca, s = 8) => globo.decir(quien, texto, donde, s, "ala");
+    const decir = (texto, quien = vida.artista, donde = boca, s = 8) => { const aqui = new THREE.Vector3(); globo.decir(quien, texto, () => g.localToWorld(aqui.copy(donde())), s, "ala"); };
     const saludar = () => { if (saludado) return; saludado = true; decir(a.chistes[0], undefined, undefined, 7); };
     animables.push((dt, t, camara) => {
       if (!g.visible) return;
@@ -268,7 +277,7 @@ export function crearAlas(escena, globo) {
       if (globo.de === "ala") globo.quitar();
       for (const [k, s] of Object.entries(salas)) s.grupo.visible = k === id;
       const a = salas[id]?.ala;
-      luces.forEach((l, i) => { l.intensity = a ? (i ? 7 : 12) : 0; l.visible = !!a; if (a) { l.color.setHex(i ? 0x8a8ad8 : a.luz); l.position.set(a.x + (i ? -3 : 1), 3, i ? 2 : -0.5); } });
+      luces.forEach((l, i) => { l.intensity = a ? (i ? 7 : 12) : 0; l.visible = !!a; if (a) { l.color.setHex(i ? 0x8a8ad8 : a.luz); l.position.set(a.x + (i ? -3 : 1), 3, i ? 2 : -0.5).applyMatrix4(salas[id].grupo.matrixWorld); } l.visible = true; });
     },
     animar(dt, t, camara) { for (const f of animables) f(dt, t, camara); },
   };

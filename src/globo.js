@@ -1,7 +1,7 @@
 // Globo de diálogo anclado a quien habla: sigue su cabeza en pantalla, con su nombre y una cola que lo señala.
 import * as THREE from "three";
 
-export function crearGlobo(camara) {
+export function crearGlobo(camara, alDecir) {
   const caja = document.createElement("div"), quien = document.createElement("small"), frase = document.createElement("p"), cola = document.createElement("i");
   caja.id = "globo"; caja.hidden = true; caja.setAttribute("role", "status"); caja.append(quien, frase, cola);
   document.body.append(caja);
@@ -25,6 +25,7 @@ export function crearGlobo(camara) {
   return {
     // id permite que otro turno no pise lo que se está leyendo
     decir(nombre, texto, donde, segundos = 7, id = "") {
+      alDecir?.(nombre, texto);
       quien.textContent = nombre; frase.textContent = texto; punto = donde; queda = segundos; de = id;
       caja.hidden = false; caja.classList.remove("entra"); void caja.offsetWidth; caja.classList.add("entra"); colocar();
     },

@@ -279,7 +279,7 @@ export function ciudadNocturna(g, F, vivos) {
   // autos estacionados, de lomo redondo
   const perfil = (pts, ancho) => { const f = new THREE.Shape(); pts.forEach((p, i) => (p.length === 2 ? f[i ? "lineTo" : "moveTo"](...p) : f.quadraticCurveTo(...p))); const geo = new THREE.ExtrudeGeometry(f, { depth: ancho, bevelEnabled: true, bevelSize: 0.12, bevelThickness: 0.16, bevelSegments: 4, curveSegments: 12 }); geo.translate(0, 0, -ancho / 2); geo.rotateY(-Math.PI / 2); return geo; };
   const casco = (geo) => { const h = geo.clone(); h.computeBoundingBox(); const c = h.boundingBox.getCenter(new THREE.Vector3()), t = h.boundingBox.getSize(new THREE.Vector3()); h.translate(-c.x, -c.y, -c.z); h.scale(1 + 0.05 / t.x, 1 + 0.05 / t.y, 1 + 0.05 / t.z); h.translate(c.x, c.y, c.z); return h; };
-  [[F + 14.2, -34, 0x2a4a6a], [F + 14.2, -22, 0x6a2430], [F + 14.4, 16, 0xc89824], [F + 14.4, 22, 0x24503c], [F + 8.1, -15, 0x3a2a58], [F + 8.1, 15, 0x4a4a58]].forEach(([x, z, col]) => {
+  [[F + 14.2, -34, 0x2a4a6a], [F + 14.2, -22, 0x6a2430], [F + 14.4, 16, 0xc89824], [F + 14.4, 22, 0x24503c], [F + 14.4, -9, 0x3a2a58], [F + 14.4, 8, 0x4a4a58]].forEach(([x, z, col]) => {
     const bajo = perfil([[-1.7, 0.36], [1.7, 0.36], [1.98, 0.42, 1.94, 0.66], [1.86, 0.9, 1.1, 0.96], [-0.9, 1.0], [-1.9, 0.98, -1.94, 0.62], [-1.96, 0.38, -1.7, 0.36]], 1.3);
     const alto = perfil([[-1.15, 0.96], [0.75, 0.96], [0.55, 1.52, 0.05, 1.56], [-0.85, 1.6, -1.15, 0.96]], 1.16);
     for (const [geo, mat] of [[bajo, toon(col)], [alto, toon(col)]]) { l.pon(TINTA, casco(geo), x, 0, z); l.pon(mat, geo, x, 0, z); }

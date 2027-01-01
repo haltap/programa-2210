@@ -54,7 +54,7 @@ const avisos = () => lienzo(256, 192, (c) => {
 
 export function vestibuloExtra(g, fijo, E, Z, H, P2, PASOS) {
   const RX = E + 5.4, RZ = -2.35;
-  { const m = lamina(g, 8.8, Z * 2 - 0.4, cieloPintado(), E + 5.45, H - 0.012, 0, Math.PI / 2); m.userData.sinChoque = true; }
+  { const cielo = cieloPintado(); lamina(g, 8.8, Z + 2.5, cielo, E + 5.45, H - 0.012, (Z - 2.9) / 2, Math.PI / 2); lamina(g, 5.55, Z - 2.9, cielo, E + 7.075, H - 0.012, -(Z + 2.5) / 2, Math.PI / 2); }
   // casillero numerado, reloj y tablero de avisos junto a recepción
   const cx = RX + 2.15;
   caja(fijo, 1.3, 1.34, 0.14, NOGAL, cx, 1.46, -3.74, 0.016); lamina(g, 1.2, 1.12, casillas(), cx, 1.5, -3.665);
@@ -65,9 +65,9 @@ export function vestibuloExtra(g, fijo, E, Z, H, P2, PASOS) {
   aro(fijo, 0.28, 0.022, ORO, RX, 0.56, RZ + 0.38);
   // alfombra roja que sube por la escalera y volutas de hierro bajo el pasamanos
   for (let i = 0; i < PASOS; i++) { const x = E + 6.4 - i * 0.245, y = (i + 1) * (P2 / PASOS);
-    caja(fijo, 0.285, 0.022, 0.78, 0x9a1c34, x, y + 0.056, -5.2, 0); for (const d of [-0.34, 0.34]) caja(fijo, 0.29, 0.006, 0.035, ORO, x, y + 0.07, -5.2 + d, 0);
-    tubo(fijo, 0.012, 0.012, 1.0, HIERRO, x, y + 0.5, -4.56, 0);
-    if (i % 2 === 0) { aro(fijo, 0.085, 0.012, HIERRO, x - 0.11, y + 0.62, -4.56); aro(fijo, 0.05, 0.01, ORO, x - 0.11, y + 0.62, -4.56); } }
+    caja(fijo, 0.285, 0.022, 0.78, 0x9a1c34, x, y + 0.056, -4.95, 0); for (const d of [-0.34, 0.34]) caja(fijo, 0.29, 0.006, 0.035, ORO, x, y + 0.07, -4.95 + d, 0);
+    tubo(fijo, 0.012, 0.012, 1.0, HIERRO, x, y + 0.5, -4.4, 0);
+    if (i % 2 === 0) { aro(fijo, 0.085, 0.012, HIERRO, x - 0.11, y + 0.62, -4.4); aro(fijo, 0.05, 0.01, ORO, x - 0.11, y + 0.62, -4.4); } }
   // librero con lomos, al fondo de la sala
   const bx = E + 2.5, bz = Z - 0.24;
   caja(fijo, 1.5, 1.6, 0.34, NOGAL, bx, 0.8, bz, 0.018); caja(fijo, 1.62, 0.08, 0.42, ORO, bx, 1.63, bz, 0.01);

@@ -109,7 +109,7 @@ export function crearLlegada({ escena, camara, plato }) {
       camara.fov = camara.aspect < 1.6 ? 72 : 64;
     }
     camara.updateProjectionMatrix();
-    plato.corredor.acercar(PASILLO - 20, dt || 1);
+    plato.corredor.abrir(null, 0);
     const voz = VOCES[tramo].find((q) => s >= q[0] && s < q[1]) ?? null;
     if (voz !== dicho) { dicho = voz; globo.hidden = !voz; if (voz) { quien.textContent = voz[2]; frase.textContent = voz[3]; globo.classList.remove("entra"); void globo.offsetWidth; globo.classList.add("entra"); } }
     const cartel = tramo === "entrada" ? (s > 20 ? "Piso 1 · Vestíbulo" : "") : s > 5.6 && s < 8.4 ? "Piso 2 · Producción y vestuario" : s > 11.6 ? "Piso 3 · Camerinos y estudio" : "";

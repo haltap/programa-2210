@@ -6,6 +6,7 @@ import * as S from "./sonido.js";
 import { acto } from "./actos.js";
 import { icono } from "./iconos.js";
 import { fondoTeatro } from "./teatro.js";
+import { apertura } from "./apertura.js";
 
 const PALETAS = [["#d8a22c", "#16131f", "#b8361f"], ["#1f6f6a", "#efe6cc", "#d8a22c"], ["#b8361f", "#efe6cc", "#16131f"], ["#1d2250", "#e9dfc4", "#c9677a"], ["#e9dfc4", "#16131f", "#1f6f6a"]];
 const lienzo = (w, h, f) => { const l = document.createElement("canvas"); l.width = w; l.height = h; f(l.getContext("2d")); return l; };
@@ -22,11 +23,11 @@ const FICHAS = [
 const artes = new Map();
 
 export function crearElencoShow(caja, cfg) {
-  let reloj = null, turno = 0;
+  let reloj = null, turno = 0, cine = null;
   const arte = (i) => { if (i === 1) return FICHAS[1].arte(cfg); if (!artes.has(i)) artes.set(i, FICHAS[i].arte()); return artes.get(i); };
   const el = (etiqueta, clase, padre, texto) => { const e = document.createElement(etiqueta); e.className = clase; if (texto) e.textContent = texto; padre?.append(e); return e; };
   const boton = (dibujo, nombre, f) => { const b = el("button", "icono"); b.type = "button"; b.innerHTML = icono(dibujo); b.title = nombre; b.setAttribute("aria-label", nombre); b.onclick = f; return b; };
-  const parar = () => { clearTimeout(reloj); reloj = null; };
+  const parar = () => { clearTimeout(reloj); reloj = null; cine?.parar(); cine = null; };
   const cerrar = () => { parar(); S.callar(); caja.hidden = true; };
 
   function mandos(...botones) {
@@ -90,13 +91,9 @@ export function crearElencoShow(caja, cfg) {
   }
   function abrir() {
     parar(); caja.hidden = false; caja.replaceChildren(); S.activar();
-    const s = el("div", "op-titulo", caja);
-    ["tres", "dos", "uno"].forEach((n, k) => { const t = el("b", "", s, n); t.style.animationDelay = k * 0.25 + "s"; });
-    const t = el("h2", "", s, "22.10"); t.style.animationDelay = "0.75s";
-    el("p", "", s, "el elenco de la noche").style.animationDelay = "0.9s";
-    mandos(boton("saltar", "Saltar a la foto", foto));
-    S.musica("jazz", 60);
-    reloj = setTimeout(() => ficha(0), 1500);
+    cine = apertura(caja, { fichas: FICHAS, arte, alTerminar: () => { cine = null; foto(); } });
+    mandos(boton("saltar", "Saltar a la foto", () => { S.callar(); foto(); }));
+    S.musica("opening", cine.duracion);
   }
-  return { abrir, cerrar, foto, ficha };
+  return { abrir, cerrar, foto, ficha, get cine() { return cine; } };
 }

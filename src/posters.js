@@ -1,4 +1,4 @@
-// La colección del 22.10: doce carteles, seis de gatos y seis de camarones. Cada uno cuelga una sola vez.
+// La colección del 22.10: dieciocho carteles de gatos y camarones. Cada uno cuelga una sola vez.
 import * as THREE from "three";
 import { dibujarGato } from "./gatos.js";
 import { materia } from "./materia.js";
@@ -134,6 +134,58 @@ const CARTELES = [
     cabezaGato(c, 150, 262, 56, "#8a7a92", "#fff8e0");
     ovalo(c, 150, 298, 15, 24, "#2a0a12", 4);
     for (const k of [-1, 1]) figura(c, `M${150 + k * 40} 336Q${150 + k * 84} 306 ${150 + k * 60} 264Q${150 + k * 46} 270 ${150 + k * 52} 282Q${150 + k * 62} 306 ${150 + k * 28} 322Z`, "#8a7a92", 3.5);
+  } },
+  // seis más, de funciones de medianoche
+  { titulo: ["NEÓN", "Y BIGOTES"], lema: "Llueve sobre la ciudad de los siete tejados", fondo: ["#2a0a4a", "#04121f"], letra: "#7af4ff", arte(c) {
+    ovalo(c, 150, 196, 80, 80, "#ff3a8a"); for (let y = 196; y < 276; y += 12) { c.fillStyle = "#1a0a34"; c.fillRect(66, y, 168, 3 + (y - 196) / 16); }
+    for (let i = 0; i < 11; i++) { const w = 26 + (i % 3) * 8, h = 60 + (i * 37) % 110, x = i * 28 - 6; figura(c, `M${x} 400v-${h}h${w}v${h}z`, i % 2 ? "#0c0a24" : "#160f34", 2);
+      c.fillStyle = i % 2 ? "#27e7ff" : "#ff2e88"; for (let v = 0; v < 5; v++) if ((i + v) % 3) c.fillRect(x + 5 + (v % 2) * 12, 400 - h + 10 + v * 13, 5, 6); }
+    for (let i = -6; i <= 6; i++) linea(c, `M${150 + i * 10} 362L${150 + i * 60} 400`, "#27e7ff88", 1.5);
+    figura(c, "M76 400Q86 300 150 292Q214 300 224 400Z", "#08060e"); linea(c, "M104 398Q112 326 150 306", "#27e7ff", 3); linea(c, "M196 398Q188 326 150 306", "#ff2e88", 3);
+    cabezaGato(c, 150, 262, 58, "#3a3448", "#27e7ff");
+    figura(c, "M106 250h88l-6 18h-30l-8 -10l-8 10h-30z", "#ff2e88", 3); linea(c, "M112 255h28M160 255h28", "#ffffffaa", 2);
+  } },
+  { titulo: ["GATO", "ENCERRADO"], lema: "El detective olió algo raro (era atún)", fondo: ["#3a3020", "#0a0806"], letra: "#f0dca8", arte(c) {
+    figura(c, "M60 118h180v270H60z", "#c89c4c", 5); for (let y = 128; y < 380; y += 22) figura(c, `M62 ${y}h176v11H62z`, "#3a2410", 0);
+    figura(c, "M84 400Q80 296 150 276Q226 296 222 400Z", "#120c08"); figura(c, "M150 286L118 400h20zM150 286L182 400h-20z", "#2a1c10", 2);
+    cabezaGato(c, 150, 244, 54, "#5a4c3c", "#e8c060");
+    figura(c, "M78 214Q150 178 222 214Q186 210 182 200Q184 158 150 156Q116 158 118 200Q114 210 78 214Z", "#1c140c"); linea(c, "M119 196q31 10 62 0", "#8a2030", 7);
+    c.strokeStyle = "#e8e0d0"; c.lineWidth = 6; c.beginPath(); c.arc(214, 306, 26, 0, 7); c.stroke(); linea(c, "M232 326l26 30", "#6a4a20", 10); ovalo(c, 206, 298, 8, 5, "#ffffff88", 0, -0.7);
+    for (const [x, y] of [[58, 360], [46, 334], [56, 306]]) ovalo(c, x, y, 7, 9, "#120c08");
+  } },
+  { titulo: ["SE BUSCA"], lema: "La peluca de Don Bigotes · recompensa: 9 sardinas", fondo: ["#d8c088", "#6a4a24"], letra: "#fff0d0", arte(c) {
+    figura(c, "M46 104h208v290H46z", "#efe0b8", 4); figura(c, "M64 128h172v206H64z", "#c8a870", 3);
+    for (let i = 0; i < 16; i++) linea(c, `M64 ${134 + i * 13}h172`, "#8a6a3a44", 1);
+    cabezaGato(c, 150, 262, 56, "#8a7a6a", "#e8b040");
+    for (let i = 0; i < 15; i++) { const a = 3.25 + i * 0.21; ovalo(c, 150 + Math.cos(a) * 66, 244 + Math.sin(a) * 66, 19, 19, "#e8e4f0", 3); }
+    for (const [x, y] of [[60, 118], [240, 118]]) { ovalo(c, x, y, 7, 7, "#8a1c28", 2); }
+    c.fillStyle = "#2a1408"; c.font = '700 16px "Special Elite", monospace'; c.textAlign = "center"; c.fillText("VIVA O PEINADA", 150, 354);
+    c.strokeStyle = "#8a1c28"; c.lineWidth = 3; c.save(); c.translate(214, 320); c.rotate(-0.3); c.strokeRect(-46, -14, 92, 28); c.fillStyle = "#8a1c28"; c.font = '700 14px "Special Elite", monospace'; c.fillText("URGENTE", 0, 5); c.restore();
+  } },
+  { titulo: ["EL EXPRESO", "DE LAS 22:10"], lema: "Nunca llega tarde porque nunca sale", fondo: ["#0e3a44", "#04101a"], letra: "#ffe0a0", arte(c) {
+    rayos(c, 150, 250, "#ffe0a012", 26); ovalo(c, 232, 152, 26, 26, "#f4ecc8");
+    for (const d of [-1, 1]) linea(c, `M${150 + d * 16} 300L${150 + d * 150} 400`, "#c8a050", 6);
+    for (let i = 0; i < 6; i++) linea(c, `M${134 - i * 22} ${312 + i * 16}h${32 + i * 44}`, "#6a4a20", 4);
+    figura(c, "M84 330V206Q88 150 150 146Q212 150 216 206V330Z", "#16141c", 6); figura(c, "M100 214Q104 170 150 168Q196 170 200 214V246H100Z", "#ffd070", 4);
+    cabezaGato(c, 150, 226, 34, "#4a4450", "#8aff9a"); linea(c, "M150 168v78M100 214h100", "#16141c", 4);
+    ovalo(c, 150, 282, 22, 22, "#fff4c8", 4); ovalo(c, 150, 282, 10, 10, "#ffffff");
+    figura(c, "M74 330h152l14 34H60z", "#8a1c28", 4); for (let x = 76; x < 230; x += 18) linea(c, `M${x} 332l-6 30`, "#16141c", 4);
+    for (const [x, y, r] of [[96, 140, 20], [70, 126, 26], [40, 120, 18]]) ovalo(c, x, y, r, r * 0.75, "#c8d8e8aa");
+  } },
+  { titulo: ["CAMARÓN", "SIDERAL"], lema: "¡Vino del espacio a pedir limón!", fondo: ["#1a1a6a", "#6a1a4a"], letra: "#d8ff70", arte(c) {
+    estrellas(c, 80); ovalo(c, 60, 150, 28, 28, "#f08a3a", 3); linea(c, "M20 160q40 18 82 -18", "#ffd890", 5);
+    figura(c, "M150 192L270 400H30Z", "#b8ff7022", 0);
+    ovalo(c, 150, 178, 78, 22, "#a8b0c8", 4); ovalo(c, 150, 164, 38, 28, "#7ae8f0aa", 4); for (let i = -2; i <= 2; i++) ovalo(c, 150 + i * 30, 184, 6, 5, i % 2 ? "#ffd040" : "#ff4a6a", 2);
+    camaron(c, 158, 268, 60, "#ff7a6a", { giro: -0.5 });
+    figura(c, "M0 400V356Q60 330 104 358Q170 330 220 362Q262 342 300 356V400Z", "#14102a", 0);
+    cabezaGato(c, 74, 366, 30, "#6a5a7a", "#d8ff70"); cabezaGato(c, 236, 370, 26, "#c8803c", "#d8ff70");
+  } },
+  { titulo: ["LA ÚLTIMA", "FUNCIÓN"], lema: "El teatro quedó vacío. Alguien sigue aplaudiendo", fondo: ["#3a0a12", "#06040a"], letra: "#e8d0b0", arte(c) {
+    figura(c, "M30 110h240v290H30z", "#1a0a10", 4); for (const d of [0, 1]) for (let i = 0; i < 4; i++) { const x = d ? 270 - i * 17 : 30 + i * 17; linea(c, `M${x} 112Q${x + (d ? -10 : 10)} 250 ${x} 398`, i % 2 ? "#8a1424" : "#5a0c18", 17); }
+    figura(c, "M150 110L226 392H74Z", "#fff0c018", 0); ovalo(c, 150, 382, 74, 13, "#fff0c040");
+    for (let f = 0; f < 3; f++) for (let i = 0; i < 6 + f; i++) figura(c, `M${52 - f * 9 + i * 38} ${356 + f * 18}q0 -18 14 -18t14 18z`, "#06040a", 2);
+    for (const [x, y] of [[112, 344], [188, 362], [82, 372]]) { ovalo(c, x, y - 12, 2.6, 3.4, "#ffe060"); ovalo(c, x + 10, y - 12, 2.6, 3.4, "#ffe060"); }
+    c.globalAlpha = 0.82; cabezaGato(c, 150, 244, 50, "#d8d4e4", "#9affea"); figura(c, "M118 278Q110 340 126 352l12 -14l12 16l12 -16l12 14Q190 340 182 278Z", "#d8d4e4", 3); c.globalAlpha = 1;
   } },
 ];
 export const CUANTOS = CARTELES.length;

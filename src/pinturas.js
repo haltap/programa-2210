@@ -1,4 +1,4 @@
-// Ocho pinturas famosas, versión gato. Composiciones de dominio público, dibujadas aquí desde cero.
+// Diez pinturas famosas, versión gato. Composiciones de dominio público, dibujadas aquí desde cero.
 import * as THREE from "three";
 import { dibujarGato } from "./gatos.js";
 import { materia } from "./materia.js";
@@ -115,6 +115,26 @@ const PINTURAS = [
     gato(c, 62, 118, 0.36, { pelo: "#c8a880", semilla: 38, cerrados: true }, { giro: 0.5 }); for (let i = 0; i < 6; i++) forma(c, `M104 ${120 + i * 13}q50 ${-8 + i * 5} 96 ${i * 8}`, null, 2.5);
     for (let i = 0; i < 14; i++) ovalo(c, 280 + ((i * 47) % 130), 60 + ((i * 71) % 210), 8, 6, "#d8607a", 2, i);
   }],
+  ["La noche estrellada de atún", "Vincent Van Gato, 1889", (c) => {
+    degradado(c, ["#0e1a4a", "#1e3a7a", "#16224a"]); brochazos(c, ["#6a9ae050", "#0a104060", "#a8d0ff30"], 460, 0, 340, 22, 6, -0.25);
+    for (const [x, y, r] of [[92, 96, 40], [214, 150, 52], [330, 84, 46], [376, 214, 24], [56, 236, 22]]) for (let k = 5; k > 0; k--) { c.beginPath(); c.arc(x, y, r * k / 5, k, k + 5); c.strokeStyle = ["#ffe890", "#8ac0f0", "#f8d860"][k % 3]; c.lineWidth = 6; c.stroke(); }
+    forma(c, "M0 360Q80 290 170 340Q270 270 420 330V520H0Z", "#1a2c52"); for (let i = 0; i < 11; i++) { const x = 20 + i * 38; forma(c, `M${x} 430v-${30 + (i * 13) % 34}l16 -18l16 18v${30 + (i * 13) % 34}z`, "#141c30", 3); ovalo(c, x + 16, 412, 5, 7, "#ffd040"); }
+    forma(c, "M30 520Q6 360 52 240Q66 130 82 240Q70 300 104 340Q132 420 108 520Z", "#0c1c14", 5);
+    gato(c, 262, 364, 0.72, { pelo: "#c87838", ojo: "#60c890", semilla: 31 }, { giro: 0.08 });
+    forma(c, "M194 340Q262 300 338 342Q296 322 262 326Q228 322 194 340Z", "#d8b040", 3);
+    forma(c, "M312 470q40 -30 78 -6l-14 12l16 16q-46 20 -80 -22z", "#a8c0d0", 3); ovalo(c, 324, 470, 4, 4, T);
+  }],
+  ["El grito de la hora del baño", "Edvard Miaunch, 1893", (c) => {
+    degradado(c, ["#d8502c", "#e8a03c", "#2a3a5a"]);
+    for (let i = 0; i < 12; i++) { c.beginPath(); for (let x = 0; x <= 420; x += 20) c.lineTo(x, 16 + i * 17 + Math.sin(x / 48 + i * 0.5) * 13); c.strokeStyle = ["#f8c840", "#c82c20", "#f07830"][i % 3]; c.lineWidth = 9; c.stroke(); }
+    forma(c, "M0 250Q150 200 420 300V520H0Z", "#1e2c4a"); for (let i = 0; i < 9; i++) forma(c, `M0 ${272 + i * 28}q110 -40 220 10t200 6`, null, 3);
+    forma(c, "M0 310L420 520H0Z", "#6a4028", 4); for (let i = 0; i < 8; i++) forma(c, `M0 ${336 + i * 30}L${392 - i * 52} 520`, null, 3); forma(c, "M0 250L420 470", null, 8);
+    forma(c, "M148 520Q132 390 182 330Q228 300 270 334Q316 392 298 520Z", "#241c2c");
+    gato(c, 224, 270, 0.72, { pelo: "#b8b4c0", ojo: "#f0f0d0", semilla: 32 }, { cabeza: true });
+    ovalo(c, 224, 320, 20, 34, "#1a0810", 5);
+    for (const d of [-1, 1]) forma(c, `M${224 + d * 50} 420Q${224 + d * 104} 360 ${224 + d * 74} 290Q${224 + d * 56} 286 ${224 + d * 60} 304Q${224 + d * 74} 356 ${224 + d * 30} 396Z`, "#b8b4c0", 4);
+    forma(c, "M352 120h34v30q0 26 -17 26t-17 -26z", "#a8d8f0", 3); forma(c, "M369 102q8 10 0 18q-8 -8 0 -18z", "#a8d8f0", 2);
+  }],
 ];
 export const CUANTAS = PINTURAS.length;
 
@@ -146,6 +166,8 @@ export function colgarPintura(padre, i, ancho, x, y, z, ry = 0) {
   const pon = (geo, col, px, py, pz) => { const o = new THREE.Mesh(geo, m(col)); o.position.set(px, py, pz); g.add(o); return o; };
   for (const [d, h, col] of [[0.2, 0.03, 0x2a160c], [0.17, 0.05, 0xc8a048], [0.1, 0.062, 0x8a6224], [0.06, 0.07, 0xe8c870], [0.012, 0.074, 0x17101c]]) pon(new THREE.BoxGeometry(ancho + d, alto + d, h), col, 0, 0, 0);
   for (const a of [-1, 1]) for (const b of [-1, 1]) { pon(new THREE.SphereGeometry(0.045, 10, 8), 0xe8c870, a * (ancho / 2 + 0.07), b * (alto / 2 + 0.07), 0.035); for (const k of [1, 2]) { pon(new THREE.SphereGeometry(0.028 - k * 0.005, 8, 6), 0xd8b45a, a * (ancho / 2 + 0.07 - k * 0.065), b * (alto / 2 + 0.07), 0.035); pon(new THREE.SphereGeometry(0.028 - k * 0.005, 8, 6), 0xd8b45a, a * (ancho / 2 + 0.07), b * (alto / 2 + 0.07 - k * 0.065), 0.035); } }
+  pon(new THREE.BoxGeometry(ancho * 0.5, 0.035, 0.1), 0xe8c870, 0, alto / 2 + 0.17, 0.1); pon(new THREE.BoxGeometry(0.025, 0.08, 0.025), 0x8a6224, 0, alto / 2 + 0.13, 0.05);
+  const bano = pon(new THREE.PlaneGeometry(ancho * 0.9, alto * 0.42), 0xffe2a0, 0, alto * 0.29, 0.041); Object.assign(bano.material, { transparent: true, opacity: 0.09, depthWrite: false, blending: THREE.AdditiveBlending });
   pon(new THREE.PlaneGeometry(ancho, alto), 0xffffff, 0, 0, 0.039).material = new THREE.MeshBasicMaterial({ map: textura(i), color: 0xe8e0dc });
   return g;
 }

@@ -46,7 +46,11 @@ export function crearPlato(escena) {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), toon(0xffffff, t)); m.position.set(x, y, z); m.rotation.y = ry; camerino.add(m);
     };
     pared("#5a2a56", "damasco", "#8a4a78", 9, 3.8, X, 1.9, -2.42, 0);
-    for (const k of [-1, 1]) pared("#3e2450", "rayas", "#6a3a70", 8, 3.8, X + k * 4.2, 1.9, 1.5, -k * Math.PI / 2);
+    pared("#3e2450", "rayas", "#6a3a70", 8, 3.8, X - 4.2, 1.9, 1.5, Math.PI / 2);
+    // del lado de la puerta la pared se parte en tres, para entrar caminando
+    pared("#3e2450", "rayas", "#6a3a70", 2.48, 3.8, X + 4.2, 1.9, -1.26, -Math.PI / 2);
+    pared("#3e2450", "rayas", "#6a3a70", 4.52, 3.8, X + 4.2, 1.9, 3.24, -Math.PI / 2);
+    pared("#3e2450", "rayas", "#6a3a70", 1, 1.46, X + 4.2, 3.07, 0.48, -Math.PI / 2);
     const suelo = new THREE.Mesh(new THREE.PlaneGeometry(9, 8.4), toon(0xffffff, tablas("#6a3a34", [6, 6]))); suelo.rotation.x = -Math.PI / 2; suelo.position.set(X, 0, 1.7); camerino.add(suelo);
     caja(camerino, 6, 0.12, 0.05, ORO, X, 1.02, -2.39, 0.006); // moldura
     caja(camerino, 6, 0.96, 0.04, 0x2e1a34, X, 0.48, -2.4, 0);
@@ -97,21 +101,35 @@ export function crearPlato(escena) {
       const gancho = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.006, 6, 16, Math.PI * 1.5), toon(ORO)); gancho.position.set(x, 1.88, AZ + 0.02); camerino.add(gancho);
       prendas.push(m);
     });
-    // puertas que se abren
-    const puertas = [-1, 1].map((k) => {
-      const eje = new THREE.Group(); eje.position.set(AX + k * ANCHO / 2, 1.24, AZ + 0.23); camerino.add(eje);
-      const hoja = new THREE.Group(); hoja.position.x = -k * ANCHO / 4; eje.add(hoja);
-      caja(hoja, ANCHO / 2 - 0.01, 2.24, 0.05, CEREZO, 0, 0, 0);
-      for (const y of [0.52, -0.52]) { caja(hoja, ANCHO / 2 - 0.2, 0.9, 0.02, CLARO, 0, y, 0.032, 0.008); caja(hoja, ANCHO / 2 - 0.34, 0.74, 0.02, CEREZO, 0, y, 0.046, 0.006); }
-      bola(hoja, 0.035, ORO, -k * (ANCHO / 4 - 0.1), 0, 0.07, 0.008);
-      return eje;
-    });
+    // interior forrado, luz propia y dos cajones con tiradores
+    caja(camerino, ANCHO - 0.1, 1.44, 0.02, 0x4a1030, AX, 1.28, AZ - 0.135, 0);
+    for (let i = 0; i < 9; i++) bola(camerino, 0.012, ORO, AX - 0.88 + i * 0.22, 1.97, AZ + 0.17, 0).material = brillo(0xfff0c0);
+    for (const k of [-1, 1]) { caja(camerino, 0.04, 1.46, 0.04, ORO, AX + k * 0.96, 1.27, AZ + 0.18, 0.005); halo(camerino, AX + k * 0.86, 1.4, AZ + 0.12, 0.7, 0xffc880, 0.35); }
+    for (const k of [-1, 1]) { caja(camerino, 0.9, 0.3, 0.03, CLARO, AX + k * 0.48, 0.3, AZ + 0.23, 0.006); caja(camerino, 0.24, 0.03, 0.03, ORO, AX + k * 0.48, 0.3, AZ + 0.255, 0); }
+    // dos puertas de fuelle, con espejo de humo: se pliegan contra los costados, sin salir hacia ella
+    const puertas = [-1, 1].map((k) => [0, 1, 2, 3].map((n) => {
+      const eje = new THREE.Group(); camerino.add(eje);
+      const w = ANCHO / 8;
+      caja(eje, w - 0.008, 1.5, 0.03, CEREZO, 0, 0, 0, 0.008);
+      caja(eje, w - 0.08, 1.34, 0.012, n % 2 ? 0x5a4a78 : 0x4a3a68, 0, 0, 0.02, 0.004);
+      for (const y of [0.56, -0.56]) caja(eje, w - 0.08, 0.025, 0.016, ORO, 0, y, 0.026, 0);
+      if (n === 3) bola(eje, 0.026, ORO, -k * 0.08, 0, 0.05, 0.006);
+      return { eje, k, n, w };
+    })).flat();
+    const plegar = (a) => {
+      for (const { eje, k, n, w } of puertas) {
+        const ang = a * 1.36 * (n % 2 ? -1 : 1), ancho = w * Math.cos(ang);
+        eje.position.set(AX + k * (ANCHO / 2 - 0.04 - Math.abs(ancho) * (n + 0.5)), 1.27, AZ + 0.22 + Math.sin(Math.abs(ang)) * w * 0.5);
+        eje.rotation.y = k * ang;
+      }
+    };
+    plegar(0);
     let abierto = 0, quiere = 0;
     abrirArmario = (si = true) => (quiere = si ? 1 : 0);
     ropaColgada = prendas;
     animables.push((dt) => {
       abierto += (quiere - abierto) * Math.min(1, dt * 3);
-      puertas.forEach((p2, i) => (p2.rotation.y = (i ? 1 : -1) * abierto * 2.05));
+      plegar(abierto);
     });
 
     // rincón de descanso: ventana a la ciudad, sillón, neverita, trofeos y espejo de pie
@@ -126,10 +144,10 @@ export function crearPlato(escena) {
     const espejo = espejar(plano(camerino, 0.64, 1.8, lienzo(128, 360, (c) => { const g = c.createLinearGradient(0, 0, 128, 360); g.addColorStop(0, "#514a7c"); g.addColorStop(0.5, "#242440"); g.addColorStop(1, "#4a3458"); c.fillStyle = g; c.fillRect(0, 0, 128, 360); c.strokeStyle = "#ffffff35"; c.lineWidth = 9; c.beginPath(); c.moveTo(16, 210); c.lineTo(104, 60); c.stroke(); }), X - 2.83, 1.05, -1.55, 0.45));
     sombra(camerino, X + 3, -1.7, 2, 1.1, 0.04);
     vestirSuyo(camerino, X);
-    // puerta con estrella
-    caja(camerino, 0.08, 2.4, 1.05, 0x5a2a3a, X + 4.14, 1.2, 0.5);
-    plano(camerino, 0.74, 0.36, letrero("★ 22.10 ★", 360, 176, "#ffd890", "#1a1020", 62), X + 4.09, 1.85, 0.5, -Math.PI / 2);
-    bola(camerino, 0.045, ORO, X + 4.07, 1.05, 0.1);
+    // el marco de la puerta, con su estrella encima
+    for (const d of [-0.56, 0.56]) caja(camerino, 0.14, 2.42, 0.12, ORO, X + 4.18, 1.21, 0.5 + d);
+    caja(camerino, 0.16, 0.12, 1.26, ORO, X + 4.18, 2.38, 0.5);
+    plano(camerino, 0.6, 0.3, letrero("★ 22.10 ★", 360, 176, "#ffd890", "#1a1020", 62), X + 4.14, 2.64, 0.5, -Math.PI / 2);
     plano(camerino, 0.98, 0.27, letrero("CAMERINO DE EMILIA", 640, 176, "#ff8ab0", "#241022", 60), X - 1.72, 2.56, -2.36);
     halo(camerino, X - 1.72, 2.56, -2.3, 1.2, 0xff5a96, 0.28);
     // guirnalda de focos
@@ -405,7 +423,12 @@ export function crearPlato(escena) {
     presentador,
     lanzar, regalar, corredor,
     // solo se calculan las luces del lugar donde está: la mitad de trabajo por píxel
-    iluminar(lugar) { for (const [k, ls] of Object.entries(porLugar)) for (const l of ls) l.visible = k === lugar; },
+    // en el piso de camerinos las luces se quedan todas puestas, para que abrir una puerta no dé tirón
+    iluminar(lugar, piso3 = false) {
+      for (const [k, ls] of Object.entries(porLugar)) for (const l of ls) l.visible = piso3 ? k !== "plato" : k === lugar;
+    },
+    moverLuces(m) { for (const l of porLugar.camerino) { l.userData.casa ??= l.position.clone(); l.position.copy(l.userData.casa); if (m) l.position.applyMatrix4(m); } },
+    parpadeo(cuanto) { for (const l of [...porLugar.pasillo, ...porLugar.camerino]) { l.userData.fuerza ??= l.intensity; l.intensity = l.userData.fuerza * cuanto; } },
     // tiñe la sala; sin argumentos vuelve a la normalidad
     tenir(color = null, oscuro = false) {
       cielo.intensity = oscuro ? 0.28 : 1.05; principal.intensity = oscuro ? 0.35 : 1.6; contra.intensity = oscuro ? 1.4 : 0.9;

@@ -39,6 +39,20 @@ export function crearPasillo(grupo, X, animables) {
   const pega = (w, h, mat, x, y, z, ry = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.y = ry; grupo.add(m); return m; };
   const L = 19;
 
+  // los huecos de las puertas: el muro se corta ahí para que el cuarto se vea desde fuera
+  const vanos = (k) => puertasDe(0).filter((p) => p.id !== "equipo" && p.id !== "plato" && Math.sign(p.z) === k).map((p) => p.x);
+  const partes = (a, b, k) => {
+    const lista = []; let desde = a;
+    for (const v of vanos(k).sort((m, n) => m - n)) {
+      const i = Math.max(a, v - 0.5), j = Math.min(b, v + 0.5);
+      if (j <= i) continue;
+      if (i > desde) lista.push([desde, i, 0]);
+      lista.push([i, j, 2.32]); desde = j;
+    }
+    if (desde < b) lista.push([desde, b, 0]);
+    return lista;
+  };
+
   /* piso de duela con alfombra larga y huellas */
   const suelo = new THREE.Mesh(new THREE.PlaneGeometry(L, 3.3), toon(0xffffff, tablas("#4a2a34", [14, 3]))); suelo.rotation.x = -Math.PI / 2; suelo.position.set(X, 0.004, 0); grupo.add(suelo);
   const alfombra = lienzo(1024, 128, (c) => {
@@ -51,11 +65,13 @@ export function crearPasillo(grupo, X, animables) {
   for (const k of [-1, 1]) {
     // cuatro tramos, cada uno con su piel: ladrillo, damasco, boiserie y cabina insonorizada
     for (const [a, b, mapa] of TRAMOS) {
-      const t = mapa(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set((b - a) / 2.4, 1.5);
-      pega(b - a, 3.5, toon(0xffffff, t), X + (a + b) / 2, 1.75, k * 1.66, k > 0 ? Math.PI : 0);
+      for (const [c, d, y0] of partes(a, b, k)) {
+        const t = mapa(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set((d - c) / 2.4, (1.5 * (3.5 - y0)) / 3.5);
+        pega(d - c, 3.5 - y0, toon(0xffffff, t), X + (c + d) / 2, (3.5 + y0) / 2, k * 1.66, k > 0 ? Math.PI : 0);
+      }
     }
-    caja(fijo, L, 0.95, 0.05, CAOBA, X, 0.47, k * 1.63, 0.006);
-    for (let i = 0; i < 24; i++) caja(fijo, 0.6, 0.62, 0.02, 0x4e2430, X - 9.1 + i * 0.79, 0.47, k * 1.6, 0.008);
+    for (const [c, d, y0] of partes(-L / 2, L / 2, k)) if (!y0) caja(fijo, d - c, 0.95, 0.05, CAOBA, X + (c + d) / 2, 0.47, k * 1.63, 0.006);
+    for (let i = 0; i < 24; i++) { const dx = -9.1 + i * 0.79; if (!vanos(k).some((v) => Math.abs(dx - v) < 0.86)) caja(fijo, 0.6, 0.62, 0.02, 0x4e2430, X + dx, 0.47, k * 1.6, 0.008); }
     caja(fijo, L, 0.07, 0.09, ORO, X, 0.97, k * 1.6, 0.008);
     caja(fijo, L, 0.16, 0.12, CAOBA, X, 3.14, k * 1.6, 0.01); caja(fijo, L, 0.03, 0.14, ORO, X, 3.05, k * 1.59, 0);
   }
@@ -77,19 +93,18 @@ export function crearPasillo(grupo, X, animables) {
   const hojas = [];
   const puerta = (x, k, nombre, color) => {
     const z = k * 1.62;
-    caja(fijo, 1.24, 2.5, 0.06, ORO, x, 1.25, z, 0.012);
-    caja(fijo, 1.06, 2.34, 0.05, 0x0d0812, x, 1.18, z - k * 0.02, 0);
-    pega(1.0, 2.3, new THREE.MeshBasicMaterial({ color: 0x4a2810 }), x, 1.16, z - k * 0.055, k > 0 ? Math.PI : 0); // la luz de adentro
-    const eje = new THREE.Group(); eje.position.set(x - 0.5, 1.16, z - k * 0.09); grupo.add(eje);
-    const hoja = new THREE.Group(); hoja.position.x = 0.5; eje.add(hoja);
-    caja(hoja, 0.99, 2.28, 0.05, color, 0, 0, 0, 0.012);
+    for (const d of [-0.57, 0.57]) caja(fijo, 0.12, 2.42, 0.16, ORO, x + d, 1.21, z + k * 0.04, 0.012);
+    caja(fijo, 1.28, 0.12, 0.18, ORO, x, 2.38, z + k * 0.04, 0.012);
+    const eje = new THREE.Group(); eje.position.set(x - 0.49, 1.16, z + k * 0.03); grupo.add(eje);
+    const hoja = new THREE.Group(); hoja.position.x = 0.49; eje.add(hoja);
+    caja(hoja, 0.97, 2.28, 0.05, color, 0, 0, 0, 0.012);
     for (const y of [0.55, -0.15, -0.8]) caja(hoja, 0.7, y > 0 ? 0.62 : 0.5, 0.02, 0x2a1018, 0, y, -k * 0.035, 0.008);
     bola(hoja, 0.045, ORO, 0.36, -0.12, -k * 0.07, 0.008);
     const estrella = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 + Math.PI / 2, r = i % 2 ? 0.055 : 0.13; estrella[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); }
     const e = new THREE.Mesh(new THREE.ShapeGeometry(estrella), brillo(0xe8c050)); e.position.set(0, 0.62, -k * 0.065); e.rotation.y = k > 0 ? Math.PI : 0; hoja.add(e);
     pega(1.12, 0.3, new THREE.MeshBasicMaterial({ map: letrero(nombre, 520, 140, "#ffd890", "#1a1020", 56) }), x, 2.72, z - k * 0.07, k > 0 ? Math.PI : 0);
     halo(grupo, x, 2.72, z - k * 0.2, 1.3, 0xff9ac0, 0.2); charco(grupo, x, k * 0.9, 1.2, 1.1, 0xffb060, 0.03, 0.3);
-    hojas.push({ eje, x, k, abierta: 0 });
+    const id = puertasDe(X).find((p) => p.x === x).id; hojas.push({ eje, id, k, abierta: 0 });
   };
   const lista = puertasDe(X);
   const NOMBRES = { camerino: "★ EMILIA ★", miaurcury: "F. MIAURCURY", gatlish: "BILLIE GATLISH", badgatito: "BAD GATITO", taller: "FRIDA & VAN" };
@@ -116,6 +131,8 @@ export function crearPasillo(grupo, X, animables) {
   /* solo dos carteles de la colección; entre puertas, espejos de paso */
   colgarCartel(grupo, 9, 0.62, X - 2.9, 1.9, -1.58, 0);
   colgarCartel(grupo, 10, 0.62, X + 2.9, 1.9, 1.58, Math.PI);
+  colgarCartel(grupo, 16, 0.56, X - 4.0, 1.9, 1.58, Math.PI);
+  colgarCartel(grupo, 17, 0.56, X + 6.6, 1.95, -1.58, 0);
   for (const [dx, k] of [[-0.6, 1], [4.6, -1]]) {
     caja(fijo, 0.62, 1.1, 0.04, ORO, X + dx, 1.85, k * 1.6, 0.01);
     pega(0.52, 1.0, new THREE.MeshBasicMaterial({ color: 0x3a3a6a }), X + dx, 1.85, k * 1.575, k > 0 ? Math.PI : 0);
@@ -178,7 +195,7 @@ export function crearPasillo(grupo, X, animables) {
     [0xc8486a, 0xd8a840, 0x2e5a56, 0x74629f, 0xe9dfc4, 0x8a1c34].forEach((col, i) => { tubo(fijo, 0.05, 0.17 + (i % 2) * 0.05, 0.8 + (i % 3) * 0.12, col, x - 0.45 + i * 0.18, 1.06 - (i % 3) * 0.05, z, 0.012).scale.x = 0.5; bola(fijo, 0.028, ORO, x - 0.45 + i * 0.18, 1.49, z, 0.005); });
   }
   // baúles de gira apilados
-  for (const [dx, y, w, h, z, col] of [[-6.6, 0.21, 0.7, 0.42, 1.3, 0x2e3a5a], [-6.55, 0.57, 0.52, 0.3, 1.3, 0x6a3420], [7.9, 0.24, 0.78, 0.48, -1.28, 0x3a2438], [7.95, 0.62, 0.5, 0.28, -1.28, 0x2e5a56], [1.5, 0.18, 0.56, 0.36, -1.34, 0x5a2a3a]]) {
+  for (const [dx, y, w, h, z, col] of [[-6.2, 0.21, 0.6, 0.42, 1.36, 0x2e3a5a], [-6.18, 0.57, 0.46, 0.3, 1.36, 0x6a3420], [7.9, 0.24, 0.78, 0.48, -1.28, 0x3a2438], [7.95, 0.62, 0.5, 0.28, -1.28, 0x2e5a56], [1.5, 0.18, 0.56, 0.36, -1.34, 0x5a2a3a]]) {
     caja(fijo, w, h, 0.4, col, X + dx, y, z, 0.018);
     for (const d of [-1, 1]) caja(fijo, 0.05, h + 0.02, 0.42, ORO, X + dx + d * (w / 2 - 0.08), y, z, 0.006);
   }
@@ -229,6 +246,6 @@ export function crearPasillo(grupo, X, animables) {
     ojos.visible = (t % 6) > 0.18 && (t % 11) < 7.5; for (const c of charlas) c(t);
   });
 
-  // las puertas se entreabren cuando ella se acerca
-  return { puertas: lista, acercar(x, dt) { for (const h of hojas) { h.abierta += ((Math.abs(x - h.x) < 1.1 ? 1 : 0.06) - h.abierta) * Math.min(1, dt * 4); h.eje.rotation.y = -h.k * h.abierta * 1.1; } } };
+  // solo gira la puerta que ella tiene delante, hacia dentro del cuarto
+  return { puertas: lista, apagon(si) { for (const c of candiles) c.g.scale.setScalar(si ? 0.999 : 1), (c.h.material.opacity = si ? 0.02 : 0.42); }, abrir(id, cuanto) { for (const h of hojas) { h.abierta = h.id === id ? cuanto : h.abierta * 0.85; h.eje.rotation.y = -h.k * h.abierta * 1.72; } } };
 }
