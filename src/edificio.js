@@ -94,6 +94,12 @@ function calle(g, fijo, vivos) {
   // puerta principal: portal escalonado Art Déco, dos hojas que abren y escalón
   for (const k of [-1, 1]) for (let i = 0; i < 3; i++) caja(fijo, 0.42 - i * 0.1, 3 + i * 0.16, 0.13, i % 2 ? ORO : 0xc8b898, F + 0.22 - i * 0.05, (3 + i * 0.16) / 2, k * (1.06 + i * 0.13), 0.012);
   for (let i = 0; i < 3; i++) caja(fijo, 0.46 - i * 0.1, 0.13, 2.4 + i * 0.26, i % 2 ? ORO : 0xc8b898, F + 0.22 - i * 0.05, 3.02 + i * 0.13, 0, 0.012);
+  const LATON_P = 0x9a7430;
+  for (const k of [-1, 1]) { // pilastras acanaladas con capitel, a los lados de la puerta
+    caja(fijo, 0.2, 0.3, 0.34, 0x6a3a1c, F + 0.34, 0.15, k * 1.52, 0.016); caja(fijo, 0.12, 2.6, 0.26, 0xc8b898, F + 0.31, 1.6, k * 1.52, 0.014);
+    for (const d of [-0.07, 0, 0.07]) caja(fijo, 0.03, 2.3, 0.025, LATON_P, F + 0.38, 1.55, k * 1.52 + d, 0);
+    for (const [y, w] of [[2.93, 0.3], [3.03, 0.38]]) caja(fijo, 0.22, 0.1, w, ORO, F + 0.34, y, k * 1.52, 0.012);
+  }
   const hojas = [-1, 1].map((k) => {
     const eje = new THREE.Group(); eje.position.set(F, 0, k); g.add(eje);
     // de cristal, con marco de latón y abanico Art Déco grabado
@@ -103,7 +109,16 @@ function calle(g, fijo, vivos) {
     caja(eje, 0.06, 0.05, 0.9, ORO, 0, 0.62, m, 0.004);
     for (let i = -3; i <= 3; i++) { const r = caja(eje, 0.02, 0.42, 0.012, ORO, 0, 2.5 + Math.abs(i) * 0.012, m + i * 0.085, 0); r.rotation.x = i * 0.24; }
     cristal(eje, 0.86, 2.62, 0, 1.45, m, Math.PI / 2, 0xbfe0ff);
-    for (const x of [0.09, -0.09]) tubo(eje, 0.022, 0.022, 0.72, ORO, x, 1.2, -k * 0.86, 0.006);
+    for (const lado of [1, -1]) { // relieve a las dos caras: zócalo con rombo, molduras escalonadas y tirador de latón
+      const x = lado * 0.055;
+      caja(eje, 0.04, 0.44, 0.8, 0x6a3a1c, x * 0.7, 0.34, m, 0.012); caja(eje, 0.03, 0.3, 0.6, LATON_P, x * 1.15, 0.34, m, 0.008);
+      caja(eje, 0.03, 0.17, 0.17, ORO, x * 1.5, 0.34, m, 0.008).rotation.x = Math.PI / 4;
+      for (const y of [0.64, 2.24]) caja(eje, 0.035, 0.055, 0.86, ORO, x, y, m, 0.006);
+      for (const d of [-0.36, 0.36]) { caja(eje, 0.03, 1.56, 0.03, ORO, x, 1.44, m + d, 0.005); for (const y of [0.74, 2.14]) caja(eje, 0.05, 0.09, 0.09, ORO, x * 1.1, y, m + d, 0.008).rotation.x = Math.PI / 4; }
+      const tirador = pieza(new THREE.TorusGeometry(0.17, 0.022, 6, 14, Math.PI), toon(ORO), { x: lado * 0.1, y: 1.3, z: -k * 0.84, borde: 0.008, padre: eje });
+      tirador.rotation.set(0, Math.PI / 2, k * Math.PI / 2, "YXZ");
+      for (const y of [1.13, 1.47]) tubo(eje, 0.045, 0.045, 0.05, ORO, lado * 0.06, y, -k * 0.84, 0.006).rotation.z = Math.PI / 2;
+    }
     return { eje, k };
   });
   // marquesina clásica con abanico dorado, letrero vertical y focos que persiguen
@@ -268,7 +283,7 @@ export function crearEdificio(escena) {
   segundo(g, fijo, vivos); hueco(g, fijo);
   fusionar(fijo);
   const luces = [[E + 5.4, 3.6, -0.4, 0xffb458, 15], [E + 4.4, 3, 5.6, 0xffa848, 11], [E + 5.4, 3, -6, 0xffa848, 9], [E + 5.4, 1.4, 7.6, 0xff8a30, 7], [E + 12.4, 3, 0, 0xffc480, 11], [E + 15, 4.6, -5, 0x9a7a50, 8],
-    [E + 4, P2 + 2.4, 3, 0xffb050, 11], [E + 7, P2 + 2.4, -4.5, 0xffb050, 9]]
+    [E + 4, P2 + 2.4, 3, 0xffb050, 11], [E + 7, P2 + 2.4, -4.5, 0xffb050, 9], [E + 2, 3.4, -4, 0x5a3aff, 14], [E + 8.5, 3.4, 4.5, 0x7a40e0, 11]]
     .map(([x, y, z, col, f]) => { const l = new THREE.PointLight(col, f, 11, 1.5); l.position.set(x, y, z); l.visible = false; escena.add(l); return l; });
   const caja3 = cabina(); escena.add(caja3.grupo);
   // lo que rodea al ascensor en el tercer piso: el muro del final del pasillo y el hueco por debajo

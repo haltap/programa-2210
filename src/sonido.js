@@ -21,9 +21,26 @@ function soplo(ini, dura, f, fuerza) {
   s.connect(filtro).connect(g).connect(salida); s.start(ctx.currentTime + ini);
 }
 
-export const aplaudir = (s = 2.5) => { if (!ctx) return; for (let i = 0; i < s * 55; i++) soplo(Math.random() * s, 0.035, 900 + Math.random() * 1800, 0.22 * (1 - (i % 7) / 10)); };
-export const reir = () => { if (!ctx) return; for (let v = 0; v < 7; v++) { const f = 220 + Math.random() * 260; for (let i = 0; i < 5; i++) nota(f * (1 - i * 0.03), v * 0.07 + i * (0.14 + v * 0.004), 0.1, 0.035, "sawtooth", f * 0.82); } };
-export const ooh = () => { if (!ctx) return; for (let v = 0; v < 6; v++) nota(250 + v * 47, v * 0.05, 1.3, 0.035, "sine", 320 + v * 52); };
+// ---- el público: palmas, carcajadas, asombro y ovación hechos con muchas voces ----
+// una voz humana: dos formantes (la vocal) sobre una cuerda que vibra, más un poco de aire
+function voz(ini, dura, f, fin, vocal, fuerza) {
+  const t = ctx.currentTime + ini, o = ctx.createOscillator(), g = ctx.createGain(), vib = ctx.createOscillator(), hondo = ctx.createGain();
+  o.type = "sawtooth"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(fin, t + dura);
+  vib.frequency.value = 4.5 + Math.random() * 2.5; hondo.gain.value = f * 0.025; vib.connect(hondo).connect(o.frequency);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(fuerza, t + Math.min(0.09, dura * 0.3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dura);
+  for (const [hz, q] of VOCALES[vocal]) { const b = ctx.createBiquadFilter(); b.type = "bandpass"; b.frequency.value = hz * (0.92 + Math.random() * 0.16); b.Q.value = q; o.connect(b).connect(g); }
+  g.connect(salida); o.start(t); vib.start(t); o.stop(t + dura + 0.05); vib.stop(t + dura + 0.05);
+}
+const VOCALES = { a: [[800, 7], [1200, 9]], o: [[450, 7], [850, 9]], u: [[320, 7], [800, 10]], e: [[500, 7], [1750, 10]] };
+const azar = (a, b) => a + Math.random() * (b - a);
+export const aplaudir = (s = 2.5) => { if (!ctx) return; for (let g = 0; g < 16; g++) { const ritmo = azar(0.17, 0.27), tono = azar(800, 2600); for (let t = azar(0, 0.4); t < s; t += ritmo * azar(0.9, 1.1)) soplo(t, 0.028, tono * azar(0.9, 1.1), 0.24 * Math.min(1, (s - t) / (s * 0.45))); } };
+export const reir = (s = 1.8) => { if (!ctx) return; for (let v = 0; v < 11; v++) { let t = azar(0, 0.45), f = azar(170, 430); const vocal = v % 3 ? "a" : "e", ja = azar(0.13, 0.19);
+  for (let i = 0; i < 4 + (v % 5) && t < s; i++) { voz(t, ja * 0.7, f * (1.15 - i * 0.04), f * 0.82, vocal, 0.09); soplo(t, 0.05, 1700, 0.05); t += ja; } } };
+export const ooh = () => { if (!ctx) return; for (let v = 0; v < 10; v++) { const f = azar(180, 420); voz(azar(0, 0.22), azar(1.1, 1.6), f, f * 1.28, v % 4 ? "o" : "u", 0.06); } };
+// asombro: un respingo corto, todos a la vez, y el cuchicheo de después
+export const asombro = () => { if (!ctx) return; soplo(0, 0.5, 1500, 0.2); for (let v = 0; v < 9; v++) { const f = azar(240, 480); voz(0.06 + azar(0, 0.08), 0.55, f, f * 1.5, "a", 0.07); } for (let i = 0; i < 24; i++) soplo(0.75 + azar(0, 1), 0.09, azar(1800, 4200), 0.05); };
+export const ternura = () => { if (!ctx) return; for (let v = 0; v < 9; v++) { const f = azar(260, 460); voz(azar(0, 0.15), 1.3, f * 1.2, f * 0.8, v % 2 ? "a" : "o", 0.055); } };
+export const ovacion = (s = 3.5) => { if (!ctx) return; aplaudir(s); for (let v = 0; v < 8; v++) { const f = azar(320, 620); voz(azar(0, s * 0.5), azar(0.5, 0.9), f, f * 1.35, v % 2 ? "u" : "e", 0.06); } for (let i = 0; i < 3; i++) { const t = azar(0.2, s * 0.7); nota(1800, t, 0.22, 0.05, "sine", 2700); nota(2700, t + 0.24, 0.3, 0.05, "sine", 1600); } };
 export const redoble = (s = 1.4) => { if (!ctx) return; for (let i = 0; i < s * 22; i++) soplo(i / 22, 0.06, 260, 0.2 + i / 90); soplo(s, 0.8, 5000, 0.25); };
 export const cortinilla = () => { if (!ctx) return; [392, 494, 587, 784, 740, 587, 784].forEach((f, i) => { nota(f, i * 0.17, 0.35, 0.13); nota(f / 2, i * 0.17, 0.35, 0.09, "sine"); }); };
 // cada piso suena distinto bajo los zapatos

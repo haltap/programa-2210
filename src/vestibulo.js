@@ -2,7 +2,7 @@
 // con faroles de vidrio, terciopelo verde, sombras entintadas y nadie... como si acabaran de irse.
 import * as THREE from "three";
 import { toon, brillo, pieza, caja, tubo, lienzo } from "./tinta.js";
-import { halo, charco } from "./efectos.js";
+import { halo, charco, reflector } from "./efectos.js";
 import { espejar } from "./espejo.js";
 import { platica } from "./senas.js";
 import { empleado } from "./personal.js";
@@ -30,24 +30,24 @@ const letrero = (texto, w = 520, h = 130, px = 56) => lienzo(w, h, (c) => {
 
 /* ---------- lo dibujado: rombos, tapiz, boiserie, casetones y cenefa ---------- */
 const rombos = () => lienzo(256, 256, (c) => {
-  c.fillStyle = "#3c2210"; c.fillRect(0, 0, 256, 256);
+  c.fillStyle = "#2a1236"; c.fillRect(0, 0, 256, 256);
   const rombo = (x, y, r, color) => { c.fillStyle = color; c.beginPath(); c.moveTo(x, y - r); c.lineTo(x + r, y); c.lineTo(x, y + r); c.lineTo(x - r, y); c.closePath(); c.fill(); c.stroke(); };
-  c.strokeStyle = TINTA; c.lineWidth = 5; rombo(128, 128, 126, "#b98238"); c.lineWidth = 2; rombo(128, 128, 96, "#a36f2c"); rombo(128, 128, 30, "#3c2210");
+  c.strokeStyle = TINTA; c.lineWidth = 5; rombo(128, 128, 126, "#b98238"); c.lineWidth = 2; rombo(128, 128, 96, "#7a3462"); rombo(128, 128, 30, "#2a1236");
   for (const [x, y] of [[0, 0], [256, 0], [0, 256], [256, 256]]) rombo(x, y, 34, "#c99a4c");
   c.strokeStyle = "#ffe4a84a"; c.lineWidth = 7; for (const [x, l] of [[58, 150], [84, 90], [190, 60]]) { c.beginPath(); c.moveTo(x, 40); c.lineTo(x - 22, 40 + l); c.stroke(); } // el brillo del encerado
   c.strokeStyle = "#140b0666"; c.lineWidth = 1.5; for (let i = 0; i < 40; i++) { const x = (i * 97) % 256, y = (i * 61) % 256; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 9 + (i % 7), y - 6); c.stroke(); }
 });
 const tapizOcre = () => lienzo(256, 256, (c) => {
-  c.fillStyle = "#8a5a22"; c.fillRect(0, 0, 256, 256);
-  for (let x = 0; x < 256; x += 64) { c.fillStyle = "#6e441a"; c.fillRect(x, 0, 22, 256); c.fillStyle = "#b07e36"; c.fillRect(x + 22, 0, 3, 256); c.fillRect(x + 61, 0, 2, 256); }
+  c.fillStyle = "#4e2058"; c.fillRect(0, 0, 256, 256);
+  for (let x = 0; x < 256; x += 64) { c.fillStyle = "#35143f"; c.fillRect(x, 0, 22, 256); c.fillStyle = "#8a3c7a"; c.fillRect(x + 22, 0, 3, 256); c.fillRect(x + 61, 0, 2, 256); }
   c.strokeStyle = "#c99a4c"; c.lineWidth = 2.5;
   for (let y = 0; y <= 256; y += 64) for (let x = 43; x < 256; x += 64) { const d = ((x - 43) / 64) % 2 ? 32 : 0; c.beginPath(); c.moveTo(x, y + d - 16); c.lineTo(x + 9, y + d); c.lineTo(x, y + d + 16); c.lineTo(x - 9, y + d); c.closePath(); c.stroke(); c.beginPath(); c.moveTo(x, y + d - 7); c.lineTo(x, y + d + 7); c.stroke(); }
   c.strokeStyle = "#2a160880"; c.lineWidth = 1.5; for (let i = 0; i < 180; i++) { const x = (i * 149) % 256, y = (i * 83) % 256; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 7, y - 9); c.stroke(); }
 });
 const boiserie = () => lienzo(256, 256, (c) => {
-  c.fillStyle = "#4a2410"; c.fillRect(0, 0, 256, 256);
+  c.fillStyle = "#35182e"; c.fillRect(0, 0, 256, 256);
   c.strokeStyle = "#7a461c"; c.lineWidth = 2; for (let i = 0; i < 30; i++) { c.beginPath(); c.moveTo(i * 9, 0); c.bezierCurveTo(i * 9 + 9, 80, i * 9 - 9, 170, i * 9 + 3, 256); c.stroke(); }
-  const marco = (x, y, w, h) => { c.fillStyle = "#1e0e06"; c.fillRect(x, y, w, h); c.fillStyle = "#5a2e14"; c.fillRect(x + 9, y + 9, w - 15, h - 15); c.fillStyle = "#a8702e"; c.fillRect(x + 9, y + h - 9, w - 15, 4); c.fillRect(x + w - 10, y + 9, 4, h - 15); c.strokeStyle = TINTA; c.lineWidth = 3; c.strokeRect(x + 26, y + 26, w - 50, h - 50); };
+  const marco = (x, y, w, h) => { c.fillStyle = "#170a18"; c.fillRect(x, y, w, h); c.fillStyle = "#47203c"; c.fillRect(x + 9, y + 9, w - 15, h - 15); c.fillStyle = "#a8702e"; c.fillRect(x + 9, y + h - 9, w - 15, 4); c.fillRect(x + w - 10, y + 9, 4, h - 15); c.strokeStyle = TINTA; c.lineWidth = 3; c.strokeRect(x + 26, y + 26, w - 50, h - 50); };
   marco(30, 30, 196, 196);
   c.strokeStyle = TINTA; c.lineWidth = 7; c.strokeRect(0, 0, 256, 256);
   c.lineWidth = 2; for (let i = 0; i < 12; i++) { c.beginPath(); c.moveTo(40 + i * 6, 42); c.lineTo(40, 42 + i * 6); c.stroke(); } // rayado de sombra
@@ -93,6 +93,13 @@ function farol(g, fijo, x, z, techo, piso, esc = 1, y = techo - 1.7) {
   caja(fijo, 0.07 * esc, 0.22 * esc, 0.07 * esc, ORO, x, y, z, 0).material = brillo(0xfff2c8);
   for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2, m = caja(fijo, 0.018, alto * 1.03, 0.018, HIERRO, x + Math.sin(a) * r * 0.9, y, z + Math.cos(a) * r * 0.9, 0); m.rotation.set(Math.cos(a) * r * 0.24 / alto, 0, -Math.sin(a) * r * 0.24 / alto); }
   halo(g, x, y, z, 1.7 * esc, 0xffb04a, 0.5);
+  reflector(g, new THREE.Vector3(x, y - 0.2, z), new THREE.Vector3(x, piso, z), 0.95 * esc, 0xffd070, 0.06); // cono suave, sin cantos
+  // corona calada, lágrimas de cristal y borla
+  pieza(new THREE.TorusGeometry(r * 1.35, 0.018 * esc, 6, 6), toon(ORO), { x, y: y + alto / 2 + 0.02, z, borde: 0.008, padre: fijo }).rotation.x = Math.PI / 2;
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2, px = x + Math.sin(a) * r * 1.35, pz = z + Math.cos(a) * r * 1.35;
+    caja(fijo, 0.008, 0.09 * esc, 0.008, ORO, px, y + alto / 2 - 0.03 * esc, pz, 0);
+    pieza(new THREE.OctahedronGeometry(0.035 * esc), brillo(i % 2 ? 0xffe2a8 : 0xff9ac8), { x: px, y: y + alto / 2 - 0.11 * esc, z: pz, borde: 0.01, padre: fijo }).scale.y = 1.7; }
+  pieza(new THREE.ConeGeometry(0.05 * esc, 0.16 * esc, 6), toon(0x9a1c4a), { x, y: y - alto / 2 - 0.2 * esc, z, borde: 0.01, padre: fijo });
   charco(g, x, z, 3.4 * esc, 3.4 * esc, 0xffa640, piso + 0.014, 0.34);
   charco(g, x, z, 0.34 * esc, 1.9 * esc, 0xffd488, piso + 0.016, 0.42); // el reflejo alargado en el piso encerado
 }
@@ -166,11 +173,17 @@ function librero(fijo, x, z, ry, y = 0, ancho = 1.5) {
 const friso = (g, largo, y, x, z, ry, alto = 0.26) => { const t = repetir(greca(), largo / (alto * 4), 1); hoja(g, largo, alto, pintada(t), x, y, z, ry); };
 
 // un paño de muro completo: boiserie abajo, tapiz ocre arriba, cenefas talladas y sombra entintada en los cantos
-function pano(g, fijo, largo, alto, x, y, z, ry) {
+function pano(g, fijo, largo, alto, x, y, z, ry, huecos = []) { // huecos: [centro, ancho] de cada puerta
   const s = new THREE.Group(), f = new THREE.Group(); s.position.set(x, y, z); s.rotation.y = ry; g.add(s); f.position.copy(s.position); f.rotation.copy(s.rotation); fijo.add(f);
   hoja(s, largo, 1.32, pintada(repetir(boiserie(), largo / 0.9, 1)), 0, 0.66, 0.004);
   hoja(s, largo, alto - 1.32, pintada(repetir(tapizOcre(), largo / 1.2, (alto - 1.32) / 1.2)), 0, (alto + 1.32) / 2, 0);
-  caja(f, largo, 0.09, 0.1, LATON, 0, 1.36, 0.05, 0.006); caja(f, largo, 0.18, 0.09, NOGAL, 0, 0.09, 0.045, 0.006); caja(f, largo, 0.22, 0.18, NOGAL, 0, alto - 0.11, 0.09, 0.01);
+  let desde = -largo / 2;
+  for (const [c, w] of [...huecos, [largo / 2, 0]].sort((a, b) => a[0] - b[0])) { // las molduras bajas no cruzan las puertas
+    const hasta = c - w / 2, l = hasta - desde, m = (desde + hasta) / 2;
+    if (l > 0.05) { caja(f, l, 0.09, 0.1, LATON, m, 1.36, 0.05, 0.006); caja(f, l, 0.18, 0.09, NOGAL, m, 0.09, 0.045, 0.006); }
+    desde = c + w / 2;
+  }
+  caja(f, largo, 0.22, 0.18, NOGAL, 0, alto - 0.11, 0.09, 0.01);
   friso(s, largo, alto - 0.38, 0, 0.022, 0);
   sombraTinta(s, largo, 1.4, 0, alto - 0.7, 0.03, 0, 0, Math.PI); // cae desde el techo
   sombraTinta(s, largo, 0.8, 0, 0.4, 0.12);
@@ -198,7 +211,7 @@ export function vestibulo(g, fijo, vivos) {
   for (const k of [-1, 1]) {
     columna(g, fijo, E + 3.4, k * 3.55, H); estorbo(ab, E + 3.4, k * 3.55, 0.6, 0.6);
     columna(g, fijo, E + 7.9, k * 6.3, H); estorbo(ab, E + 7.9, k * 6.3, 0.6, 0.6);
-    for (const x of [E + 2.2, E + 5.4, E + 8.6]) aplique(g, fijo, x, 2.75, k * (Z - 0.03), k > 0 ? Math.PI : 0);
+    for (const x of k > 0 ? [E + 3.6, E + 6.45] : [E + 9.6]) aplique(g, fijo, x, 2.75, k * (Z - 0.03), k > 0 ? Math.PI : 0); // sin pisar cuadros ni escalera
     for (const z of [2.9, 5.6]) aplique(g, fijo, X0 + 0.05, 2.75, k * z, Math.PI / 2);
   }
   // camino de alfombra del ascensor a la puerta
@@ -302,7 +315,7 @@ export function vestibulo(g, fijo, vivos) {
   for (const [d, col] of [[-0.07, 0x1a100a], [0.07, 0x6a2414]]) { tubo(fijo, 0.012, 0.05, 0.75, col, E + 9.45 + d, 0.72, -1.75, 0.006).rotation.z = -d * 2; caja(fijo, 0.08, 0.03, 0.03, NOGAL, E + 9.45 + d * 1.9, 1.11, -1.75, 0.004); }
   estorbo(ab, E + 9.45, -1.75, 0.4, 0.4);
 
-  for (const [x, z] of [[E + 1.55, 7.9], [E + 9.4, 2.1], [E + 7.6, Z - 0.45], [E + 9.3, -8.4], [E + 2, 3.9], [E + 9.4, -3.9 - 3.9]]) { helecho(fijo, x, z); estorbo(ab, x, z, 0.5, 0.5); bajo(g, x, z, 0.8, 0.8); }
+  for (const [x, z] of [[E + 1.55, 7.9], [E + 9.4, 2.1], [E + 7.6, Z - 0.45], [E + 9.55, -8.5], [E + 2, 3.9], [E + 9.4, -3.9 - 3.9]]) { helecho(fijo, x, z); estorbo(ab, x, z, 0.5, 0.5); bajo(g, x, z, 0.8, 0.8); }
 
   /* ----- cuadros y carteles ----- */
   [[E + 2, 2.25, Z - 0.05, Math.PI], [E + 5.4, 2.75, Z - 0.05, Math.PI], [E + 7.3, 2.25, Z - 0.05, Math.PI], [E + 8.6, 2.1, -Z + 0.05, 0]].forEach(([x, y, z, ry], n) => colgarPintura(g, n, n === 1 ? 1.2 : 0.86, x, y, z, ry));
@@ -314,13 +327,13 @@ export function vestibulo(g, fijo, vivos) {
   for (const k of [-1, 1]) {
     const ez = k * 2.1;
     for (const [w, h, d, col] of [[1.24, 2.34, 0.14, LATON], [1.08, 2.46, 0.13, NOGAL], [0.88, 2.58, 0.12, LATON]]) caja(fijo, d, h, w, col, X0 + d / 2 + 0.005, 1.35, ez, 0.01);
-    espejar(hoja(g, 0.98, 2.16, new THREE.MeshBasicMaterial({ color: 0x6a5030 }), X0 + 0.152, 1.3, ez, Math.PI / 2));
+    espejar(hoja(g, 0.98, 2.16, new THREE.MeshBasicMaterial({ color: 0xb8a8d0 }), X0 + 0.152, 1.3, ez, Math.PI / 2));
     halo(g, X0 + 0.3, 2.9, ez, 1.1, 0xffa840, 0.35);
   }
   // el arco escalonado y el letrero sobre el ascensor
   for (let i = 0; i < 4; i++) caja(fijo, 0.1, 0.14, 2.5 - i * 0.5, i % 2 ? LATON : ORO, E + 1, 3.36 + i * 0.15, 0, 0.01);
   for (let i = -5; i <= 5; i++) caja(fijo, 0.05, 0.7 - Math.abs(i) * 0.07, 0.05, ORO, E + 0.99, 4.28 - Math.abs(i) * 0.035, i * 0.14, 0.006).rotation.x = i * 0.14;
-  hoja(g, 2, 0.42, new THREE.MeshBasicMaterial({ map: letrero("PISO 1 · VESTÍBULO", 640, 140, 54), color: 0xf0dcc0 }), E + 1, 3.25, 2.9, Math.PI / 2);
+  hoja(g, 2, 0.42, new THREE.MeshBasicMaterial({ map: letrero("PISO 1 · VESTÍBULO", 640, 140, 54), color: 0xf0dcc0 }), E + 1, 3.62, 2.9, Math.PI / 2);
   hoja(g, 1.9, 0.38, new THREE.MeshBasicMaterial({ map: letrero("ESCALERA · PISO 2", 640, 128, 48), color: 0xf0dcc0 }), E + 7, 3, -Z + 0.22, 0);
 
   /* ----- la escalera ----- */
@@ -365,7 +378,7 @@ export function segundo(g, fijo, vivos) {
     hoja(g, b - a, d - c, new THREE.MeshBasicMaterial({ color: 0x140a04 }), (a + b) / 2, Y - 0.03, (c + d) / 2, 0, Math.PI / 2);
   }
   pano(g, fijo, LARGO, AL, CX, Y, Z, Math.PI); pano(g, fijo, LARGO, AL, CX, Y, -Z, 0);
-  pano(g, fijo, Z * 2, AL, X1 - 0.02, Y, 0, -Math.PI / 2);
+  pano(g, fijo, Z * 2, AL, X1 - 0.02, Y, 0, -Math.PI / 2, [[-3.2, 1.42], [0, 1.42], [3.2, 1.42]]);
   for (const k of [-1, 1]) pano(g, fijo, Z - 1.04, AL, X0 + 0.02, Y, k * ((Z + 1.04) / 2), Math.PI / 2);
   techo(g, fijo, Y + AL, X0, -Z);
   for (const [x, z] of [[E + 4, 0], [E + 4, 5], [E + 7.5, 5.5], [E + 7.5, -4], [E + 3.4, -5]]) farol(g, fijo, x, z, Y + AL, Y, 0.85, Y + 2.65);

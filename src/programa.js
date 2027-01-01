@@ -314,7 +314,7 @@ function dirigir(dt) {
     return;
   }
   const publico = publicoHasta > tiempo;
-  if (!publico && !pedestalArriba && tCorte > 6.5) { corte = (corte + 1) % TOMAS.length; tCorte = 0; }
+  // un solo plano durante la charla: la cámara no salta sola
   const toma = pedestalArriba ? TOMA_PEDESTAL : publico ? TOMA_PUBLICO : TOMAS[corte], u = Math.min(1, tCorte / 6.5);
   const cual = pedestalArriba ? "ped" : publico ? "p" : corte, nuevo = dirigir.antes !== cual;
   if (nuevo && dirigir.antes !== null && !fotoCorte) pedirFoto = true;
@@ -449,7 +449,7 @@ const mundo = crearMundo({ plato, alas, llegada, S, pedirLlave: () => pedirLlave
 const HABLAN = {
   recepcion: { lugar: "vestibulo", x: E + 5.4, z: -1.6, radio: 1.4, quien: "Doña Lila, en recepción", alto: () => V(E + 5.4, 2.1, -2.9), texto: "Bienvenida, corazón. Su llave es la de la estrella. Y si Don Bigotes le ofrece migajas, diga que ya cenó." },
   pelusa: { lugar: "vestibulo", x: E + 2.2, z: 1.4, radio: 1.3, quien: "Pelusa, el botones", alto: () => V(E + 2.2, 1.6, 1.5), texto: "Yo la llevo. El ascensor de reja hace ruido, pero no ha dejado a nadie entre dos pisos desde el martes." },
-  vestidor: { lugar: "camerino", x: CAMERINO + 1.7, z: -0.4, radio: 1.4, quien: "Pelusa, el botones", alto: () => mundo.aMundo("camerino", V(CAMERINO + 1.7, 1.45, -1.05)), texto: "El armario está al fondo, por si quiere cambiarse. Cuando esté lista, salga al pasillo y siga las luces rojas." },
+  vestidor: { lugar: "camerino", x: CAMERINO + 2.8, z: 1.6, radio: 1.4, quien: "Lupe, la del vestuario", alto: () => mundo.aMundo("camerino", V(CAMERINO + 3.1, 1.45, 2.2)), texto: "El armario está al fondo, por si quiere cambiarse. Cuando esté lista, salga al pasillo y siga las luces rojas." },
 };
 const dichos = new Set();
 let conLlave = false;
@@ -462,15 +462,14 @@ for (const q of PUERTAS) { // el filo va en la propia hoja: gira con la puerta
   brilla(q.id, h ? marcoBrilla(h.eje, 0.99, 2.3, 0.49, 0, -h.k * 0.05, h.k > 0 ? Math.PI : 0) : marcoBrilla(plato.lugares.pasillo, 1.46, 2.38, PASILLO + 9.22, 1.19, 0, -Math.PI / 2));
 }
 brilla("cambiarse", marcoBrilla(plato.lugares.camerino, 2.12, 2.42, CAMERINO + 0.32, 1.22, -1.92));
-const mozo = empleado(plato.lugares.camerino, "botones", 1.2, CAMERINO + 1.7, 0, -1.05);
+const mozo = empleado(plato.lugares.camerino, "vestuario", 1.2, CAMERINO + 3.1, 0, 2.2);
 brilla("vestidor", contorno(mozo));
-brilla("recepcion", casco(llegada.edificio.grupo, new THREE.BoxGeometry(2.7, 1.04, 0.66), E + 5.4, 0.52, -2.35, 0.07), casco(llegada.edificio.grupo, new THREE.BoxGeometry(2.9, 0.09, 0.84), E + 5.4, 1.08, -2.35, 0.07));
+brilla("recepcion", casco(llegada.edificio.grupo, new THREE.BoxGeometry(2.9, 1.13, 0.84), E + 5.4, 0.565, -2.35, 0.06));
 brilla("ascensor", marcoBrilla(llegada.edificio.grupo, 2.08, 2.84, E + 1.07, 1.42, 0, Math.PI / 2));
 brilla("pelusa", contorno(llegada.edificio.lobby.pelusa));
 // lo que se puede hacer según dónde esté parada: solo aparece lo que tiene al lado
 function ofrecer() {
   const p = ella.raiz.position, q = alas.salas[lugar] || lugar === "camerino" ? mundo.aLocal(lugar, p.x, p.z) : p;
-  for (const [id, h] of Object.entries(HABLAN)) if (h.lugar === lugar && !dichos.has(id) && !mundo.suelo && Math.hypot(q.x - h.x, q.z - h.z) < h.radio) { hablar(id); senas[id]?.forEach((m) => id !== "recepcion" && (m.visible = false)); }
   let titulo = null, lista = [];
   if (mundo.viajando) { titulo = "Subiendo y bajando…"; }
   else if (mundo.dentro(p)) {
@@ -484,6 +483,9 @@ function ofrecer() {
     const hallado = puntos.find((d) => Math.hypot(q.x - d.x, q.z - d.z) < d.radio);
     if (hallado) lista = [[hallado.id, hallado.texto, () => usar(hallado.id)]];
   }
+  // los textos largos solo salen si ella decide hablarles
+  if (!titulo && !mundo.suelo) for (const [id, h] of Object.entries(HABLAN)) if (h.lugar === lugar && (id !== "recepcion" || conLlave) && Math.hypot(q.x - h.x, q.z - h.z) < h.radio)
+    lista.push(["hablar-" + id, "Hablar con " + h.quien.split(",")[0], () => { hablar(id); if (id !== "recepcion") senas[id]?.forEach((m) => (m.visible = false)); }]);
   const clave = lugar + mundo.piso + (titulo ?? "") + lista.map((o) => o[0]).join();
   if (clave === cerca) return;
   cerca = clave;
@@ -521,11 +523,11 @@ function presentar() {
   fase = "presenta"; lugar = "plato"; tCorte = 0; ponerLibre(false); $("#camara").hidden = true; ponerla(PUERTA.x, PUERTA.z, 1.57);
   $("#saltar").hidden = false; $("#vumetro").hidden = false;
   $("#cartel").hidden = false; S.callar(); S.cortinilla(); despues(2.6, () => ($("#cartel").hidden = true));
-  despues(0.8, () => { decir("Buenas noches. Son las 22:10 y esto es… 22.10."); plato.celebrar(2.4, "aplauso"); S.aplaudir(2.2); });
-  despues(4.6, () => { decir("Esta noche tengo una invitada que no usa plantillas para nada."); presentador.hacer("picardia", 2.5); });
-  despues(8.4, () => { decir(e.presenta); presentador.hacer(e.seria ? "sorpresa" : "intriga", 3); });
-  despues(11.4, () => { decir("Con ustedes… ¡Emilia!"); presentador.hacer("senala", 2); S.redoble(1.4); });
-  despues(13, entrar);
+  despues(0.5, () => { decir("Buenas noches. Son las 22:10 y esto es… 22.10."); plato.celebrar(2.4, "aplauso"); S.aplaudir(2.2); });
+  despues(3.2, () => { decir("Esta noche tengo una invitada que no usa plantillas para nada."); presentador.hacer("picardia", 2.5); S.reir(); plato.celebrar(2, "risa"); });
+  despues(5.8, () => { decir(e.presenta); presentador.hacer(e.seria ? "sorpresa" : "intriga", 3); S.asombro(); plato.celebrar(1.8, "ooh"); });
+  despues(7.8, () => { decir("Con ustedes… ¡Emilia!"); presentador.hacer("senala", 2); S.redoble(1.4); despues(1.4, () => S.ovacion(2.5)); });
+  despues(9.2, entrar);
 }
 function entrar() {
   const e = ENTRADAS[entrada], total = e.tomas.reduce((a, t) => a + t[0], 0);
@@ -619,11 +621,12 @@ $("#responder").onsubmit = (ev) => {
   ella.interes = 1; ella.hacer("habla", 2.2);
   const eco = audio ? OIDAS[n % OIDAS.length] : ECOS[n % ECOS.length](cita(texto));
   decir(eco); gesticular(["intriga", "ceja", "picardia", "sorpresa"][n % 4], 2.4);
+  despues(1.1, () => { const [sonido, gesto] = [[S.asombro, "ooh"], [S.reir, "risa"], [S.ternura, "ooh"], [() => S.aplaudir(1.8), "aplauso"]][n % 4]; sonido(); plato.celebrar(1.8, gesto); });
   despues(Math.max(2.8, eco.length * 0.045 + 1.2), () => {
     const m = REMATES[r.tema ?? "otro"] ?? REMATES.otro;
     decir(m.lineas[nivel()]); gesticular(m.cara, 4);
     plato.celebrar(3, m.publico, 0.5 + nivel() * 0.4);
-    ({ risa: S.reir, ooh: S.ooh, aplauso: () => S.aplaudir(2), fiesta: () => S.aplaudir(3.5), flashes: () => { S.ooh(); S.aplaudir(1.5); }, abucheo: S.ooh })[m.publico]();
+    ({ risa: () => { S.reir(); S.aplaudir(1.2); }, ooh: S.ternura, aplauso: () => S.aplaudir(2.5), fiesta: () => S.ovacion(3.5), flashes: () => { S.asombro(); S.aplaudir(1.8); }, abucheo: S.ooh })[m.publico]();
     ella.hacer({ pena: "pena", picante: "pena", secreto: "piensa", risa: "risa", plano: "piensa", usted: "saludo" }[r.tema] ?? "aplauso", 2.2);
     publicoHasta = tiempo + 2.4; tCorte = 0;
     despues(Math.max(4.4, m.lineas[nivel()].length * 0.05), () => premio(r));
@@ -632,7 +635,7 @@ $("#responder").onsubmit = (ev) => {
 function premio(r) {
   const regalo = r.sube >= 7 ? plato.regalar() : null;
   if (!regalo) return reclamar();
-  decir(`El público le manda ${regalo}. Ya está en el sofá.`); gesticular("aplaude", 2.2); ella.hacer("saludo", 1.8); S.aplaudir(1.6);
+  decir(`El público le manda ${regalo}. Ya está en el sofá.`); gesticular("aplaude", 2.2); ella.hacer("saludo", 1.8); S.ovacion(2);
   despues(2.8, reclamar);
 }
 // lo que vio en el pasillo vuelve en el momento oportuno
@@ -824,7 +827,7 @@ function avanzar(dt) {
     ella.animar(dt, frenteDeElla);
   } else ella.animar(dt, camara);
   camara.updateMatrixWorld(); globo.animar(dt); latir(tiempo); animarPedestal(dt); animarTelas(dt);
-  if ((cadaPlano += dt) > 0.12 && lugar !== "vestibulo") { cadaPlano = 0; mapa.seguir(lugar, ella.raiz.position.x, ella.raiz.position.z); }
+  if ((cadaPlano += dt) > 0.12) { cadaPlano = 0; mapa.seguir(lugar, ella.raiz.position.x, ella.raiz.position.z, lugar !== "vestibulo" ? 3 : mundo.suelo > 3 ? 2 : 1); }
 }
 function pintar() {
   mirarCamara(camara, tiempo);

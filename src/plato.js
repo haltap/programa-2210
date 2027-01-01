@@ -1,6 +1,7 @@
 // Los tres lugares: el camerino (x=-30), el pasillo (x=-18) y el plató (x=0).
 import { espejar } from "./espejo.js";
 import { colgarCartel } from "./posters.js";
+import { colgarPotro } from "./potros.js";
 import { cielo as cieloNocturno, torres } from "./ciudad.js";
 import * as THREE from "three";
 import { toon, brillo, pieza, caja, bola, tubo, lienzo, tapiz, tablas, ajedrez } from "./tinta.js";
@@ -173,6 +174,9 @@ export function crearPlato(escena) {
     colgarCartel(camerino, 6, 0.76, X - 2.4, 1.9, 3.36, Math.PI);
     colgarCartel(camerino, 7, 0.72, X - 4.15, 1.85, 0.4, Math.PI / 2);
     colgarCartel(camerino, 8, 0.72, X + 4.15, 1.9, -0.9, -Math.PI / 2);
+    colgarPotro(camerino, 0, 0.82, X + 2.25, 1.9, 3.36, Math.PI);
+    colgarPotro(camerino, 1, 0.66, X - 4.15, 1.85, 1.9, Math.PI / 2);
+    colgarPotro(camerino, 2, 0.66, X + 4.15, 1.9, 1.9, -Math.PI / 2);
     // perchero con vestidos y sombreros
     const PZ = 3.05;
     for (const k of [-1, 1]) { tubo(camerino, 0.022, 0.022, 1.75, ORO, X + 0.4 + k * 0.8, 0.88, PZ); tubo(camerino, 0.14, 0.16, 0.04, ORO, X + 0.4 + k * 0.8, 0.02, PZ); }
@@ -400,9 +404,9 @@ export function crearPlato(escena) {
   for (let i = 0; i <= 60; i++) bola(plato, 0.06, ORO, -9 + i * 0.3, 5.6 - Math.abs(Math.sin(i * 0.4)) * 0.4, 11.95, 0.006).material = brillo([0xffd890, 0xff9ac0, 0xa8c8ff][i % 3]);
 
   /* ---------- luces ---------- */
-  const cielo = new THREE.HemisphereLight(0xc89858, 0x1a0c04, 0.82); escena.add(cielo);
-  const contra = new THREE.DirectionalLight(0xc87820, 0.6); contra.position.set(3, 3, -4); escena.add(contra);
-  const principal = new THREE.DirectionalLight(0xffb860, 1.75); principal.position.set(-2, 5, 4); escena.add(principal);
+  const cielo = new THREE.HemisphereLight(0x8a66e8, 0x1c0830, 1.0); escena.add(cielo);
+  const contra = new THREE.DirectionalLight(0x6a48e0, 0.85); contra.position.set(3, 3, -4); escena.add(contra);
+  const principal = new THREE.DirectionalLight(0xffc4a0, 1.6); principal.position.set(-2, 5, 4); escena.add(principal);
   const sala = [], porLugar = { camerino: [], pasillo: [], plato: [] };
   for (const [x, y, z, color, f] of [[-1.7, 2.8, 1, 0xffb870, 5], [6.4, 2.8, -1, 0x6a8aff, 5], [-9, 2.6, 1.4, 0xffb070, 5], [1, 2.8, 0.4, 0xffc890, 4], [CAMERINO - 1.7, 2.3, -1.1, 0xffd8a0, 4], [CAMERINO + 2.8, 2.4, -0.8, 0xffb880, 4], [PASILLO, 2.8, 0, 0xffc080, 5], [PASILLO + 5.5, 2.6, 0, 0xff6a96, 4], [PASILLO - 5.5, 2.6, 0, 0x8a9aff, 4]]) {
     const l = new THREE.PointLight(color === 0x6a8aff || color >> 16 < 200 ? 0xd89038 : color, f * 1.3, 7, 1.6); l.position.set(x, y, z); escena.add(l);

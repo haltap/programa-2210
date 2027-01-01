@@ -540,6 +540,3 @@ body.paseo #pasillo-menu button:disabled { opacity: .45; }
 .op .op-figura { height: min(68vh, 78vw); bottom: 8vh; }
 .op .op-figura canvas { inset: auto; left: -25%; bottom: 0; width: 150%; height: 130.6%; }
 .op.es-prensa .op-figura { height: min(52vh, 60vw); }
-
-/* la portada, a la misma temperatura ámbar que el resto */
-#fachada { filter: sepia(.5) saturate(1.3) hue-rotate(-10deg) contrast(1.05); }

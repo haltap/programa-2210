@@ -7,13 +7,7 @@ bandas.needsUpdate = true;
 export const TINTA = new THREE.MeshBasicMaterial({ color: 0x07060d, side: THREE.BackSide });
 const cache = new Map();
 
-export function calido(color) {
-  const c = new THREE.Color(color), hsl = c.getHSL({}, THREE.SRGBColorSpace);
-  const h = hsl.h * 360;
-  if (hsl.s < 0.06 || h < 180 || h > 345) return color; // verdes, ocres y rojos se quedan
-  const nuevo = h < 280 ? 28 : h < 320 ? 20 : 12;
-  return c.setHSL(nuevo / 360, Math.min(0.72, hsl.s * 0.9 + 0.08), hsl.l, THREE.SRGBColorSpace).getHex();
-}
+export const calido = (color) => color; // la paleta queda tal cual: violetas y magentas bajo luz ámbar
 const hexa = (t) => "#" + calido(t).toString(16).padStart(6, "0");
 const clarear = (t) => { const c = new THREE.Color(t), h = c.getHSL({}, THREE.SRGBColorSpace); return "#" + c.setHSL(h.h, h.s, h.l < 0.3 ? h.l * 1.12 : h.l, THREE.SRGBColorSpace).getHexString(); };
 
@@ -41,6 +35,8 @@ export function toon(color, mapa = null) {
         float mugre = ruido3(vMundo * 2.6);
         float pincel = ruido3(vMundo * vec3(5., 24., 5.) + mugre * 3.); // brochazos alargados
         gl_FragColor.rgb *= (.76 + .4 * mugre) * (.9 + .2 * smoothstep(.25, .75, pincel));
+        float veta = ruido3(vMundo * vec3(34., 7., 34.) + mugre * 5.), mota = ruido3(vMundo * 58.);
+        gl_FragColor.rgb *= (.94 + .12 * veta) * (.97 + .06 * mota) * (1. - .09 * step(.8, ruido3(vMundo * vec3(9., 52., 9.))));
         float borde = pow(clamp(1. - abs(dot(normalize(normal), normalize(vViewPosition))), 0., 1.), 3.);
         gl_FragColor.rgb += vec3(.22, .12, .02) * step(.45, borde) * .55;
         // oclusión al pie de los muros y de los muebles

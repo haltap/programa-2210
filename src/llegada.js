@@ -133,7 +133,7 @@ export function crearLlegada({ escena, camara, plato }) {
   return {
     edificio,
     get activa() { return activa; },
-    abrir(f) { S.musica("jazz", 24); S.murmullo(0.05); empezar("entrada", f); },
+    abrir(f) { S.musica("jazz", 24); S.murmullo(0.05); empezar("entrada", f); t = 5; poner(t, 0); }, // entra ya con el auto frenando: menos cine
     subir(f) { empezar("ascensor", f); },
     animar(dt, tiempo) {
       t += dt;

@@ -1,4 +1,5 @@
 // El plano del edificio, dibujado como lámina de arquitecto: sigue a Emilia y deja su rastro.
+import { E, Z, ESC, OBSTACULOS } from "./vestibulo.js";
 const T = (x, y, t, clase = "n") => `<text x="${x}" y="${y}" class="${clase}">${t}</text>`;
 const R = (x, y, w, h, clase = "sala", rx = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" class="${clase}"/>`;
 const cota = (x1, y1, x2, y2, t) => `<path d="M${x1} ${y1}L${x2} ${y2}" class="cota"/><path d="M${x1} ${y1}h.1M${x2} ${y2}h.1" class="tope"/>` + (t ? T((x1 + x2) / 2, (y1 + y2) / 2 - 5, t, "c") : "");
@@ -50,11 +51,33 @@ ${T(66, 62, "22.10", "t")}${T(66, 80, "3.er piso", "c")}
 }
 
 // solo un punto que dice dónde está, y las salas que ya visitó
+// las plantas 1 y 2 se dibujan con los mismos muebles que estorban al caminar: el plano no puede mentir
+const enBaja = (x, z) => [450 + z * 40, 62 + (x - E - 0.92) * 42];
+const NOMBRES = {
+  1: [["Ascensor", E + 1.5, 0], ["Recepción", E + 5.3, -2.35], ["Lectura", E + 5.2, -5.7], ["Sala", E + 5.5, 3.7], ["Chimenea", E + 8.9, 5.9], ["Piano", E + 2.2, 7.9], ["Escalera", E + 3.4, -8.25], ["Entrada", E + 9.5, 0]],
+  2: [["Ascensor", E + 1.5, 0], ["Vestuario", E + 9.3, -3.2], ["Sala de ensayo", E + 9.3, 0], ["Utilería", E + 9.3, 3.2], ["Maquillaje", E + 3.6, 7.4], ["Descanso", E + 6.9, 5], ["Percheros", E + 6.9, -5.8], ["Escalera", E + 3.4, -8.25]],
+};
+function planta(n) {
+  const muebles = OBSTACULOS[n === 1 ? "abajo" : "arriba"].map(([x0, x1, z0, z1]) => { const [a, b] = enBaja(x0, z0), [c, d] = enBaja(x1, z1); return R(Math.round(a), Math.round(b), Math.round(c - a), Math.round(d - b), "lleno", 4); }).join("");
+  const [mx, my] = enBaja(E + 0.92, -Z), [fx, fy] = enBaja(E + 9.98, Z), [ex, ey] = enBaja(E + 1.25, ESC.z0), [gx, gy] = enBaja(E + 6.4, ESC.z1);
+  const peldanos = Array.from({ length: 12 }, (_, i) => `<path d="M${ex + 4} ${ey + i * ((gy - ey) / 12)}H${gx - 4}" class="cota"/>`).join("");
+  return `<g data-planta="${n}" style="display:none">${R(mx - 5, my - 5, fx - mx + 10, fy - my + 10, "muro")}${R(mx, my, fx - mx, fy - my, "sala")}${muebles}${peldanos}
+${NOMBRES[n].map(([t, x, z]) => { const [px, py] = enBaja(x, z); return `<text x="${Math.round(px)}" y="${Math.round(py)}" style="font-size:15px;fill:#ffe6b0;paint-order:stroke;stroke:#150b1e;stroke-width:4px">${t}</text>`; }).join("")}
+${T(450, 34, n === 1 ? "Piso 1 · Vestíbulo" : "Piso 2 · Producción y vestuario", "t")}${T(450, 478, "entrada por abajo · ascensor arriba", "c")}
+<g class="marca${n}"><circle class="onda" r="7"/><circle class="yo" r="7"/></g></g>`;
+}
+
 export function crearMapa(destino) {
-  destino.innerHTML = lamina();
+  destino.innerHTML = lamina().replace("</svg>", `<rect class="fondo-planta" width="900" height="500" fill="#150b1e" style="display:none"/></svg>`);
+  const fondo = destino.querySelector(".fondo-planta");
   const marca = destino.querySelector(".marca");
   return {
-    seguir(lugar, x, z) {
+    seguir(lugar, x, z, piso = 3) {
+      // se dibujan al primer uso: para entonces los muebles ya están puestos
+      if (!destino.querySelector("[data-planta]")) destino.querySelector("svg").insertAdjacentHTML("beforeend", planta(1) + planta(2));
+      fondo.style.display = piso === 3 ? "none" : "";
+      for (const n of [1, 2]) destino.querySelector(`[data-planta="${n}"]`).style.display = piso === n ? "" : "none";
+      if (piso !== 3) { const [a, b] = enBaja(x, z).map(Math.round); destino.querySelector(".marca" + piso).setAttribute("transform", `translate(${a} ${b})`); return; }
       const [px, py] = enPapel(lugar, x, z).map(Math.round);
       marca.setAttribute("transform", `translate(${px} ${py})`);
       destino.querySelector(`[data-sala="${lugar}"]`)?.classList.add("visto");
