@@ -14,6 +14,12 @@ import { sombra } from "./efectos.js";
 import { crearElencoShow } from "./elencoshow.js";
 import { crearPortada } from "./portada.js";
 import { crearLlegada } from "./llegada.js";
+import { marco as marcoBrilla, borde as contorno, latir } from "./senas.js";
+import { empleado } from "./personal.js";
+import { actor, texturaGato } from "./elenco.js";
+import { tubo, bola, brillo } from "./tinta.js";
+import { halo, reflector } from "./efectos.js";
+import { E } from "./edificio.js";
 import { icono, poner } from "./iconos.js";
 import { PREGUNTAS } from "./preguntas.js";
 import VOZ from "./voz.js";
@@ -200,6 +206,8 @@ const TOMAS = [
   { a: V(-7, 4.6, 4.6), b: V(-5, 5, 6), mira: V(1, 1, -1), fov: 56 },                    // desde el balcón
   { arco: [V(-0.4, 0, -0.4), 7, 4.4, -0.55, 0.55], mira: V(0, 1.4, -2), fov: 58 },       // todo el plató
 ];
+const PEDESTAL_EN = V(0.1, 0, 2.7);
+const TOMA_PEDESTAL = { a: V(1.5, 2.05, 6.5), b: V(-0.5, 1.9, 5.9), mira: V(0.1, 1.55, 2.7), fov: 40 };
 const TOMA_PUBLICO = { a: V(2.6, 2.9, 2.4), b: V(-2.6, 2.6, 2.8), mira: V(0, 1.4, 8.4), fov: 58 };
 function ponerCamara(pos, objetivo, fov, k) {
   camara.position.lerp(pos, k); mira.lerp(objetivo, k); camara.lookAt(mira);
@@ -211,7 +219,7 @@ const suave = (k) => k * k * (3 - 2 * k);
 const yo = { pos: V(0, 1.5, 4), giro: Math.PI, alza: 0 }, pisando = new Set(), palanca = { x: 0, y: 0 };
 function ponerLibre(si) {
   libre = si;
-  if (si && fase === "entrevista") { yo.pos.set(SOFA.x, 1.42, SOFA.z + 0.3); yo.giro = Math.atan2(MESA_GATO.x - SOFA.x, -0.95 - SOFA.z); yo.alza = 0; }
+  if (si && fase === "entrevista") { yo.pos.set(SOFA.x, 1.42, SOFA.z + 0.3); apuntar(Math.atan2(MESA_GATO.x - SOFA.x, -0.95 - SOFA.z)); }
   document.body.classList.toggle("libre", si);
   poner($("#camara"), si ? "libre" : "cine", `Cambiar de cámara (ahora: ${si ? "en primera persona" : "cine"})`);
   dirigir.antes = null; tCorte = 0;
@@ -236,14 +244,17 @@ const TECLAS = { w: "adelante", a: "izquierda", s: "atras", d: "derecha", arrowu
 addEventListener("keydown", (e) => { if (paseando() && !/TEXTAREA|INPUT/.test(e.target.tagName) && TECLAS[e.key.toLowerCase()]) { pisando.add(TECLAS[e.key.toLowerCase()]); e.preventDefault(); } });
 addEventListener("keyup", (e) => pisando.delete(TECLAS[e.key.toLowerCase()]));
 addEventListener("blur", () => pisando.clear());
+// arrastrar mira hacia donde va el dedo, suave y sin marear: una pasada de lado a lado es media vuelta
 let dedo = null;
-render.domElement.addEventListener("pointerdown", (e) => (dedo = [e.pointerId, e.clientX, e.clientY]));
+const meta = { giro: Math.PI, alza: 0 };
+const apuntar = (giro, alza = 0) => { yo.giro = meta.giro = giro; yo.alza = meta.alza = alza; };
+render.domElement.addEventListener("pointerdown", (e) => (dedo ??= [e.pointerId, e.clientX, e.clientY]));
 addEventListener("pointerup", (e) => dedo?.[0] === e.pointerId && (dedo = null));
 addEventListener("pointercancel", (e) => dedo?.[0] === e.pointerId && (dedo = null));
-addEventListener("pointermove", (e) => { // arrastrar gira la cabeza, vuelta completa
+addEventListener("pointermove", (e) => {
   if (dedo?.[0] !== e.pointerId || !libre) return;
-  yo.giro += (e.clientX - dedo[1]) * 0.006;
-  yo.alza = THREE.MathUtils.clamp(yo.alza + (e.clientY - dedo[2]) * 0.004, -0.75, 0.8);
+  meta.giro -= ((e.clientX - dedo[1]) / Math.max(320, innerWidth)) * Math.PI;
+  meta.alza = THREE.MathUtils.clamp(meta.alza - ((e.clientY - dedo[2]) / Math.max(320, innerHeight)) * 0.7, -0.38, 0.34);
   dedo = [e.pointerId, e.clientX, e.clientY];
 });
 
@@ -257,6 +268,7 @@ function dirigir(dt) {
   encuadre += (abajo - encuadre) * k; ladeo += (lado - ladeo) * k;
   camara.setViewOffset(innerWidth, innerHeight, ladeo, encuadre, innerWidth, innerHeight);
   if (libre) {
+    const q = 1 - Math.exp(-dt * 14); yo.giro += (meta.giro - yo.giro) * q; yo.alza += (meta.alza - yo.alza) * q;
     if (paseando()) { yo.pos.set(p.x, 1.5, p.z); ella.malla.visible = false; }
     camara.position.copy(yo.pos);
     mira.set(yo.pos.x + Math.sin(yo.giro) * Math.cos(yo.alza), yo.pos.y + Math.sin(yo.alza), yo.pos.z + Math.cos(yo.giro) * Math.cos(yo.alza));
@@ -289,9 +301,9 @@ function dirigir(dt) {
     return;
   }
   const publico = publicoHasta > tiempo;
-  if (!publico && tCorte > 6.5) { corte = (corte + 1) % TOMAS.length; tCorte = 0; }
-  const toma = publico ? TOMA_PUBLICO : TOMAS[corte], u = Math.min(1, tCorte / 6.5);
-  const cual = publico ? "p" : corte, nuevo = dirigir.antes !== cual;
+  if (!publico && !pedestalArriba && tCorte > 6.5) { corte = (corte + 1) % TOMAS.length; tCorte = 0; }
+  const toma = pedestalArriba ? TOMA_PEDESTAL : publico ? TOMA_PUBLICO : TOMAS[corte], u = Math.min(1, tCorte / 6.5);
+  const cual = pedestalArriba ? "ped" : publico ? "p" : corte, nuevo = dirigir.antes !== cual;
   if (nuevo && dirigir.antes !== null && !fotoCorte) pedirFoto = true;
   dirigir.antes = cual;
   let donde;
@@ -302,17 +314,19 @@ function dirigir(dt) {
 
 /* ---------- recorrer: ella camina libre por su camerino, el pasillo y los de los artistas ---------- */
 const PUERTAS = puertasDe(PASILLO);
-const PASEOS = ["pasillo", "ala", "vestidor"]; // las fases en que ella manda
+const PASEOS = ["pasillo", "ala", "vestidor", "vestibulo"]; // las fases en que ella manda
 const paseando = () => PASEOS.includes(fase);
 const visto = new Set();
 let destino = null, cerca = null, pisadas = 0;
-const marco = () => lugar === "pasillo" ? [PASILLO - 8.9, PASILLO + 8.9, -1.15, 1.15] : lugar === "camerino" ? [CAMERINO - 3, CAMERINO + 3.7, -0.9, 2.6] : [alas.salas[lugar].ala.x - 4.4, alas.salas[lugar].ala.x + 4.4, 0.5, 3.6];
+const marco = () => lugar === "vestibulo" ? [E + 1, E + 9.4, -1.75, 1.75] : lugar === "pasillo" ? [PASILLO - 8.9, PASILLO + 8.9, -1.15, 1.15] : lugar === "camerino" ? [CAMERINO - 3, CAMERINO + 3.7, -0.9, 2.6] : [alas.salas[lugar].ala.x - 4.4, alas.salas[lugar].ala.x + 4.4, 0.5, 3.6];
 function caminar(dt) {
   const p = ella.raiz.position;
-  yo.giro += (pisando.has("gira-i") - pisando.has("gira-d")) * dt * 2;
-  // la palanca y las teclas mandan respecto a hacia donde mira
-  const frente = THREE.MathUtils.clamp(palanca.y + pisando.has("adelante") - pisando.has("atras"), -1, 1), lado = THREE.MathUtils.clamp(palanca.x + pisando.has("derecha") - pisando.has("izquierda"), -1, 1);
+  // palanca: arriba y abajo camina, a los lados gira la vista; en teclado, A y D caminan de lado
+  const giraP = Math.abs(palanca.x) > 0.18 ? palanca.x - Math.sign(palanca.x) * 0.18 : 0;
+  meta.giro += (pisando.has("gira-i") - pisando.has("gira-d") - giraP * 1.1) * dt * 2.1;
+  const frente = THREE.MathUtils.clamp((Math.abs(palanca.y) > 0.2 ? palanca.y : 0) + pisando.has("adelante") - pisando.has("atras"), -1, 1), lado = pisando.has("derecha") - pisando.has("izquierda");
   let dx = Math.sin(yo.giro) * frente - Math.cos(yo.giro) * lado, dz = Math.cos(yo.giro) * frente + Math.sin(yo.giro) * lado, fuerza = Math.min(1, Math.hypot(frente, lado));
+  if (frente) meta.alza += (-0.05 - meta.alza) * Math.min(1, dt * 2); // al caminar, la vista se endereza sola
   if (fuerza > 0.08) destino = null;
   else if (destino) { dx = destino.x - p.x; dz = destino.z - p.z; fuerza = 1; if (Math.hypot(dx, dz) < 0.12) { destino = null; fuerza = 0; } }
   else fuerza = 0;
@@ -324,14 +338,14 @@ function caminar(dt) {
   p.x = THREE.MathUtils.clamp(p.x + (dx / largo) * paso, x0, x1); p.z = THREE.MathUtils.clamp(p.z + (dz / largo) * paso, z0, z1);
   if (destino && Math.hypot(p.x - antesX, p.z - antesZ) < paso * 0.2) destino = null; // topó con algo
   ella.rumbo = Math.atan2(dx, dz);
-  if ((pisadas += dt) > 0.36) { pisadas = 0; S.paso(lugar === "pasillo" ? "alfombra" : "madera"); }
+  if ((pisadas += dt) > 0.36) { pisadas = 0; S.paso(lugar === "pasillo" ? "alfombra" : lugar === "vestibulo" ? "marmol" : "madera"); }
 }
 // tocar el piso para ir hasta allí
 const piso = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 let toque = null;
-render.domElement.addEventListener("pointerdown", (e) => (toque = [e.clientX, e.clientY]));
+render.domElement.addEventListener("pointerdown", (e) => (toque = [e.clientX, e.clientY, performance.now()]));
 render.domElement.addEventListener("pointerup", (e) => {
-  if (!toque || !paseando() || Math.hypot(e.clientX - toque[0], e.clientY - toque[1]) > 12) return;
+  if (!toque || !paseando() || Math.hypot(e.clientX - toque[0], e.clientY - toque[1]) > 8 || performance.now() - toque[2] > 300) return; // solo un toque seco camina
   dedoEn.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   rayo.setFromCamera(dedoEn, camara);
   const hasta = new THREE.Vector3();
@@ -351,12 +365,13 @@ function menu(titulo) {
   return m;
 }
 function pasear(donde, x, z, rumbo) {
-  lugar = donde; fase = donde === "pasillo" ? "pasillo" : donde === "camerino" ? "vestidor" : "ala";
+  lugar = donde; fase = donde === "pasillo" ? "pasillo" : donde === "camerino" ? "vestidor" : donde === "vestibulo" ? "vestibulo" : "ala";
   ponerla(x, z, rumbo); destino = null; cerca = null; ella.camina = false; tCorte = 0;
-  yo.giro = rumbo; yo.alza = -0.08; ponerLibre(true);
+  apuntar(rumbo, -0.08); ponerLibre(true);
   document.body.classList.add("paseo"); $("#pad").hidden = false; $("#camara").hidden = true; $("#dialogo").hidden = true;
   if (donde === "pasillo") menu("El Elenco de la Noche descansa tras estas puertas.");
   if (donde === "camerino") menu("Su camerino");
+  if (donde === "vestibulo") menu("Vestíbulo · lo que brilla, la espera");
 }
 const guardar = (id, linea) => { if (!secretos.some((s) => s.id === id)) secretos.push({ id, linea, usado: false }); };
 function oirEquipo() {
@@ -389,6 +404,13 @@ function menuDeSala(id) {
   boton(m, "← Volver al pasillo", () => { const puerta = PUERTAS.find((p) => p.id === id); alas.mostrar(null); pasear("pasillo", puerta.x, puerta.z * 0.55, 1.57); }, "claro");
 }
 function usar(id) {
+  senas[id]?.forEach((m) => (m.visible = false));
+  if (id === "recepcion") { conLlave = true; hablar("recepcion"); S.cortinilla(); cerca = null; return; }
+  if (id === "ascensor") {
+    if (!conLlave) { globo.decir("Pelusa, el botones", "Primero pida su llave en recepción, señorita. Doña Lila no perdona.", () => V(E + 2.2, 1.6, 1.5), 6); return; }
+    globo.quitar(); $("#pasillo-menu").hidden = true; $("#pad").hidden = true; document.body.classList.remove("paseo"); fase = "viaja"; ponerLibre(false);
+    return llegada.subir(() => pasear("camerino", CAMERINO + 2.9, 1.7, -2.3));
+  }
   if (id === "plato") return salir();
   if (id === "equipo") return oirEquipo();
   if (id === "camerino") return pasear("camerino", CAMERINO + 3.2, 1.6, -2.3);
@@ -396,19 +418,43 @@ function usar(id) {
   if (id === "volver") return pasear("pasillo", PASILLO - 7.8, 0, 1.57);
   visitar(id);
 }
+const llegada = crearLlegada({ escena, camara, plato });
+// nadie habla de golpe: cada quien dice lo suyo cuando ella se acerca
+const HABLAN = {
+  recepcion: { lugar: "vestibulo", x: E + 5.4, z: -1.6, radio: 1.4, quien: "Doña Lila, en recepción", alto: () => V(E + 5.4, 2.1, -2.9), texto: "Bienvenida, corazón. Su llave es la de la estrella. Y si Don Bigotes le ofrece migajas, diga que ya cenó." },
+  pelusa: { lugar: "vestibulo", x: E + 2.2, z: 1.4, radio: 1.3, quien: "Pelusa, el botones", alto: () => V(E + 2.2, 1.6, 1.5), texto: "Yo la llevo. El ascensor de reja hace ruido, pero no ha dejado a nadie entre dos pisos desde el martes." },
+  vestidor: { lugar: "camerino", x: CAMERINO + 1.5, z: 0.4, radio: 1.3, quien: "Pelusa, el botones", alto: () => V(CAMERINO + 1.5, 1.55, 0), texto: "El armario está al fondo, por si quiere cambiarse. Cuando esté lista, salga al pasillo y siga las luces rojas." },
+};
+const dichos = new Set();
+let conLlave = false;
+function hablar(id) { const h = HABLAN[id]; dichos.add(id); globo.decir(h.quien, h.texto, h.alto, 8, id); }
+// bordes que parpadean en lo que todavía no ha visto
+const senas = {};
+const brilla = (id, ...m) => (senas[id] ??= []).push(...m);
+for (const q of PUERTAS) brilla(q.id, marcoBrilla(plato.lugares.pasillo, 1.15, 2.35, q.id === "plato" ? PASILLO + 8.86 : q.x, 1.18, q.id === "plato" ? 0 : Math.sign(q.z) * 1.5, q.id === "plato" ? -Math.PI / 2 : q.z > 0 ? Math.PI : 0));
+brilla("cambiarse", marcoBrilla(plato.lugares.camerino, 1.5, 2.3, CAMERINO + 0.3, 1.2, -1.5));
+brilla("volver", marcoBrilla(plato.lugares.camerino, 1.15, 2.35, CAMERINO + 4.3, 1.18, 0.5, -Math.PI / 2));
+const mozo = empleado(plato.lugares.camerino, "botones", 1.3, CAMERINO + 1.5, 0, 0);
+brilla("vestidor", contorno(mozo));
+brilla("recepcion", marcoBrilla(llegada.edificio.grupo, 2.7, 2.6, E + 5.4, 1.35, -1.9));
+brilla("ascensor", marcoBrilla(llegada.edificio.grupo, 2.1, 2.9, E + 1.12, 1.45, 0, Math.PI / 2));
+brilla("pelusa", contorno(llegada.edificio.lobby.pelusa));
 // lo que se puede hacer según dónde esté parada
 function ofrecer() {
   const p = ella.raiz.position;
-  const puntos = fase === "pasillo" ? PUERTAS : fase === "vestidor" ? [{ id: "volver", x: CAMERINO + 3.7, z: 0.5, radio: 1.2, texto: "Salir al pasillo" }, { id: "cambiarse", x: CAMERINO + 0.3, z: -0.9, radio: 1.1, texto: "Cambiarse de ropa" }] : [];
-  if (fase === "ala") return;
+  for (const [id, h] of Object.entries(HABLAN)) if (h.lugar === lugar && !dichos.has(id) && Math.hypot(p.x - h.x, p.z - h.z) < h.radio) { hablar(id); senas[id]?.forEach((m) => id !== "recepcion" && (m.visible = false)); }
+  if (fase === "ala") { const sala = alas.salas[lugar]; if (sala.cerca(p)) sala.saludar(); return; }
+  const puntos = fase === "pasillo" ? PUERTAS
+    : fase === "vestidor" ? [{ id: "volver", x: CAMERINO + 3.7, z: 0.5, radio: 1.2, texto: "Salir al pasillo" }, { id: "cambiarse", x: CAMERINO + 0.3, z: -0.9, radio: 1.1, texto: "Cambiarse de ropa" }]
+    : fase === "vestibulo" ? [...(conLlave ? [] : [{ id: "recepcion", x: E + 5.4, z: -1.6, radio: 1.4, texto: "Pedir su llave" }]), { id: "ascensor", x: E + 1.3, z: 0, radio: 1.3, texto: "Subir en el ascensor" }]
+    : [];
   const hallado = puntos.find((q) => Math.hypot(p.x - q.x, p.z - q.z) < q.radio) ?? null;
-  if (hallado?.id === cerca) return;
+  if ((hallado?.id ?? null) === cerca) return;
   cerca = hallado?.id ?? null;
-  const m = menu(hallado ? null : fase === "pasillo" ? "El Elenco de la Noche descansa tras estas puertas." : "Su camerino. La puerta de la estrella da al pasillo.");
+  const m = menu(hallado ? null : fase === "pasillo" ? "El Elenco de la Noche descansa tras estas puertas." : fase === "vestibulo" ? "Vestíbulo · lo que brilla, la espera" : "Su camerino. La puerta de la estrella da al pasillo.");
   if (hallado) boton(m, hallado.texto, () => usar(hallado.id), "claro");
 }
 // su pase ya lleva su nombre: solo hay que entrar
-const llegada = crearLlegada({ escena, camara, plato });
 const completa = () => document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.("landscape")).catch(() => {});
 $("#completa").hidden = !document.documentElement.requestFullscreen;
 $("#completa").onclick = () => (document.fullscreenElement ? document.exitFullscreen().catch(() => {}) : completa());
@@ -417,8 +463,7 @@ $("#entrar").onclick = () => {
   S.activar(); S.cortinilla(); $("#entrar").disabled = true; completa(); precalentar();
   llegada.abrir(() => {
     $("#plano-ver").hidden = false;
-    pasear("camerino", CAMERINO + 2.9, 1.7, -2.3);
-    decir("Ya está en su camerino, señorita. El armario está al fondo, por si quiere cambiarse. Cuando esté lista, salga al pasillo y siga las luces rojas hasta el plató.", "Pelusa"); despues(10, () => fase === "vestidor" && ($("#dialogo").hidden = true));
+    pasear("vestibulo", E + 7.4, 0, -Math.PI / 2); // de aquí en adelante camina ella
   });
   $("#portada").hidden = true;
 };
@@ -575,17 +620,36 @@ const ENTRE = {
   6: ["Vuelta de tuerca", "El interrogado es él", "Por una sola vez, Don Bigotes contesta bajo juramento.", preguntaElla],
 };
 // un gato de las gradas levanta la pata
+// quien pregunta desde las gradas sube en un pedestal, con su reflector
+const pedestal = new THREE.Group(); pedestal.position.set(PEDESTAL_EN.x, -3.2, PEDESTAL_EN.z); pedestal.visible = false; plato.lugares.plato.add(pedestal);
+let pedestalArriba = false, preguntona = null, quienPregunta = 0;
+tubo(pedestal, 0.5, 0.64, 0.18, 0x2a1830, 0, 0.09, 0); tubo(pedestal, 0.34, 0.42, 0.62, 0x5a1c34, 0, 0.48, 0); tubo(pedestal, 0.54, 0.46, 0.12, 0xc9a44c, 0, 0.84, 0);
+for (let i = 0; i < 10; i++) { const a = i * 0.628; bola(pedestal, 0.035, 0xc9a44c, Math.cos(a) * 0.52, 0.86, Math.sin(a) * 0.52, 0).material = brillo(0xffe8a0); }
+reflector(pedestal, V(0, 4.6, 0.8), V(0, 0.9, 0), 0.95, 0xffe2a8, 0.2);
+halo(pedestal, 0, 1.6, -0.3, 2.6, 0xffc870, 0.3);
+function subirPedestal(i) {
+  if (preguntona) pedestal.remove(preguntona);
+  quienPregunta = i; preguntona = actor(pedestal, i, 1.35, 0, 0.9, 0.04, "saluda");
+  pedestalArriba = true; pedestal.visible = true; tCorte = 0; ponerLibre(false);
+}
+const posarPregunton = (pose) => { preguntona.material.map = texturaGato(quienPregunta, pose); };
+function animarPedestal(dt) {
+  if (!pedestal.visible) return;
+  pedestal.position.y += ((pedestalArriba ? 0 : -3.2) - pedestal.position.y) * Math.min(1, dt * 3.5);
+  if (!pedestalArriba && pedestal.position.y < -3) pedestal.visible = false;
+  preguntona.position.y = 0.9 + Math.abs(Math.sin(tiempo * 5)) * 0.05; preguntona.rotation.z = Math.sin(tiempo * 2.5) * 0.04;
+}
 function desdeLasGradas(seguir) {
   const g = GRADAS[n], panel = $("#gradas"), fila = panel.querySelector("div");
   anunciar("Motín en las gradas", "El público toma la palabra", g.quien + " ya levantó la pata y no piensa bajarla.", () => {
-    publicoHasta = tiempo + 600; tCorte = 0; plato.celebrar(2, "ooh"); S.ooh();
+    publicoHasta = tiempo + 600; tCorte = 0; plato.celebrar(2, "ooh"); S.ooh(); subirPedestal(g.gato);
     decir(g.pregunta, g.quien); $("#responder").hidden = true;
     fila.replaceChildren();
     for (const [texto, replica, cierre, sube] of g.opciones) boton(fila, texto, () => {
-      panel.hidden = true; mover(sube); ella.hacer(sube > 0 ? "risa" : "pena", 2.2);
+      panel.hidden = true; mover(sube); ella.hacer(sube > 0 ? "risa" : "pena", 2.2); posarPregunton(sube > 0 ? "arriba" : "cruzado");
       extras.push({ titulo: g.pregunta, texto, sube });
       decir(replica, g.quien); plato.celebrar(3, sube > 8 ? "fiesta" : sube > 0 ? "aplauso" : "abucheo"); (sube > 0 ? S.aplaudir : S.reir)(2);
-      despues(5.5, () => { publicoHasta = 0; tCorte = 0; decir(cierre); gesticular(sube > 0 ? "aplaude" : "ceja", 2.5); despues(3.6, seguir); });
+      despues(5.5, () => { pedestalArriba = false; publicoHasta = 0; tCorte = 0; decir(cierre); gesticular(sube > 0 ? "aplaude" : "ceja", 2.5); despues(3.6, seguir); });
     }, "claro");
     panel.hidden = false;
   });
@@ -671,6 +735,7 @@ function avanzar(dt) {
   // solo se dibuja el lugar donde está
   for (const [nombre, g] of Object.entries(plato.lugares)) g.visible = nombre === lugar;
   plato.iluminar(lugar);
+  if (lugar === "vestibulo") { llegada.edificio.encender(true); llegada.edificio.tercero.visible = false; llegada.edificio.animar(dt, tiempo); }
   plato.animar(dt, tiempo, camara);
   alas.animar(dt, tiempo, camara);
   // el cuerpo acompaña: rebote al caminar y pequeño desplome al sentarse
@@ -682,8 +747,8 @@ function avanzar(dt) {
   pisada.position.set(ella.raiz.position.x, ella.sentada ? 0.1 : lugar === "plato" ? 0.1 : 0.03, ella.raiz.position.z);
   dirigir(dt);
   ella.animar(dt, camara);
-  camara.updateMatrixWorld(); globo.animar(dt);
-  if ((cadaPlano += dt) > 0.12) { cadaPlano = 0; mapa.seguir(lugar, ella.raiz.position.x, ella.raiz.position.z); }
+  camara.updateMatrixWorld(); globo.animar(dt); latir(tiempo); animarPedestal(dt);
+  if ((cadaPlano += dt) > 0.12 && lugar !== "vestibulo") { cadaPlano = 0; mapa.seguir(lugar, ella.raiz.position.x, ella.raiz.position.z); }
 }
 function pintar() {
   render.render(escena, camara);

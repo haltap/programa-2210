@@ -514,3 +514,14 @@ button.claro:hover:not(:disabled) { color: #7c2238; }
 
 #globo p { font-size: max(16px, min(5vh, 20px)); }
 @media (max-height: 520px) { #frase, #llegada .voz p { font-size: 16px; } }
+
+/* la foto de familia tampoco se queda quieta */
+.op-persona canvas { transform-origin: 50% 100%; animation: fam-brinca 1.1s ease-in-out infinite; }
+.op-persona:nth-child(3n) canvas { animation-name: fam-mece; animation-duration: 1.7s; }
+.op-persona:nth-child(3n+1) canvas { animation-name: fam-respira; animation-duration: .9s; }
+.op-persona:nth-child(4n) canvas { animation-delay: -.4s; }
+.op-persona:nth-child(5n) canvas { animation-delay: -.8s; }
+@keyframes fam-brinca { 0%, 55%, 100% { translate: 0 0; } 70% { translate: 0 -9%; } 85% { translate: 0 0; scale: 1.06 .94; } }
+@keyframes fam-mece { 0%, 100% { rotate: -6deg; } 50% { rotate: 6deg; } }
+@keyframes fam-respira { 0%, 100% { scale: 1; } 50% { scale: 1.04 .95; } }
+@media (prefers-reduced-motion: reduce) { .op-persona canvas { animation: none; } }

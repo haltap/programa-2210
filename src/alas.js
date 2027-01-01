@@ -1,5 +1,7 @@
 // Las alas de artistas: cuatro camerinos amplios con su parodia gatuna, sus broncas y sus secretos.
+import { aro, borde, platica } from "./senas.js";
 import * as THREE from "three";
+import { vestir } from "./atrezzo.js";
 import { toon, brillo, caja, bola, tubo, lienzo, tapiz, tablas } from "./tinta.js";
 import { figura } from "./carteles.js";
 import { halo, sombra, charco, polvo } from "./efectos.js";
@@ -118,6 +120,7 @@ function amueblar(g, X, id) {
   for (const [x, z, t, col] of [[3.9, 4.9, 0.5, c1], [4.4, 5.3, 0.36, c2], [4.5, 4.6, 0.28, c3], [4.05, 4.95, 0.22, c2]]) { const y = t === 0.22 ? 0.61 : t / 2; caja(grupo, t, t, t, col, X + x, y, z, 0.012); caja(grupo, t + 0.01, t + 0.01, 0.06, ORO, X + x, y, z, 0); caja(grupo, 0.06, t + 0.012, t + 0.012, ORO, X + x, y, z, 0); }
   for (const [x, z] of [[-4.6, -3.2], [5.2, 5.2]]) { tubo(grupo, 0.2, 0.13, 0.55, c2, X + x, 0.28, z, 0.014); for (let i = 0; i < 14; i++) { const a = i * 2.4, r = 0.08 + (i % 4) * 0.07; tubo(grupo, 0.008, 0.008, 0.4, 0x2c5c42, X + x + Math.cos(a) * r * 0.5, 0.72, z + Math.sin(a) * r * 0.5, 0); bola(grupo, 0.075, i % 3 ? c1 : c3, X + x + Math.cos(a) * r, 0.9 + (i % 3) * 0.08, z + Math.sin(a) * r, 0.008); } }
   { const x = X + 2.4, z = 4.8; for (const d of [-0.3, 0.3]) for (const e of [-1, 1]) tubo(grupo, 0.025, 0.025, 0.86, MADERA, x + d, 0.42, z, 0.005).rotation.x = e * 0.42; caja(grupo, 0.7, 0.07, 0.5, c1, x, 0.6, z, 0.012); caja(grupo, 0.72, 0.34, 0.05, c1, x, 1.12, z + 0.26, 0.012); for (const d of [-0.32, 0.32]) caja(grupo, 0.05, 0.7, 0.05, MADERA, x + d, 0.95, z + 0.27, 0.005); }
+  vestir(grupo, g, X, Object.keys(TONOS).indexOf(id) + 1, [c1, c2, c3]);
   PROPIOS[id](grupo, g, X);
   fusionar(grupo);
 }
@@ -181,6 +184,13 @@ const VIDA = {
   },
 };
 
+const MURMULLOS = {
+  miaurcury: [[0, "♪ mi mi miii ♪"], [0, "ring… ring…"], [0, "ejem."]],
+  gatlish: [[0, "zzz…"], [0, "…croqueta…"], [0, "mmm."]],
+  badgatito: [[0, "♪ pum pum ♪"], [0, "¡dale!"], [0, "♪ miau-miau ♪"]],
+  taller: [[0, "Más azul."], [1, "Más yo."], [0, "Ya vas."], [1, "¿Perdón?"]],
+};
+
 export function crearAlas(escena, globo) {
   const salas = {}, animables = [];
   const luces = [0, 1].map(() => { const l = new THREE.PointLight(0xffc890, 0, 12, 1.4); l.visible = false; escena.add(l); return l; });
@@ -222,13 +232,19 @@ export function crearAlas(escena, globo) {
     charco(g, X, -1.4, 5, 3, a.luz, 0.03, 0.16);
     const motas = polvo(g, 70, { x: X, z: -1, w: 10, h: 3.4, d: 6 });
     const vida = VIDA[a.id], cabeza = new THREE.Vector3();
-    let n = 0, cambia = 2.5;
+    let saludado = false;
+    const halos = artistas.map((p) => borde(p.m));
+    // solos o entre ellos, en burbujitas: nadie le habla hasta que se acerca
+    const alto = a.id === "gatlish" ? 1.75 : 2.5;
+    const murmullo = platica(g, artistas.map((p) => [p.x + (a.id === "gatlish" ? -0.8 : 0), alto, p.m.position.z]), MURMULLOS[a.id], 3.4);
     const boca = () => cabeza.set(artistas[0].m.position.x, a.id === "gatlish" ? 1.45 : 2.25, artistas[0].m.position.z);
-    const decir = (texto, quien = vida.artista, donde = boca, s = 8) => { globo.decir(quien, texto, donde, s, "ala"); cambia = s + 3; };
+    const decir = (texto, quien = vida.artista, donde = boca, s = 8) => globo.decir(quien, texto, donde, s, "ala");
+    const saludar = () => { if (saludado) return; saludado = true; decir(a.chistes[0], undefined, undefined, 7); };
     animables.push((dt, t, camara) => {
       if (!g.visible) return;
       motas(t);
-      if ((cambia -= dt) < 0) decir(a.chistes[n++ % a.chistes.length], undefined, undefined, 6); // de vez en cuando, suelta una
+      murmullo(t);
+      for (const [k, p] of artistas.entries()) halos[k].visible = p.m.visible && !saludado;
       for (const p of artistas) {
         p.m.material.map = p.cuadros[Math.floor(t * 6 + p.n) % 3];
         if (a.id === "miaurcury") { p.m.rotation.z = Math.sin(t * 2.4) * 0.09; p.m.position.y = Math.abs(Math.sin(t * 2.4)) * 0.08; }
@@ -238,8 +254,8 @@ export function crearAlas(escena, globo) {
       }
     });
     const puntos = new Map();
-    const cosas = vida.cosas.map(([nombre, x, y, z, texto]) => { const v = new THREE.Vector3(X + x, y, z); halo(g, X + x, y, z, 0.35, 0xffe2a0, 0.8); return { nombre, mirar: () => decir(texto, nombre, () => v, 7) }; });
-    salas[a.id] = { grupo: g, ala: a, decir, vida, cosas };
+    const cosas = vida.cosas.map(([nombre, x, y, z, texto]) => { const v = new THREE.Vector3(X + x, y, z); const senal = aro(g, X + x, y, z, 0.7); return { nombre, mirar: () => { senal.visible = false; decir(texto, nombre, () => v, 7); } }; });
+    salas[a.id] = { grupo: g, ala: a, decir, vida, cosas, saludar, cerca: (p) => artistas.some((q) => Math.hypot(p.x - q.m.position.x, p.z - q.m.position.z) < 3) };
   }
   return {
     salas,

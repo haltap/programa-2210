@@ -84,17 +84,17 @@ export const REMATES = {
 
 // las gradas también preguntan: cada respuesta de Emilia tiene su réplica
 export const GRADAS = {
-  0: { quien: "Parche, fila dos", pregunta: "¡Yo, yo! Con todo respeto, señorita: si entra a un cuarto con veinte cajas de cartón, ¿en cuál se mete primero?", opciones: [
+  0: { gato: 3, quien: "Parche, fila dos", pregunta: "¡Yo, yo! Con todo respeto, señorita: si entra a un cuarto con veinte cajas de cartón, ¿en cuál se mete primero?", opciones: [
     ["En la más chica", "Sabia. En la chica nadie la encuentra y además abriga. Retiro mis dudas sobre usted.", "Esa es la respuesta de alguien que ha vivido.", 7],
     ["En todas", "¡En todas! Anoten: la invitada no conoce la moderación. La apoyo al cien por ciento.", "Se lleva el programa y las cajas.", 9],
     ["En ninguna", "¿En ninguna? …Voy a necesitar un momento. Seguridad, tráigame un vaso de leche.", "Acaba de romper un corazón de cartón.", -3],
   ] },
-  2: { quien: "Doña Lila, que subió de recepción", pregunta: "Corazón, una preguntita de abuela: cuando alguien la quiere hacer reír y no le sale, ¿usted qué hace?", opciones: [
+  2: { gato: 4, quien: "Doña Lila, que subió de recepción", pregunta: "Corazón, una preguntita de abuela: cuando alguien la quiere hacer reír y no le sale, ¿usted qué hace?", opciones: [
     ["Me río igual", "Eso es tener buen corazón. Quien lo intentó se va a dormir contento, y eso no se compra.", "Doña Lila aprueba. Es muy difícil que Doña Lila apruebe.", 9],
     ["Le digo que fue malísimo", "Honesta. Cruel, pero honesta. Así educaba yo a mis nietos y mírelos: uno es mimo.", "Don Bigotes guarda sus chistes bajo llave.", 4],
     ["Cuento uno peor", "¡Ay, qué bonito! Así nadie se queda solo con su chiste malo. Eso es compañerismo.", "Se anuncia torneo de chistes malos el próximo jueves.", 10],
   ] },
-  5: { quien: "Vinilo, la DJ de la fila cuatro", pregunta: "Última de las gradas: si esta noche tuviera canción de salida, ¿cómo la pongo? ¿Lenta, para bailar o de película?", opciones: [
+  5: { gato: 17, quien: "Vinilo, la DJ de la fila cuatro", pregunta: "Última de las gradas: si esta noche tuviera canción de salida, ¿cómo la pongo? ¿Lenta, para bailar o de película?", opciones: [
     ["Lenta", "Va lenta. Bajo las luces, atenúo el público y le aviso al de los violines que no se duerma.", "Suspiro general en las gradas.", 7],
     ["Para bailar", "¡Eso! Subo el bajo y que tiemblen los balcones. Si se cae un candil, no fui yo.", "Las gradas ya están de pie.", 10],
     ["De película", "De película, con créditos y todo. Y al final una escena extra, por si quiere volver.", "Aplauso con lagrimita.", 9],

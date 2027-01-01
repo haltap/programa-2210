@@ -3,6 +3,7 @@ import { ELENCO, dibujarMiembro } from "./elenco.js";
 import { dibujarPresentador } from "./presentador.js";
 import { dibujarElla, posar, AN, AL } from "./ella.js";
 import * as S from "./sonido.js";
+import { acto } from "./actos.js";
 import { icono } from "./iconos.js";
 import { fondoTeatro } from "./teatro.js";
 
@@ -55,8 +56,7 @@ export function crearElencoShow(caja, cfg) {
     else { el("i", "tv-estatica", cuarto); el("div", "tv-canal", cuarto, "Canal 22 · en vivo"); }
     const figura = el("div", "op-figura sale-" + SALIDAS[i % SALIDAS.length], s);
     figura.style.setProperty("--giro", ((i * 5) % 9 - 4) + "deg");
-    const dibujo = arte(i);
-    figura.append(copia(dibujo));
+    figura.append(acto(i, cfg)); // no posa: hace su número
     const texto = el("div", "op-texto", s);
     el("small", "", texto, `expediente ${i + 1} de ${FICHAS.length}`);
     el("h2", "", texto, f.nombre);
@@ -66,7 +66,7 @@ export function crearElencoShow(caja, cfg) {
     mandos(boton("rejilla", "Ver a todos", foto));
     const seguir = () => (i + 1 < FICHAS.length ? ficha(i + 1) : foto());
     s.onclick = sola ? foto : seguir; // un toque y pasa a la siguiente
-    if (!sola) reloj = setTimeout(seguir, i < 2 ? 1900 : 1250);
+    if (!sola) reloj = setTimeout(seguir, i < 2 ? 3600 : 2600);
   }
   function foto() {
     parar(); caja.replaceChildren();
@@ -95,7 +95,7 @@ export function crearElencoShow(caja, cfg) {
     const t = el("h2", "", s, "22.10"); t.style.animationDelay = "0.75s";
     el("p", "", s, "el elenco de la noche").style.animationDelay = "0.9s";
     mandos(boton("saltar", "Saltar a la foto", foto));
-    S.musica("jazz", FICHAS.length + 3);
+    S.musica("jazz", 60);
     reloj = setTimeout(() => ficha(0), 1500);
   }
   return { abrir, cerrar, foto, ficha };

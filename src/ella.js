@@ -77,7 +77,7 @@ export function posar(nombre, t = 0, { sentada = false, camina = false, seria = 
     Object.assign(p, { manos: [[226, 470], [286, 470]], codos: [[166, 380], [346, 380]], postura, vaiven: s(t * 4.5) });
     if (postura === "cruzada") p.manos = [[214, 466], [250, 476]];
     if (postura === "barbilla") { p.manos = [[214, 466], [282, 222]]; p.codos = [[168, 380], [330, 350]]; p.cabeza = 0.12; }
-    if (postura === "cabello") { p.manos = [[348, 168 + s(t * 4.5) * 12], [286, 470]]; p.manos.reverse(); p.codos = [[166, 380], [396, 272]]; p.cabeza = -0.08; }
+    if (postura === "cabello") { p.manos = [[226, 470], [344, 186 + s(t * 4.5) * 10]]; p.codos = [[166, 380], [392, 290]]; p.cabeza = -0.08; }
     if (postura === "columpia") { p.manos = [[170, 462], [342, 462]]; p.cabeza = s(t * 2.2) * 0.06; }
   }
   if (camina) {
@@ -135,7 +135,7 @@ export function dibujarElla(c, cfg, pose = posar("quieta"), { espalda = false, c
   const mover = (f) => { c.save(); c.translate(pose.lado, pose.dy + bajaCuerpo); f(); c.restore(); };
 
   /* una extremidad es una sola tela: pasa suave por sus tres puntos y cambia de grosor sin cortes */
-  const extremidad = (p0, p1, p2, [w0, w1, w2], color, pliegue = true, suaviza = 0.72) => {
+  const extremidad = (p0, p1, p2, [w0, w1, w2], color, pliegue = true, suaviza = 0.72, unida = false) => {
     const ctrl = [p1[0] * 2 - (p0[0] + p2[0]) / 2, p1[1] * 2 - (p0[1] + p2[1]) / 2]; // no llega al pico: el codo queda redondo
     const q = [p1[0] + (ctrl[0] - p1[0]) * suaviza, p1[1] + (ctrl[1] - p1[1]) * suaviza];
     const en = (t, i) => (1 - t) * (1 - t) * p0[i] + 2 * (1 - t) * t * q[i] + t * t * p2[i];
@@ -148,11 +148,14 @@ export function dibujarElla(c, cfg, pose = posar("quieta"), { espalda = false, c
     const camino = new Path2D();
     [...izq, ...der.reverse()].forEach(([x, y], j) => (j ? camino.lineTo(x, y) : camino.moveTo(x, y))); camino.closePath();
     c.save();
-    c.strokeStyle = TINTA; c.lineWidth = 7; c.stroke(camino);
+    c.strokeStyle = TINTA; c.lineWidth = 7;
+    if (unida) { // el hombro se funde con el torso: la tinta solo recorre los costados
+      for (const lado of [izq, der.slice().reverse()]) { c.beginPath(); lado.slice(3).forEach(([x, y], j) => (j ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); }
+    } else c.stroke(camino);
     c.fillStyle = color; c.fill(camino); c.clip(camino);
     const g = c.createLinearGradient(p0[0] - w0, p0[1], p0[0] + w0, p0[1] + 40); g.addColorStop(0, "#ffffff2e"); g.addColorStop(0.55, "#0000"); g.addColorStop(1, "#08020c66");
     c.fillStyle = g; c.fillRect(-200, -200, 900, 1200);
-    if (pliegue) { c.strokeStyle = "#0a041055"; c.lineWidth = 3; for (const d of [-7, 3]) { c.beginPath(); c.moveTo(p1[0] - w1 * 0.4, p1[1] + d - 3); c.quadraticCurveTo(p1[0], p1[1] + d + 6, p1[0] + w1 * 0.35, p1[1] + d); c.stroke(); } }
+    if (pliegue) { c.strokeStyle = "#0a041055"; c.lineWidth = 3; for (const d of [-16, -7, 3, 13]) { c.beginPath(); c.moveTo(p1[0] - w1 * 0.4, p1[1] + d - 3); c.quadraticCurveTo(p1[0], p1[1] + d + 6, p1[0] + w1 * 0.35, p1[1] + d); c.stroke(); } }
     c.restore();
   };
 
@@ -343,26 +346,36 @@ export function dibujarElla(c, cfg, pose = posar("quieta"), { espalda = false, c
 
   if (sentada) regazo();
 
-  /* brazos */
+  /* brazos: nacen dentro del hombro, doblan en una sola tela y terminan en una mano con dedos */
+  const mano = (m, e, k, col = PIEL) => {
+    const ang = Math.atan2(m[1] - e[1], m[0] - e[0]) - Math.PI / 2;
+    c.save(); c.translate(m[0], m[1]); c.rotate(ang);
+    const dedo = (x0, y0, x1, y1, w) => { for (const [col2, ancho] of [[TINTA, w + 4], [col, w]]) { c.strokeStyle = col2; c.lineWidth = ancho; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo((x0 + x1) / 2 + x0 * 0.12, (y0 + y1) / 2, x1, y1); c.stroke(); } };
+    dedo(-k * 9, 2, -k * 19, 17, 7); // pulgar
+    [[-7.5, 25], [-2.5, 30], [2.5, 29], [7.5, 23]].forEach(([x, largo]) => dedo(x, 10, x * 1.25, largo, 5));
+    const palma = new Path2D("M-9 -6 Q-13 6 -10 15 Q0 21 10 15 Q13 5 9 -6 Z");
+    c.fillStyle = col; c.strokeStyle = TINTA; c.lineWidth = 2.6; c.stroke(palma); c.fill(palma);
+    c.restore();
+  };
   if (!soloRopa || true) mover(() => {
     [-1, 1].forEach((k, i) => {
-      const h = [X + k * (o.torso === "sudadera" ? 76 : 62), 278], e = pose.codos[i], m = pose.manos[i];
+      const h = [X + k * (o.torso === "sudadera" ? 60 : 47), 274], e = pose.codos[i], m = pose.manos[i];
       if (soloRopa && o.manga === "sin") return;
-      const grueso = o.torso === "sudadera" ? 40 : o.torso === "abrigo" || o.torso === "cuello" ? 31 : 27;
+      const grueso = o.torso === "sudadera" ? 40 : o.torso === "abrigo" || o.torso === "cuello" ? 32 : 27;
+      const filo = () => linea([[h[0] + k * 16, h[1] + 8], [e[0] + k * 13, e[1] - 6], [m[0] + k * 9 + (e[0] - m[0]) * 0.2, m[1] - 5 + (e[1] - m[1]) * 0.2]], 3, "#a89cc4", 0.8, 0.6);
       if (o.manga === "larga") {
-        extremidad(h, e, m, [grueso + 12, grueso + 2, grueso - 7], tela);
-        const pu = [m[0] + (e[0] - m[0]) * 0.13, m[1] + (e[1] - m[1]) * 0.13];
-        linea([pu, [m[0] + (e[0] - m[0]) * 0.06, m[1] + (e[1] - m[1]) * 0.06]], grueso - 4, o.torso === "sudadera" ? "#665290" : "#17131e", 0.5);
+        extremidad(h, e, m, [grueso + 12, grueso + 3, grueso - 8], tela, true, 0.8, true);
+        filo();
+        const pu = [m[0] + (e[0] - m[0]) * 0.15, m[1] + (e[1] - m[1]) * 0.15];
+        extremidad(pu, [(pu[0] + m[0]) / 2, (pu[1] + m[1]) / 2], m, [grueso - 5, grueso - 7, grueso - 10], o.torso === "sudadera" ? "#665290" : "#3a3446", false);
       } else {
-        if (!soloRopa) extremidad(h, e, m, [24, 19, 13], PIEL, false);
-        if (o.manga === "corta") extremidad(h, [h[0] + (e[0] - h[0]) * 0.28, h[1] + (e[1] - h[1]) * 0.28], [h[0] + (e[0] - h[0]) * 0.55, h[1] + (e[1] - h[1]) * 0.55], [34, 30, 25], tela, false);
-        if (o.manga === "globo") { forma(ovalo(h[0] + k * 6, h[1] + 12, 26, 28), tela, { sombra: 0.4, grosor: 3.5 }); linea([[h[0] + k * 2, h[1] + 38], [h[0] + k * 18, h[1] + 34]], 5, "#17131e", 0.5); }
+        if (!soloRopa) extremidad(h, e, m, [25, 19, 13], PIEL, false, 0.8, true);
+        if (o.manga === "corta") extremidad(h, [h[0] + (e[0] - h[0]) * 0.28, h[1] + (e[1] - h[1]) * 0.28], [h[0] + (e[0] - h[0]) * 0.55, h[1] + (e[1] - h[1]) * 0.55], [34, 30, 25], tela, false, 0.72, true);
+        if (o.manga === "globo") { forma(ovalo(h[0] + k * 14, h[1] + 12, 26, 28), tela, { sombra: 0.4, grosor: 3.5 }); linea([[h[0] + k * 10, h[1] + 38], [h[0] + k * 26, h[1] + 34]], 5, "#17131e", 0.5); }
       }
       if (soloRopa) return;
-      forma(ovalo(m[0], m[1] + 5, 13, 15), PIEL, { sombra: 0.3, grosor: 3 });
-      if (pose.palmas) linea([[m[0] - 10, m[1] - 8], [m[0] + 10, m[1] - 8]], 5, PIEL, 1);
-      if (pose.v && k > 0) for (const d of [-1, 1]) miembro([[m[0] + d * 4, m[1] - 2], [m[0] + d * 13, m[1] - 34]], 7, PIEL);
-      else if (!pose.palmas) for (let d = -1; d <= 1; d++) linea([[m[0] + d * 6, m[1] + 10], [m[0] + d * 7, m[1] + 19]], 2, TINTA, 0.8, 0.6);
+      if (pose.v && k > 0) { for (const d of [-1, 1]) miembro([[m[0] + d * 4, m[1] - 2], [m[0] + d * 13, m[1] - 34]], 7, PIEL); forma(ovalo(m[0], m[1] + 4, 12, 13), PIEL, { sombra: 0.2, grosor: 3 }); }
+      else mano(m, e, k);
       if (cfg.mano === "reloj") [ORO, "#b0303e", "#68b8d0"].forEach((col, j) => { const q = 0.18 + j * 0.07, x = m[0] + (e[0] - m[0]) * q, y = m[1] + (e[1] - m[1]) * q; linea([[x - 15, y - 3], [x + 15, y + 3]], 5, col, 0.8); });
       if (cfg.mano === "peluche" && k < 0) {
         const [gx, gy] = [m[0] - 6, m[1] + 38];
@@ -480,6 +493,7 @@ export function crearElla(escena, cfg = INICIAL) {
         const pose = posar(nombre, (paso * periodo) / 8, { sentada: ella.sentada, camina: ella.camina, seria: ella.seria, lateral, postura: ella.postura });
         pose.perfil = perfil;
         pose.sentada = ella.sentada; pose.mira ??= giroCara;
+        if (!periodo) { pose.dy += (dibujo - 1) * 1.6; pose.cabeza += (dibujo - 1) * 0.008; } // respira
         dibujarElla(c, ella.cfg, pose, { espalda, cerrados, cuadro: dibujo });
       });
       if (malla.material.map !== mapa) { const antes = malla.material.map; malla.material.map = mapa; if (!antes) malla.material.needsUpdate = true; }

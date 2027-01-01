@@ -82,8 +82,11 @@ export function dibujarExtra(tipo, i) {
   return hechos.get(clave);
 }
 
+const texturas = new Map();
 export function extra(padre, tipo, i, alto, x, y, z) {
-  const t = new THREE.CanvasTexture(dibujarExtra(tipo, i)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const clave = tipo + i;
+  let t = texturas.get(clave);
+  if (!t) { t = new THREE.CanvasTexture(dibujarExtra(tipo, i)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; texturas.set(clave, t); }
   const geo = new THREE.PlaneGeometry(alto * 0.75, alto); geo.translate(0, alto / 2, 0);
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, color: 0xe4dce8 }));
   m.position.set(x, y, z); padre.add(m);

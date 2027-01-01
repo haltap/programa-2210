@@ -1,5 +1,6 @@
 // El edificio del 22.10 en corte: la calle, el vestíbulo, el ascensor de jaula y el segundo piso.
 // El tercero es el de siempre (pasillo, camerinos y plató): el ascensor llega directo a su pasillo.
+import { platica } from "./senas.js";
 import * as THREE from "three";
 import { toon, brillo, pieza, caja, bola, tubo, lienzo, tapiz, tablas } from "./tinta.js";
 import { halo, sombra, charco, reflector } from "./efectos.js";
@@ -55,8 +56,15 @@ const cordon = (fijo, x0, x1, z) => { const largo = x1 - x0, m = pieza(new THREE
 function calle(g, fijo, vivos) {
   const F = E + 10; // el plano de la fachada
   const suelo = (w, d, mat, x, z, y = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); g.add(m); };
-  suelo(7.2, 50, toon(0xffffff, piedra("#5a546a", "#2a2636", 7.2, 50)), F + 3.6, 0, 0.005); suelo(10, 50, toon(0x14111d), F + 12.2, 0, -0.01);
-  for (let i = -12; i <= 12; i++) caja(fijo, 0.14, 0.006, 1.1, 0xd8c890, F + 11.8, 0.002, i * 2.2, 0);
+  suelo(7.2, 110, toon(0xffffff, piedra("#5a546a", "#2a2636", 7.2, 110)), F + 3.6, -30, 0.005); suelo(10, 110, toon(0x14111d), F + 12.2, -30, -0.01);
+  for (let i = -38; i <= 10; i++) caja(fijo, 0.14, 0.006, 1.1, 0xd8c890, F + 11.8, 0.002, i * 2.2, 0);
+  // la carretera por la que llega: más cuadras, faroles y neones
+  for (let n = 0; n < 5; n++) { const z = -22 - n * 10.4;
+    muro(g, 10, 7 + (n % 3) * 1.6, ["#4a2a3a", "#2a3a58", "#3a2a52"][n % 3], F - 0.4, 3.5 + (n % 3) * 0.8, z, Math.PI / 2);
+    for (let i = 0; i < 6; i++) plano(g, 0.8, 1.2, lienzo(8, 8, (c) => { c.fillStyle = (i * 3 + n) % 4 ? "#121a3a" : "#ffd27a"; c.fillRect(0, 0, 8, 8); }), F - 0.31, 2 + (i % 2) * 2.8, z + (Math.floor(i / 2) - 1) * 2.6, Math.PI / 2);
+    plano(g, 2.6, 0.6, rotulo(["CAFÉ DEL BIGOTE", "HOTEL 7 VIDAS", "PESCADERÍA", "CINE MIAU", "BAR LA CAJA"][n], { w: 520, h: 120, px: 54, color: ["#ff8ab0", "#7ae8d8", "#ffd060"][n % 3], fondo: "#120c1c" }), F - 0.28, 4.2, z, Math.PI / 2); halo(g, F, 4.2, z, 2.6, [0xff5a96, 0x40e0d0, 0xffd040][n % 3], 0.35);
+    for (const x of [F + 0.7, F + 7]) { tubo(fijo, 0.05, 0.08, 3.2, HIERRO, x, 1.6, z + 4); bola(fijo, 0.13, ORO, x, 3.24, z + 4, 0).material = brillo(0xfff0c0); halo(g, x, 3.24, z + 4, 1.5, 0xffd890, 0.65); charco(g, x, z + 4, 2.6, 2.6, 0xffd090, 0.02, 0.35); }
+  }
   caja(fijo, 0.18, 0.12, 50, 0x6a6478, F + 7.25, 0.05, 0, 0);
   for (const [z, col] of [[-3.2, 0xff5a96], [2.4, 0x6a8aff], [-6, 0xffb060], [5.5, 0xff5a96]]) { charco(g, F + 8.4, z, 1.2, 3.4, col, 0.004, 0.16); charco(g, F + 10, z + 0.6, 0.6, 2.2, col, 0.005, 0.2); } // el asfalto mojado
 
@@ -131,8 +139,8 @@ function calle(g, fijo, vivos) {
   plano(g, 70, 20, torres(9, 520, 0), E - 12, 9, 0, Math.PI / 2, { transparent: true });
   plano(g, 60, 18, torres(21, 560, 1), E - 9, 6, 0, Math.PI / 2, { transparent: true });
   // la acera de enfrente, que se ve pasar desde la limusina
-  for (let i = -6; i <= 6; i++) {
-    muro(g, 3.6, 3 + ((i * 7 + 42) % 4), ["#3a2440", "#243450", "#40283a"][(i + 6) % 3], F + 17, 1.5, i * 3.7, -Math.PI / 2);
+  for (let i = -18; i <= 6; i++) {
+    muro(g, 3.6, 3 + ((i * 7 + 140) % 4), ["#3a2440", "#243450", "#40283a"][(i + 18) % 3], F + 17, 1.5, i * 3.7, -Math.PI / 2);
     if (i % 2 === 0) { tubo(fijo, 0.05, 0.07, 2.8, HIERRO, F + 16.2, 1.4, i * 3.7); halo(g, F + 16.2, 2.9, i * 3.7, 1.4, 0xffd890, 0.55); }
   }
 
@@ -153,6 +161,12 @@ function calle(g, fijo, vivos) {
       gentio.push({ m, y: fila * 0.16, fase: fan * 1.31 });
     }
     for (let i = 0; i < 3; i++) { const x = F + 2 + i * 1.9, z = k * 1.86; const m = pon("prensa", foto++, 1.18, x, z); gentio.push({ m, y: 0, fase: foto * 2.3 }); lentes.push([x, 0.9, z - k * 0.16]); }
+  }
+  // el gentío: cuatro filas a cada lado, hasta la orilla de la acera
+  for (const k of [-1, 1]) for (let fila = 0; fila < 4; fila++) for (let i = 0; i < 10; i++) {
+    const n = fan++, x = F + 0.55 + i * 0.7 + (fila % 2) * 0.33, z = k * (3.15 + fila * 0.56 + ((i * 7) % 3) * 0.07);
+    const m = pon("fan", n % 24, 1.06 + ((n * 7) % 6) * 0.05, x, z, fila * 0.11);
+    gentio.push({ m, y: fila * 0.11, fase: n * 0.77 });
   }
   // guardaespaldas: firmes, a la puerta y junto al auto
   [[0.75, -1.05], [0.75, 1.05], [5.6, -1.45], [5.6, 1.45]].forEach(([dx, z], i) => pon("guardia", i, 1.62, F + dx, z));
@@ -187,9 +201,12 @@ function limusina(g) {
   // reflejos de la noche sobre la laca y molduras cromadas
   for (const x of [-0.975, 0.975]) { for (const [y, z, d] of [[0.62, 0.35, 5.6], [1.0, -2.0, 1.9], [1.0, 2.25, 1.9]]) caja(l, 0.012, 0.035, d, CROMO, x, y, z, 0);
     for (const [y, z, d, col] of [[0.86, -1.9, 1.3, 0x4a3a7a], [0.78, 2.3, 1.5, 0x8a3a6a]]) caja(l, 0.008, 0.012, d, col, x, y, z, 0).material = brillo(col); }
+  const ruedas = [];
   for (const z of [-2.15, 2.5]) for (const x of [-0.95, 0.95]) {
-    const aro = (r, h, col, dx = 0) => { const m = tubo(l, r, r, h, col, x + dx, 0.4, z, 0.012); m.rotation.z = Math.PI / 2; return m; };
-    aro(0.4, 0.24, 0x08070c); aro(0.29, 0.26, 0xeae4d4); aro(0.19, 0.28, CROMO); aro(0.06, 0.32, 0x8a8494);
+    const eje = new THREE.Group(); eje.position.set(x, 0.4, z); l.add(eje); ruedas.push(eje);
+    const aro = (r, h, col) => { const m = tubo(eje, r, r, h, col, 0, 0, 0, 0.012); m.rotation.z = Math.PI / 2; return m; };
+    aro(0.4, 0.24, 0x08070c); aro(0.29, 0.26, 0xeae4d4); aro(0.2, 0.28, 0x1c1828); aro(0.07, 0.34, CROMO);
+    for (let i = 0; i < 6; i++) { const a = i * 1.047; caja(eje, 0.31, 0.38, 0.04, CROMO, 0, 0, 0, 0).rotation.x = a; bola(eje, 0.035, CROMO, Math.sign(x) * 0.15, Math.cos(a) * 0.33, Math.sin(a) * 0.33, 0); }
     pieza(new THREE.TorusGeometry(0.47, 0.085, 8, 24, Math.PI), toon(LACA), { x, y: 0.4, z, borde: 0.016, padre: l }).rotation.y = Math.PI / 2; // salpicadera
   }
   for (const x of [-0.98, 0.98]) caja(l, 0.22, 0.07, 3.6, 0x2a2638, x, 0.33, 0.18, 0.012); // estribos
@@ -236,7 +253,7 @@ function limusina(g) {
   const puerta = new THREE.Group(); puerta.position.set(-0.94, 0, 0.9); l.add(puerta);
   caja(puerta, 0.11, 0.86, 1.78, LACA, 0, 0.83, -0.9, 0.016); caja(puerta, 0.125, 0.03, 1.7, CROMO, 0, 0.62, -0.9, 0); caja(puerta, 0.13, 0.04, 1.74, ORO, 0, 1.25, -0.9, 0); caja(puerta, 0.15, 0.05, 0.22, CROMO, -0.02, 1.08, -1.5, 0.006);
   const dentro = plano(puerta, 1.6, 0.6, cuero, 0.06, 0.86, -0.9, Math.PI / 2); dentro.material.side = THREE.DoubleSide;
-  return { grupo: l, abrir: (k) => (puerta.rotation.y = k * 1.3), pos: (z) => (l.position.z = z) };
+  return { grupo: l, abrir: (k) => (puerta.rotation.y = k * 1.3), pos: (z) => { l.position.z = z; for (const r of ruedas) r.rotation.x = z / 0.4; } };
 }
 
 /* ---------- el vestíbulo ---------- */
@@ -369,9 +386,12 @@ function vestibulo(g, fijo, vivos) {
   const camino = new THREE.Mesh(new THREE.PlaneGeometry(8.8, 1.4), toon(0x7a1c30)); camino.rotation.x = -Math.PI / 2; camino.position.set(E + 5.4, 0.018, 0); g.add(camino);
   for (const k of [-0.73, 0.73]) caja(fijo, 8.8, 0.008, 0.06, ORO, E + 5.4, 0.022, k, 0);
   // Pelusa espera junto al ascensor, y alguien de seguridad cuida la escalera
-  const pelusa = empleado(g, "botones", 1.35, E + 2.2, 0, 1.5);
+  const pelusa = empleado(g, "botones", 1.35, E + 2.2, 0, 1.35);
+  pelusa.rotation.y = Math.PI / 2; // de frente a quien viene por la alfombra
   empleado(g, "seguridad", 1.5, E + 6.9, 0, -4.4).rotation.y = 0.5;
+  const charla = platica(g, [[RX, 2.25, RZ - 0.5], [E + 2.2, 1.75, 1.5], [E + 6.9, 1.9, -4.4]], [[0, "Ese libro pesa…"], [1, "¡Ya llegó la invitada!"], [2, "Despejado."], [0, "Siete vidas y ni un café."]], 3.6);
   vivos.push((dt, t) => {
+    charla(t);
     lila.position.y = 0.48 + Math.sin(t * 2.2) * 0.012; llave.position.y = 1.27 + Math.sin(t * 3) * 0.03; llave.rotation.y = t * 1.4; pelusa.rotation.z = Math.sin(t * 2.6) * 0.03;
     arana.rotation.y = Math.sin(t * 0.5) * 0.08; velas.forEach((v, i) => (v.material.opacity = 0.7 + Math.sin(t * 9 + i * 2.1) * 0.16));
   });

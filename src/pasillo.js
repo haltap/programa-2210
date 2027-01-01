@@ -4,6 +4,7 @@ import { toon, brillo, pieza, caja, bola, tubo, lienzo, tapiz, tablas } from "./
 import { halo, sombra, charco, polvo } from "./efectos.js";
 import { colgarCartel } from "./posters.js";
 import { empleado } from "./personal.js";
+import { platica } from "./senas.js";
 import { fusionar } from "./fusionar.js";
 
 const ORO = 0xc9a44c, VINO = 0x6c1e36, CAOBA = 0x3a1a22, MADERA = 0x6a3420, HIERRO = 0x2a2630;
@@ -200,7 +201,11 @@ export function crearPasillo(grupo, X, animables) {
   /* el equipo: unos chismean, otros cargan cosas */
   const turno = [["botones", -6.15, 1.12, 1.0], ["produccion", 0.15, -1.15, 1.0], ["seguridad", 7.9, 0.95, 1.08], ["vestuario", -2.9, -1.2, 1.0], ["tecnica", 5, -1.22, 1.02], ["limpieza", 1.2, 1.15, 0.98]]
     .map(([rol, dx, z, alto]) => { const m = empleado(grupo, rol, alto, X + dx, 0, z); m.userData.sombra = sombra(grupo, X + dx, z, 0.62, 0.4, 0.03); return m; });
-  const globo = pega(0.5, 0.34, dibujo(160, 110, (c) => { c.fillStyle = "#f2e8d0"; c.strokeStyle = "#17101c"; c.lineWidth = 5; c.beginPath(); c.ellipse(80, 48, 72, 40, 0, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(60, 84); c.lineTo(44, 106); c.lineTo(88, 87); c.fill(); c.stroke(); c.fillStyle = "#17101c"; for (const x of [52, 80, 108]) { c.beginPath(); c.arc(x, 48, 6, 0, 7); c.fill(); } }), X + 0.45, 1.32, -1.1);
+  const charlas = [
+    platica(grupo, [[X - 6.15, 1.42, 1.12], [X - 2.9, 1.42, -1.2]], [[0, "¿Ya llegó?"], [1, "Ya. Y viene guapa."], [0, "Aviso al jefe."]], 3.2),
+    platica(grupo, [[X + 0.15, 1.42, -1.15], [X + 1.2, 1.4, 1.14]], [[0, "¿Y el guion?"], [1, "Lo barrí."], [0, "¡¿Qué?!"]], 3.4, 1.7),
+    platica(grupo, [[X + 5, 1.45, -1.22], [X + 7.9, 1.5, 0.95]], [[0, "Probando…"], [1, "Shhh."], [0, "…probando."]], 3, 0.8),
+  ];
 
   /* candiles que se mecen y vigas */
   const candiles = [-5.3, -0.9, 2.5, 5.7].map((dx, i) => {
@@ -221,7 +226,7 @@ export function crearPasillo(grupo, X, animables) {
     candiles[2].h.visible = !titila;
     const late = 0.6 + Math.sin(t * 4) * 0.4; haloAire.scale.setScalar(0.8 + late * 0.5); alAire.scale.setScalar(0.9 + late * 0.2);
     turno.forEach((m, i) => { m.position.y = Math.abs(Math.sin(t * 2.1 + i * 1.9)) * 0.018; m.rotation.z = Math.sin(t * 1.4 + i) * 0.02; });
-    ojos.visible = (t % 6) > 0.18 && (t % 11) < 7.5; globo.position.y = 1.32 + Math.sin(t * 2.2) * 0.02; globo.visible = (t % 7) < 5;
+    ojos.visible = (t % 6) > 0.18 && (t % 11) < 7.5; for (const c of charlas) c(t);
   });
 
   // las puertas se entreabren cuando ella se acerca

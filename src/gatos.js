@@ -137,58 +137,62 @@ export function dibujarGato(c, n, o, cerrados = false) {
   c.save(); c.translate(192, 244); c.rotate(ladeo); c.translate(-192, -244);
   for (const k of [-1, 1]) {
     const rota = k === par;
-    const oreja = rota ? [[34, 120], [72, 78], [80, 92], [86, 66], [114, 32], [108, 112], [100, 176]] : [[32, 122], [72, 70], [118, 24], [110, 104], [100, 178]];
+    const oreja = rota ? [[30, 124], [58, 84], [74, 96], [70, 66], [88, 60], [82, 38], [108, 10], [106, 96], [100, 178]] : [[28, 122], [58, 66], [100, 2], [100, 40], [112, 50], [104, 66], [110, 104], [96, 178]];
     forma(P(oreja, k), pelo);
-    relleno(P([[56, 118], [96, 60], [94, 138]], k), "#7a4454", 2, 0.85);
-    for (let i = 0; i < 3; i++) linea(P([[66 + i * 8, 126 - i * 6], [88 + i * 5, 84 - i * 8]], k), 1.6, TINTA, 2, 0.7);
+    relleno(P([[54, 118], [92, 38], [90, 140]], k), "#4a2038", 2, 0.9);
+    for (let i = 0; i < 3; i++) linea(P([[64 + i * 8, 126 - i * 6], [86 + i * 4, 76 - i * 12]], k), 1.6, TINTA, 2, 0.8);
   }
-  const cabeza = [[192, 98], [236, 100], [276, 126], [296, 168], [300, 196], [332, 214], [296, 222], [312, 244], [270, 240], [232, 260], [192, 254], [152, 260], [114, 240], [72, 244], [88, 222], [52, 214], [84, 196], [88, 168], [108, 126], [148, 100]];
+  // cabeza afilada, de pómulos salidos y barbilla en punta
+  const cabeza = [[192, 100], [232, 104], [268, 128], [282, 166], [282, 196], [326, 218], [288, 220], [306, 252], [258, 240], [226, 264], [192, 280], [158, 264], [126, 240], [78, 252], [96, 220], [58, 218], [102, 196], [102, 166], [116, 128], [152, 104]];
   forma(cabeza, pelo);
-  for (let i = 0; i < 9; i++) linea([[152 + i * 10, 104 + Math.abs(i - 4) * 2], [156 + i * 10 + azar() * 10, 76 + Math.abs(i - 4) * 7 + azar() * 6]], 2.6, TINTA, 2);
-  for (const x of [-20, 0, 20]) forma([[192 + x - 8, 102], [192 + x + 8, 102], [192 + x * 0.8, 140 - Math.abs(x) * 0.4]], TINTA, { sombra: 0, grosor: 1 });
-  // carita: mechones en las mejillas, hocico redondo y ojos grandes con brillo
-  for (const k of [-1, 1]) for (let i = 0; i < 3; i++) linea([[192 + k * (104 - i * 5), 196 + i * 13], [192 + k * (122 - i * 7), 204 + i * 15]], 2.4, TINTA, 1, 0.55);
-  for (const x of [-22, 0, 22]) linea([[192 + x * 0.6, 106], [192 + x, 128 - Math.abs(x) * 0.3]], 6, TINTA, 1, 0.45);
-  for (const k of [-1, 1]) relleno(ovalo(192 + k * 20, 232, 29, 22), panza, 0.6, 0.96);
-  relleno(ovalo(192, 250, 20, 11), panza, 0.6, 0.96);
-  for (const k of [-1, 1]) { relleno(ovalo(192 + k * 70, 224, 17, 10), "#e0788c", 1, 0.3); for (const [x, y] of [[20, 228], [30, 234], [19, 240]]) punto(192 + k * x, y, 1.8, TINTA); }
+  for (let i = 0; i < 7; i++) linea([[162 + i * 10, 106 + Math.abs(i - 3) * 2], [164 + i * 10 + azar() * 16, 66 + Math.abs(i - 3) * 10 + azar() * 10]], 2.2, TINTA, 3);
+  // antifaz de pelo pálido alrededor de los ojos y hocico
+  for (const k of [-1, 1]) relleno(ovalo(192 + k * 46, 184, 46, 44), panza, 3, 0.34);
+  relleno([[150, 214], [192, 204], [234, 214], [226, 246], [192, 266], [158, 246]], panza, 2, 0.88);
+  // una cicatriz cosida cruza la frente
+  costura([[192 + par * 16, 106], [192 + par * 30, 128], [192 + par * 62, 146]], "#d4ccb8", 11, 5);
 
-  const iris = c.createLinearGradient(0, 145, 0, 215); iris.addColorStop(0, "#1a1018"); iris.addColorStop(0.38, ojo); iris.addColorStop(1, "#fff2b0");
+  const iris = c.createRadialGradient(192, 180, 20, 192, 180, 90); iris.addColorStop(0, "#fff6c0"); iris.addColorStop(1, ojo);
   for (const k of [-1, 1]) {
-    const x = 192 + k * 47, y = 178, r = 35;
-    const globo = ovalo(x, y, r, r * 1.04, 22);
-    relleno(ovalo(x, y + 2, r + 8, r + 8), "#1c1020", 1, 0.28);
+    const x = 192 + k * 47, y = 178, r = k === par ? 31 : 36; // un ojo siempre más grande que el otro
+    const globo = ovalo(x, y, r, r * 1.02, 22);
+    relleno(ovalo(x, y + 4, r + 12, r + 13), "#1a0a22", 2, 0.62);
     if (cerrados) {
-      linea([[x - r * 0.75, y + 2], [x, y - 12], [x + r * 0.75, y + 2]], 6);
+      linea([[x - r * 0.8, y - 2], [x, y + 12], [x + r * 0.8, y - 2]], 5);
+      for (const d of [-0.5, 0, 0.5]) linea([[x + d * r, y + 9 - Math.abs(d) * 8], [x + d * r * 1.25, y + 20 - Math.abs(d) * 8]], 2.5);
       continue;
     }
-    relleno(globo, "#f7efdc", 0.4);
+    relleno(globo, "#e6e2c8", 0.5);
     c.save(); c.beginPath(); c.arc(x, y, r - 1, 0, 7); c.clip();
-    c.fillStyle = iris; c.beginPath(); c.arc(x - k * 3, y + 3, r * 0.82, 0, 7); c.fill();
-    c.strokeStyle = TINTA; c.lineWidth = 2.5; c.stroke();
-    c.fillStyle = "#140c16"; c.beginPath(); c.ellipse(x - k * 4, y + 3, r * 0.3, r * 0.52, 0, 0, 7); c.fill();
-    c.fillStyle = "#fffaf0"; c.beginPath(); c.arc(x - 12, y - 10, 8.5, 0, 7); c.arc(x + 9, y + 15, 3.8, 0, 7); c.fill();
-    if (o.entornados) { c.fillStyle = pelo; c.fillRect(x - r, y - r - 2, r * 2, r * 0.72); linea([[x - r, y - r * 0.3], [x + r, y - r * 0.3]], 4.5); }
+    c.fillStyle = iris; c.beginPath(); c.arc(x - k * 5, y + 6, r * 0.5, 0, 7); c.fill();
+    c.strokeStyle = TINTA; c.lineWidth = 3; c.stroke();
+    c.fillStyle = "#100814"; c.beginPath(); c.ellipse(x - k * 5, y + 6, r * 0.11, r * 0.36, 0, 0, 7); c.fill();
+    c.fillStyle = "#fffaf0"; c.beginPath(); c.arc(x - 11, y - 1, 3.6, 0, 7); c.fill();
+    // párpado pesado, caído hacia afuera
+    const tapa = o.entornados ? y + 2 : y - r * 0.34;
+    c.fillStyle = pelo; c.beginPath(); c.moveTo(x - r - 2, y - r - 2); c.lineTo(x + r + 2, y - r - 2); c.lineTo(x + r + 2, tapa + k * 9); c.quadraticCurveTo(x, tapa - 8, x - r - 2, tapa - k * 9); c.fill();
     c.restore();
-    borde(globo, 4.5, 0.8);
-    linea([[x - r * 0.9, y - r * 0.55], [x, y - r - 5], [x + r * 0.9, y - r * 0.55]], 5.5);
-    linea([[x + k * r * 0.86, y - r * 0.5], [x + k * (r + 13), y - r * 0.82]], 4, TINTA, 0.6);
+    linea([[x - r, tapa - k * 9], [x, tapa - 4], [x + r, tapa + k * 9]], 5.5);
+    borde(globo, 4.5, 1);
+    linea([[x - r * 0.75, y + r + 7], [x, y + r + 13], [x + r * 0.75, y + r + 6]], 2.4, "#5a3a66", 1.5, 0.95); // ojera
+    linea([[x - r * 0.4, y + r + 16], [x + r * 0.35, y + r + 18]], 1.8, "#5a3a66", 1.5, 0.7);
   }
 
-  // naricita, boca de gato con un colmillo y bigotes
-  forma([[181, 213], [192, 210], [203, 213], [192, 225]], "#c05a74", { sombra: 0.2, grosor: 3 });
-  punto(188, 215, 2.2, "#ffd8e0");
-  linea([[192, 225], [192, 232]], 3, TINTA, 0.5);
+  // nariz pequeña, sonrisa larguísima cosida y bigotes caídos
+  forma([[184, 213], [200, 213], [192, 224]], "#5a2a3e", { sombra: 0, grosor: 2.5 });
+  linea([[192, 224], [192, 236]], 2.5, TINTA, 0.5);
   if (baila) {
-    forma([[174, 235], [192, 238], [210, 235], [204, 252], [192, 258], [180, 252]], "#4a1424", { sombra: 0, grosor: 3.5 });
-    relleno(ovalo(192, 250, 10, 6), "#e0788c", 0.5);
+    forma([[148, 228], [192, 240], [236, 228], [222, 252], [192, 264], [162, 252]], "#2a0614", { sombra: 0, grosor: 3.5 });
+    for (let i = 0; i < 8; i++) { const x = 156 + i * 9.4, y = 232 + Math.sin((i / 7) * 3.14) * 8; relleno([[x, y], [x + 8, y + 1], [x + 4, y + 9]], "#f4eed8", 0.3); }
   } else {
-    linea([[170, 233], [180, 241], [192, 232], [204, 241], [214, 233]], 3.6, TINTA, 0.6);
-    relleno([[201, 238], [210, 236], [206, 249]], "#fff8ec", 0.3);
+    const boca = [[142, 226], [158, 240], [192, 246], [226, 240], [242, 226]];
+    linea(boca, 4, TINTA, 0.6);
+    for (let i = 0; i < 7; i++) { const x = 159 + i * 11, y = 241 + Math.sin((i / 6) * 3.14) * 5; linea([[x - 1, y - 7], [x + 1, y + 7]], 2.4, TINTA, 0.6); }
+    relleno([[206, 246], [214, 244], [210, 257]], "#fff8ec", 0.3);
   }
-  for (const k of [-1, 1]) for (const [y, d] of [[222, -18], [232, 0], [242, 18]]) {
-    linea([[192 + k * 52, y], [192 + k * 108, y + d * 0.4 - 6], [192 + k * 160, y + d]], 2.6, TINTA, 1, 0.6);
-    linea([[192 + k * 52, y - 1], [192 + k * 108, y + d * 0.4 - 7], [192 + k * 160, y + d - 1]], 1.4, "#f4ecdc", 1);
+  for (const k of [-1, 1]) for (const [y, d] of [[220, -8], [230, 22], [239, 48]]) {
+    linea([[192 + k * 46, y], [192 + k * 110, y - 4 + d * 0.3], [192 + k * 168, y + d]], 2.2, TINTA, 2.5, 0.75);
+    linea([[192 + k * 46, y - 1], [192 + k * 110, y - 5 + d * 0.3], [192 + k * 168, y + d - 1]], 1.2, "#cfc8dc", 1.5);
   }
 
   // sombreros y tocados

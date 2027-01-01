@@ -12,6 +12,7 @@ import { halo, sombra, charco, reflector, polvo } from "./efectos.js";
 import { dibujarGato, gato2d } from "./gatos.js";
 import { decorar } from "./escenografia.js";
 import { crearPasillo } from "./pasillo.js";
+import { vestirSuyo } from "./atrezzo.js";
 
 const ORO = 0xc9a44c, VINO = 0x6c1e36, MADERA = 0x8a4a26, TINTA = 0x0d0812;
 export const CAMERINO = -60, PASILLO = -36;
@@ -123,6 +124,7 @@ export function crearPlato(escena) {
     caja(camerino, 0.78, 1.95, 0.08, ORO, X - 2.85, 1.05, -1.6).rotation.y = 0.45;
     const espejo = plano(camerino, 0.64, 1.8, lienzo(128, 360, (c) => { const g = c.createLinearGradient(0, 0, 128, 360); g.addColorStop(0, "#514a7c"); g.addColorStop(0.5, "#242440"); g.addColorStop(1, "#4a3458"); c.fillStyle = g; c.fillRect(0, 0, 128, 360); c.strokeStyle = "#ffffff35"; c.lineWidth = 9; c.beginPath(); c.moveTo(16, 210); c.lineTo(104, 60); c.stroke(); }), X - 2.83, 1.05, -1.55, 0.45);
     sombra(camerino, X + 3, -1.7, 2, 1.1, 0.04);
+    vestirSuyo(camerino, X);
     // puerta con estrella
     caja(camerino, 0.08, 2.4, 1.05, 0x5a2a3a, X + 4.14, 1.2, 0.5);
     plano(camerino, 0.74, 0.36, letrero("★ 22.10 ★", 360, 176, "#ffd890", "#1a1020", 62), X + 4.09, 1.85, 0.5, -Math.PI / 2);
