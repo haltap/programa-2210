@@ -6,7 +6,7 @@ import { colgarCartel } from "./posters.js";
 import { empleado } from "./personal.js";
 import { fusionar } from "./fusionar.js";
 
-const ORO = 0xc9a44c, VINO = 0x6c1e36, CAOBA = 0x3a1a22, MADERA = 0x6a3420;
+const ORO = 0xc9a44c, VINO = 0x6c1e36, CAOBA = 0x3a1a22, MADERA = 0x6a3420, HIERRO = 0x2a2630;
 
 // de un extremo al otro: su camerino, cuatro de artistas, el equipo que chismea y el plató
 export const puertasDe = (X) => [
@@ -25,6 +25,14 @@ const letrero = (texto, w, h, color, fondo, px) => lienzo(w, h, (c) => {
 });
 const dibujo = (w, h, f) => new THREE.MeshBasicMaterial({ map: lienzo(w, h, (c) => { c.lineCap = c.lineJoin = "round"; f(c); }), transparent: true, depthWrite: false });
 
+const pintado = (f) => () => lienzo(256, 256, f);
+const TRAMOS = [
+  [-9.5, -6.05, pintado((c) => { c.fillStyle = "#1c0e10"; c.fillRect(0, 0, 256, 256); for (let f = 0; f < 10; f++) for (let i = -1; i < 5; i++) { c.fillStyle = ["#7a3a2c", "#6a2e26", "#84463a"][(f * 3 + i + 9) % 3]; c.fillRect(i * 56 + (f % 2) * 28 + 2, f * 25.6 + 2, 52, 21); } })],
+  [-6.05, -0.1, () => tapiz("#3a1838", "damasco", "#7a3468", 10, 5)],
+  [-0.1, 4.75, pintado((c) => { c.fillStyle = "#1e3c36"; c.fillRect(0, 0, 256, 256); for (const x of [10, 138]) { c.strokeStyle = "#0c1e1a"; c.lineWidth = 12; c.strokeRect(x, 16, 108, 224); c.strokeStyle = "#c9a44c"; c.lineWidth = 3; c.strokeRect(x + 12, 28, 84, 200); } })],
+  [4.75, 9.5, pintado((c) => { c.fillStyle = "#141a2c"; c.fillRect(0, 0, 256, 256); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { c.save(); c.translate(i * 64 + 32, j * 64 + 32); if ((i + j) % 2) c.rotate(Math.PI / 2); for (let k = -24; k <= 24; k += 12) { c.fillStyle = "#26304c"; c.fillRect(-28, k - 4, 56, 7); c.fillStyle = "#0a0e1c"; c.fillRect(-28, k + 3, 56, 3); } c.restore(); } })],
+];
+
 export function crearPasillo(grupo, X, animables) {
   const fijo = new THREE.Group(); grupo.add(fijo);
   const pega = (w, h, mat, x, y, z, ry = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.y = ry; grupo.add(m); return m; };
@@ -40,8 +48,11 @@ export function crearPasillo(grupo, X, animables) {
 
   /* muros: tapiz, zoclo de madera con tableros y cornisa */
   for (const k of [-1, 1]) {
-    const t = tapiz("#2c2048", "damasco", "#4e3a74", 10, 5); t.repeat.set(7, 1.5);
-    pega(L, 3.5, toon(0xffffff, t), X, 1.75, k * 1.66, k > 0 ? Math.PI : 0);
+    // cuatro tramos, cada uno con su piel: ladrillo, damasco, boiserie y cabina insonorizada
+    for (const [a, b, mapa] of TRAMOS) {
+      const t = mapa(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set((b - a) / 2.4, 1.5);
+      pega(b - a, 3.5, toon(0xffffff, t), X + (a + b) / 2, 1.75, k * 1.66, k > 0 ? Math.PI : 0);
+    }
     caja(fijo, L, 0.95, 0.05, CAOBA, X, 0.47, k * 1.63, 0.006);
     for (let i = 0; i < 24; i++) caja(fijo, 0.6, 0.62, 0.02, 0x4e2430, X - 9.1 + i * 0.79, 0.47, k * 1.6, 0.008);
     caja(fijo, L, 0.07, 0.09, ORO, X, 0.97, k * 1.6, 0.008);
@@ -109,6 +120,46 @@ export function crearPasillo(grupo, X, animables) {
     pega(0.52, 1.0, new THREE.MeshBasicMaterial({ color: 0x3a3a6a }), X + dx, 1.85, k * 1.575, k > 0 ? Math.PI : 0);
     halo(grupo, X + dx, 2.5, k * 1.45, 0.7, 0xffd890, 0.4);
   }
+
+  /* portales entre tramo y tramo */
+  for (const dx of [-6.05, -0.1, 4.75]) {
+    for (const k of [-1, 1]) { caja(fijo, 0.18, 3.5, 0.16, CAOBA, X + dx, 1.75, k * 1.6, 0.016); caja(fijo, 0.24, 0.24, 0.2, ORO, X + dx, 2.72, k * 1.58, 0.012);
+      const riostra = caja(fijo, 0.1, 0.72, 0.1, CAOBA, X + dx, 2.98, k * 1.33, 0.012); riostra.rotation.x = -k * 0.75; }
+    caja(fijo, 0.2, 0.26, 3.3, CAOBA, X + dx, 3.34, 0, 0.012); caja(fijo, 0.22, 0.04, 3.3, ORO, X + dx, 3.19, 0, 0);
+  }
+  const cartela = (texto, w, h, x, y, z, ry, fondo = "#e8dcc0", tinta = "#2a1420") => pega(w, h, new THREE.MeshBasicMaterial({ map: lienzo(Math.round(w * 300), Math.round(h * 300), (c) => {
+    const W = w * 300, H = h * 300; c.fillStyle = fondo; c.fillRect(0, 0, W, H); c.strokeStyle = tinta; c.lineWidth = 5; c.strokeRect(5, 5, W - 10, H - 10); c.fillStyle = tinta; c.textAlign = "center"; c.textBaseline = "middle";
+    texto.forEach((l, i) => { c.font = `${i ? 22 : 30}px "Special Elite", monospace`; c.fillText(l, W / 2, (H / (texto.length + 1)) * (i + 1), W - 24); }); }) }), x, y, z, ry);
+  // tramo de servicio: tuberías, llave de paso, extintor y caja de fusibles
+  for (const [y, k, r, col] of [[2.9, -1, 0.06, 0x8a5a34], [3.06, -1, 0.04, 0x5a6a70], [2.98, 1, 0.05, 0x6a4a44]]) { tubo(fijo, r, r, 3.4, col, X - 7.8, y, k * 1.55, 0.008).rotation.z = Math.PI / 2; for (let i = 0; i < 4; i++) caja(fijo, 0.07, r * 2.6, r * 2.6, HIERRO, X - 9.2 + i * 0.95, y, k * 1.55, 0.005); }
+  tubo(fijo, 0.045, 0.045, 1.9, 0x8a5a34, X - 8.6, 2.0, -1.57, 0.008); pieza(new THREE.TorusGeometry(0.13, 0.022, 6, 18), toon(0xb8263c), { x: X - 8.6, y: 1.5, z: -1.46, borde: 0.008, padre: fijo });
+  caja(fijo, 0.42, 0.56, 0.12, 0x5a6a70, X - 6.6, 1.75, -1.58, 0.012); caja(fijo, 0.05, 0.16, 0.04, 0xe8c050, X - 6.5, 1.75, -1.5, 0.004);
+  tubo(fijo, 0.09, 0.09, 0.44, 0xc82838, X - 8.75, 0.55, 1.5, 0.012); tubo(fijo, 0.03, 0.05, 0.1, HIERRO, X - 8.75, 0.83, 1.5, 0.006);
+  cartela(["ESCALERA DE SERVICIO", "no dejar pelucas"], 0.7, 0.34, X - 8.6, 1.9, 1.64, Math.PI);
+  // tramo de las estrellas: mesitas con lámpara y flores, y sillas de espera
+  for (const [dx, k] of [[-3.6, -1], [-0.75, -1]]) {
+    const x = X + dx, z = k * 1.36;
+    caja(fijo, 0.5, 0.05, 0.34, 0x8a5a30, x, 0.72, z, 0.01); for (const d of [-0.2, 0.2]) tubo(fijo, 0.022, 0.014, 0.7, CAOBA, x + d, 0.36, z, 0.004);
+    tubo(fijo, 0.05, 0.07, 0.03, ORO, x - 0.12, 0.76, z, 0.006); tubo(fijo, 0.012, 0.012, 0.24, ORO, x - 0.12, 0.88, z, 0); tubo(fijo, 0.07, 0.13, 0.13, 0xe8c878, x - 0.12, 1.04, z, 0.01).material = brillo(0xe8c878); halo(grupo, x - 0.12, 1.04, z - k * 0.1, 0.9, 0xffb860, 0.6);
+    tubo(fijo, 0.05, 0.035, 0.16, 0x2c4a7a, x + 0.13, 0.83, z, 0.008); for (let i = 0; i < 6; i++) bola(fijo, 0.035, i % 2 ? 0xc8486a : 0xe9dfc4, x + 0.13 + Math.sin(i * 2.4) * 0.05, 0.96 + (i % 3) * 0.04, z + Math.cos(i * 2.4) * 0.05, 0.004);
+  }
+  // tramo de producción: casilleros, tablero de escaleta, carrito de café y guiones
+  for (let i = 0; i < 3; i++) { const x = X + 0.95 + i * 0.36; caja(fijo, 0.34, 1.7, 0.28, [0x3a6a70, 0x7a3a44, 0x6a6a44][i], x, 0.87, 1.47, 0.014); for (const y of [1.45, 1.53, 1.61]) caja(fijo, 0.2, 0.02, 0.02, HIERRO, x, y, 1.32, 0); bola(fijo, 0.022, ORO, x + 0.1, 0.95, 1.31, 0.004); cartela([["PELUSA", "VINILO", "CURITA"][i]], 0.24, 0.08, x, 1.25, 1.322, Math.PI); }
+  caja(fijo, 1.16, 0.82, 0.04, 0x8a5a30, X + 3.6, 1.75, -1.62, 0.012);
+  cartela(["ESCALETA DE HOY", "22:10  bienvenida", "22:25  ruleta", "22:40  llamada en vivo", "NO comerse el atrezo"], 1.04, 0.72, X + 3.6, 1.75, -1.595, 0);
+  { const x = X + 3.9, z = 1.38; caja(fijo, 0.7, 0.05, 0.38, 0x8a8494, x, 0.78, z, 0.01); caja(fijo, 0.66, 0.04, 0.34, 0x8a8494, x, 0.34, z, 0.006); for (const d of [-0.32, 0.32]) { tubo(fijo, 0.015, 0.015, 0.76, 0x8a8494, x + d, 0.4, z, 0.004); bola(fijo, 0.04, HIERRO, x + d, 0.04, z, 0.004); }
+    tubo(fijo, 0.1, 0.11, 0.26, 0xd8dce8, x - 0.18, 0.94, z, 0.01); for (let i = 0; i < 4; i++) tubo(fijo, 0.04, 0.032, 0.09, i % 2 ? 0xf4ecdc : 0xc8486a, x + 0.03 + i * 0.09, 0.85, z - 0.06, 0.005); for (let i = 0; i < 4; i++) caja(fijo, 0.24, 0.012, 0.3, 0xf4ecdc, x + 0.1, 0.37 + i * 0.013, z, 0.004).rotation.y = i * 0.2; }
+  // tramo del estudio: estuches de gira, cables enrollados, bandeja de cables y micrófonos
+  for (const [dx, y, w, h, col] of [[7.0, 0.22, 0.62, 0.44, 0x17131e], [7.05, 0.6, 0.48, 0.3, 0x2a2638], [8.5, 0.28, 0.5, 0.56, 0x17131e]]) { caja(fijo, w, h, 0.36, col, X + dx, y, -1.42, 0.012); for (const d of [-1, 1]) { caja(fijo, 0.035, h + 0.02, 0.38, 0xc8ccd8, X + dx + d * (w / 2 - 0.02), y, -1.42, 0); } caja(fijo, w, 0.025, 0.38, 0xc8ccd8, X + dx, y + h / 2 - 0.03, -1.42, 0); }
+  for (const [dx, y] of [[7.7, 1.7], [8.15, 1.55]]) { for (const r of [0.19, 0.14]) pieza(new THREE.TorusGeometry(r, 0.022, 6, 22), toon(HIERRO), { x: X + dx, y, z: 1.56, borde: 0.006, padre: fijo }); caja(fijo, 0.05, 0.1, 0.1, 0xe8c050, X + dx, y + 0.2, 1.58, 0.004); }
+  for (const k of [-1, 1]) { caja(fijo, 4.4, 0.04, 0.22, HIERRO, X + 7.1, 2.98, k * 1.52, 0.006); for (const [d, col] of [[-0.05, 0x8a1c34], [0.02, 0x1e4a8a], [0.08, 0x17131e]]) tubo(fijo, 0.018, 0.018, 4.4, col, X + 7.1, 3.02, k * 1.52 + d, 0).rotation.z = Math.PI / 2; }
+  cartela(["SILENCIO", "estudio en vivo"], 0.66, 0.34, X + 6.9, 2.05, -1.64, 0, "#2a0a12", "#ff8a96");
+  // cada tramo con su temperatura, y cada puerta con su seña
+  for (const [dx, col, f] of [[-8, 0xffa850, 0.3], [-3.2, 0xff70a8, 0.22], [2.3, 0x70e0c0, 0.2], [7.2, 0x5a7cff, 0.3]]) { charco(grupo, X + dx, 0, 2.8, 3, col, 0.035, f); for (const k of [-1, 1]) halo(grupo, X + dx, 2.9, k * 1.4, 1.5, col, f); }
+  tubo(fijo, 0.17, 0.15, 0.1, 0xe8c050, X - 5.2, 3.02, -1.5, 0.01); for (let i = 0; i < 5; i++) tubo(fijo, 0.001, 0.035, 0.12, 0xe8c050, X - 5.34 + i * 0.07, 3.12, -1.44, 0.004);
+  for (const d of [-0.68, 0.68]) { caja(grupo, 0.035, 2.4, 0.035, 0x8af060, X - 2 + d, 1.25, 1.52, 0).material = brillo(0x8af060); halo(grupo, X - 2 + d, 1.6, 1.46, 0.9, 0x70e050, 0.35); }
+  for (let i = 0; i <= 8; i++) { const x = X + 1.92 + i * 0.17; bola(grupo, 0.035, [0xff5a96, 0x40e0d0, 0xffd040][i % 3], x, 3.0 - Math.abs(Math.sin(i * 0.8)) * 0.1, -1.54, 0.004).material = brillo([0xff5a96, 0x40e0d0, 0xffd040][i % 3]); }
+  for (let i = 0; i < 12; i++) bola(fijo, 0.03 + (i % 3) * 0.015, [0xe8c050, 0x2a6ac8, 0xc82848, 0x2c9a6a][i % 4], X + 5.0 + ((i * 37) % 13) * 0.1, 0.1 + ((i * 53) % 25) * 0.11, 1.59, 0).scale.z = 0.25;
 
   /* trastos de teatro */
   // reloj de pie detenido a las 22:10

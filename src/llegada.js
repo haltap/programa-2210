@@ -1,24 +1,26 @@
 // La llegada, toda en primera persona y sin cortes: limusina, vestíbulo, ascensor, pasillo y su puerta.
 import * as THREE from "three";
-import { crearEdificio, E, CAJA3 } from "./edificio.js";
+import { crearEdificio, E, CAJA3, LIMO, P2 } from "./edificio.js";
 import { PASILLO } from "./plato.js";
 import * as S from "./sonido.js";
 
 const OJOS = 1.55, ASIENTO = 1.44;
 const suave = (k) => k * k * (3 - 2 * k);
 const tope = (k) => Math.max(0, Math.min(1, k));
-const F = E + 10, LIMO = E + 15.4;
+const F = E + 10;
 const OESTE = -Math.PI / 2, ESTE = Math.PI / 2; // hacia dónde mira
 
 // [segundo, x, z, rumbo, alzada de la vista, altura del ojo]; entre dos marcas se camina con suavidad
 const RUTA = [
-  [0, LIMO + 0.25, 0, OESTE + 0.45, 0, ASIENTO],
-  [6, LIMO + 0.25, 0, OESTE - 0.1, 0.03, ASIENTO],
-  [7.5, LIMO - 0.1, 0, OESTE, 0.05, ASIENTO],
-  [9.5, F + 3.7, 0, OESTE, 0.3, OJOS],       // de pie en la alfombra, mira el teatro
-  [11.5, F + 3.4, 0, OESTE - 0.35, 0.12, OJOS], // los fotógrafos
-  [13, F + 3.2, 0, OESTE + 0.3, 0.06, OJOS],
-  [15.5, F + 0.9, 0, OESTE, 0, OJOS],        // las puertas abren
+  [0, LIMO + 0.25, 0, OESTE + 1.35, -0.08, ASIENTO],  // el chofer, tras la mampara
+  [2.4, LIMO + 0.25, 0, OESTE + 0.9, -0.06, ASIENTO],
+  [4.4, LIMO + 0.25, 0, OESTE - 0.6, -0.26, ASIENTO], // el minibar
+  [6, LIMO + 0.25, 0, OESTE, 0.02, ASIENTO],
+  [7.6, LIMO - 0.1, 0, OESTE, 0.04, ASIENTO],
+  [9.6, F + 6.4, 0, OESTE, 0.2, OJOS],       // de pie en la alfombra, mira el teatro
+  [11.4, F + 5, 0, OESTE - 0.55, 0.04, OJOS], // los fanáticos de un lado
+  [13.2, F + 3.4, 0, OESTE + 0.55, 0.04, OJOS], // y los del otro
+  [15.5, F + 0.9, 0, OESTE, 0.02, OJOS],       // las puertas abren
   [17.5, E + 8.3, 0, OESTE, 0.06, OJOS],
   [20, E + 6.3, -0.3, OESTE - 0.62, -0.02, OJOS], // voltea a la recepción
   [25, E + 5.8, -0.5, OESTE - 1.35, -0.05, OJOS],
@@ -64,8 +66,8 @@ export function crearLlegada({ escena, camara, plato }) {
   // sube 3.6 hasta el segundo, se hunde en el muro, y desde abajo llega al tercero
   const trayecto = (s) => {
     if (s < 34.4) return { x: E, y: 0, cierra: tope((34.4 - s) / 1.1), piso: 1 };
-    if (s < 38) return { x: E, y: 3.62 * suave(tope((s - 34.4) / 3.6)), cierra: 0, piso: s < 36.5 ? 1 : 2 };
-    if (s < 40) return { x: E, y: 3.62 + 3 * tope((s - 38) / 2) ** 2, cierra: 0, piso: 2 };
+    if (s < 38) return { x: E, y: P2 * suave(tope((s - 34.4) / 3.6)), cierra: 0, piso: s < 36.5 ? 1 : 2 };
+    if (s < 40) return { x: E, y: P2 + 3 * tope((s - 38) / 2) ** 2, cierra: 0, piso: 2 };
     return { x: CAJA3, y: -3 * (1 - tope((s - 40) / 2.4)) ** 2, cierra: tope((s - 42.7) / 1.1), piso: s < 41.2 ? 2 : 3 };
   };
   const pasos = [[7.4, () => S.puerta()], [15, () => S.puerta()], [22.6, () => S.cortinilla()], [33.2, () => S.reja()], [34.4, () => S.motor(8)], [42.8, () => S.reja()], [50, () => S.murmullo(0.5)], [53, () => S.puerta()]];
