@@ -9,6 +9,7 @@ import { crearPublico } from "./publico.js";
 import { halo, sombra, charco, reflector, polvo } from "./efectos.js";
 import { dibujarGato, gato2d } from "./gatos.js";
 import { decorar } from "./escenografia.js";
+import { crearPasillo } from "./pasillo.js";
 import { colgarObra } from "./parodias.js";
 
 const ORO = 0xc9a44c, VINO = 0x6c1e36, MADERA = 0x8a4a26, TINTA = 0x0d0812;
@@ -176,45 +177,7 @@ export function crearPlato(escena) {
   }
 
   /* ---------- pasillo ---------- */
-  {
-    const X = PASILLO, L = 18;
-    caja(pasillo, L, 0.2, 3.2, 0x2a1c30, X, -0.1, 0, 0);
-    const suelo = new THREE.Mesh(new THREE.PlaneGeometry(L, 3.2), toon(0xffffff, ajedrez("#3a2a46", "#1c1428", [28, 5]))); suelo.rotation.x = -Math.PI / 2; suelo.position.set(X, 0.005, 0); pasillo.add(suelo);
-    caja(pasillo, L, 0.02, 1, VINO, X, 0.015, 0, 0.006);
-    for (const k of [-1, 1]) {
-      caja(pasillo, L, 0.02, 0.04, ORO, X, 0.03, k * 0.52, 0);
-      const t = tapiz("#34284e", "abanicos", "#5c4478", 10, 5); t.repeat.set(6, 1.4);
-      const muro = new THREE.Mesh(new THREE.PlaneGeometry(L, 3.6), toon(0xffffff, t)); muro.position.set(X, 1.8, k * 1.62); muro.rotation.y = k > 0 ? Math.PI : 0; pasillo.add(muro);
-      caja(pasillo, L, 0.85, 0.05, 0x4a2038, X, 0.42, k * 1.59, 0.006);
-      caja(pasillo, L, 0.07, 0.07, ORO, X, 0.87, k * 1.58, 0.006);
-      for (let i = 0; i < 4; i++) {
-        const x = X - 7.4 + i * 4.2 + (k > 0 ? 1.4 : 0);
-        const n = i * 2 + (k < 0 ? 0 : 1);
-        if (n % 2) colgarObra(pasillo, n % 9, 0.62, x, 1.78, k * 1.55, k < 0 ? 0 : Math.PI, (i % 2 ? 1 : -1) * 0.025);
-        else colgar(pasillo, n, 0.72, x, 1.78, k * 1.56, k < 0 ? 0 : Math.PI, (i % 2 ? 1 : -1) * 0.025);
-        // puerta con su letrero
-        const nombre = ["MIAURCURY ★", "GATLISH ★", "BAD GATITO ★", "FRIDA & VAN ★", "VESTUARIO", "CABINA", "GUIONES", "SIESTAS"][i * 2 + (k < 0 ? 0 : 1)];
-        caja(pasillo, 0.95, 2.15, 0.07, [0x5a2a3a, 0x2e5a56][i % 2], x + 1.9, 1.07, k * 1.57);
-        bola(pasillo, 0.04, ORO, x + 2.24, 1.02, k * 1.5);
-        plano(pasillo, 0.8, 0.22, letrero(nombre, 520, 144, "#ffd890", "#1a1020", 60), x + 1.9, 1.72, k * 1.52, k < 0 ? 0 : Math.PI);
-        bola(pasillo, 0.06, ORO, x + 0.9, 2.5, k * 1.5).material = brillo(0xffd890);
-        halo(pasillo, x + 0.9, 2.5, k * 1.42, 0.7, 0xffb860, 0.5); halo(pasillo, x, 1.8, k * 1.45, 1.2, 0xffd8a0, 0.12);
-        charco(pasillo, x + 0.9, 0, 2, 1.8, 0xffb870, 0.035, 0.22);
-      }
-    }
-    for (let i = 0; i < 10; i++) caja(pasillo, 0.1, 0.12, 3.2, 0x1c1228, X - 8.5 + i * 1.9, 3.5, 0);
-    tubo(pasillo, 0.05, 0.05, L, 0x8a8494, X, 3.36, -1.2).rotation.z = Math.PI / 2;
-    // máquina de golosinas, perchero, cajas y gente del equipo
-    caja(pasillo, 0.9, 1.8, 0.4, 0x8a1e40, X - 2.6, 0.9, -1.38);
-    plano(pasillo, 0.62, 1.1, lienzo(160, 280, (c) => { c.fillStyle = "#12101c"; c.fillRect(0, 0, 160, 280); for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) { c.fillStyle = ["#e8c050", "#6ac8ff", "#ff7ab0", "#8af04a"][(x + y * 2) % 4]; c.fillRect(14 + x * 50, 20 + y * 52, 34, 36); } }), X - 2.68, 1.05, -1.17);
-    halo(pasillo, X - 2.68, 1.2, -1.1, 1.3, 0x8ac8ff, 0.25);
-    for (const [dx, y, w, z] of [[-5.4, 0.22, 0.44, 1.25], [-5.35, 0.62, 0.32, 1.25], [4.6, 0.25, 0.5, -1.25], [6.8, 0.22, 0.44, 1.25]]) { caja(pasillo, w, w * 0.85, 0.34, 0x24202c, X + dx, y, z); caja(pasillo, w + 0.02, 0.03, 0.36, 0x8a8494, X + dx, y, z, 0); }
-    for (const [i, dx, z] of [[17, -6.2, -1.1], [4, -0.6, 1.15], [10, 3.4, -1.15], [19, 6, 1.1]]) { actor(pasillo, i, 1.05, X + dx, 0, z); sombra(pasillo, X + dx, z, 0.6, 0.5, 0.04); }
-    for (const dx of [-7.6, 8]) { tubo(pasillo, 0.18, 0.13, 0.36, 0x8a4430, X + dx, 0.18, 1.2); for (let i = 0; i < 7; i++) bola(pasillo, 0.15, 0x2c543e, X + dx + Math.sin(i * 2.3) * 0.14, 0.48 + (i % 4) * 0.14, 1.2 + Math.cos(i) * 0.09, 0.014).scale.set(0.55, 1.5, 0.45); }
-    plano(pasillo, 1.5, 0.46, letrero("AL AIRE →", 520, 160, "#ff6a96", "#1a0c18", 80), X + 6.5, 2.85, -1.55);
-    halo(pasillo, X + 6.5, 2.85, -1.45, 1.8, 0xff5a96, 0.4);
-    const motas = polvo(pasillo, 110, { x: X, z: 0, w: 16, h: 3.2, d: 2.8 }); animables.push((dt, t) => motas(t));
-  }
+  const corredor = crearPasillo(pasillo, PASILLO, animables);
 
   /* ---------- plató ---------- */
   caja(plato, 30, 0.2, 24, 0x221830, 0, -0.1, 3, 0);
@@ -440,7 +403,7 @@ export function crearPlato(escena) {
     lugares,
     abrirArmario, ropaColgada,
     presentador,
-    lanzar, regalar,
+    lanzar, regalar, corredor,
     // solo se calculan las luces del lugar donde está: la mitad de trabajo por píxel
     iluminar(lugar) { for (const [k, ls] of Object.entries(porLugar)) for (const l of ls) l.visible = k === lugar; },
     // tiñe la sala; sin argumentos vuelve a la normalidad

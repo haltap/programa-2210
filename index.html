@@ -14,24 +14,18 @@
   <div id="ambiente" aria-hidden="true"></div>
 
   <div id="portada">
-    <div class="telon izq"></div><div class="telon der"></div>
-    <div class="marquesina">
-      <div class="focos" aria-hidden="true"></div>
-      <p class="ceja">Programa de medianoche</p>
-      <h1>22<i>.</i>10</h1>
-      <p class="lema">Emisión única</p>
-      <canvas class="anfitrion" aria-hidden="true"></canvas>
-    </div>
-    <div class="pase">
-      <span class="cordon" aria-hidden="true"></span>
-      <p class="sello">Pase de invitada</p>
-      <h2>Emilia</h2>
-      <dl><div><dt>Foro</dt><dd>Estudio 1</dd></div><div><dt>Llamado</dt><dd>22:10</dd></div><div><dt>Asiento</dt><dd>El sofá</dd></div></dl>
-      <button id="entrar" disabled>Pasar al camerino</button>
+    <canvas id="fachada" role="img" aria-label="La fachada del teatro del 22.10 a medianoche"></canvas>
+    <h1 class="oculto">22.10, programa de medianoche</h1>
+    <form id="libro" autocomplete="off">
+      <span class="cinta-libro" aria-hidden="true"></span>
+      <p class="sello">Libro de invitados</p>
+      <label for="firma">Firme para pasar</label>
+      <input id="firma" name="firma" maxlength="24" placeholder="su nombre…" spellcheck="false">
+      <p id="respuesta-firma" role="status">La función empieza a las 22:10.</p>
+      <button id="entrar" disabled>Firmar y pasar</button>
       <button id="ver-elenco" type="button" class="claro">Conozca al elenco</button>
       <p id="carga" role="status">Encendiendo los reflectores…</p>
-    </div>
-    <canvas class="gato-a" aria-hidden="true"></canvas><canvas class="gato-b" aria-hidden="true"></canvas>
+    </form>
     <p class="pie">Si ve algo distinto a lo que le contaron, recargue la página: puede ser una versión anterior.</p>
   </div>
 
@@ -105,7 +99,6 @@
     <div class="hoja" data-es="director" hidden><div id="blooper"></div></div>
     <div class="hoja" data-es="respuestas" hidden><dl></dl><div class="fila paginas"><button id="antes"></button><small id="pagina"></small><button id="despues"></button></div><p><small>Versión de prueba: todavía no se envía nada.</small></p></div>
   </section>
-  <button id="mini" type="button" hidden aria-label="Abrir el plano"></button>
 
   <div id="girar" role="alert"><div class="telefono"></div><b>Gire su teléfono</b><span>El 22.10 se transmite en horizontal.</span></div>
   <script type="module" src="src/programa.js"></script>

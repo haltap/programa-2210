@@ -69,10 +69,17 @@ export function choques(cfg) {
 
 /* ---------- poses: dónde van manos, codos, pies y cuánto se mueve el cuerpo ---------- */
 const s = Math.sin, abs = Math.abs;
-export function posar(nombre, t = 0, { sentada = false, camina = false, seria = false, lateral = 0 } = {}) {
+export function posar(nombre, t = 0, { sentada = false, camina = false, seria = false, lateral = 0, postura = "quieta" } = {}) {
   const p = { manos: [[170, 462], [342, 462]], codos: [[166, 372], [346, 372]], pies: [[226, 722], [286, 722]], dy: 0, lado: 0, cabeza: s(t * 0.7) * 0.025, v: false };
   p.dy = s(t * 2) * 2;
-  if (sentada) Object.assign(p, { manos: [[228, 452], [284, 452]], codos: [[164, 362], [348, 362]], pies: [[212, 722], [300, 722]] });
+  if (sentada) {
+    // manos en el regazo, y según la postura: la pierna cruzada, los pies columpiando o una mano arriba
+    Object.assign(p, { manos: [[226, 470], [286, 470]], codos: [[166, 380], [346, 380]], postura, vaiven: s(t * 4.5) });
+    if (postura === "cruzada") p.manos = [[214, 466], [250, 476]];
+    if (postura === "barbilla") { p.manos = [[214, 466], [282, 222]]; p.codos = [[168, 380], [330, 350]]; p.cabeza = 0.12; }
+    if (postura === "cabello") { p.manos = [[348, 168 + s(t * 4.5) * 12], [286, 470]]; p.manos.reverse(); p.codos = [[166, 380], [396, 272]]; p.cabeza = -0.08; }
+    if (postura === "columpia") { p.manos = [[170, 462], [342, 462]]; p.cabeza = s(t * 2.2) * 0.06; }
+  }
   if (camina) {
     const k = s(t * (seria ? 5 : 8));
     p.pies = [[228, 722 - Math.max(0, k) * 30], [284, 722 - Math.max(0, -k) * 30]];
@@ -178,22 +185,53 @@ export function dibujarElla(c, cfg, pose = posar("quieta"), { espalda = false, c
       linea([[x + k * 5 - 4, y + 13], [x + k * 5, y + 16], [x + k * 5 + 4, y + 13]], 2, TINTA, 0.5);
     }
   };
-  if (conPiernas) [-1, 1].forEach((k, i) => {
-    const a = cadera(k), f = pie(i);
-    // sentada: las rodillas vienen hacia adelante, así que el muslo se ve corto
-    const rod = sentada ? [X + k * 50 + pose.lado, 590] : [(a[0] + f[0]) / 2 + k * 2, (a[1] + f[1]) / 2 + (722 - f[1]) * 0.16];
+  const piernas = () => conPiernas && [-1, 1].forEach((k, i) => {
+    const a = cadera(k), f = [...pie(i)];
+    // de pie: cadera, rodilla y tobillo
+    const rod = [(a[0] + f[0]) / 2 + k * 2, (a[1] + f[1]) / 2 + (722 - f[1]) * 0.16];
     const dos = (w0, w1, w2, col) => forma([[a[0] - w0, a[1]], [rod[0] - w1, rod[1]], [f[0] - w2, f[1] - 2], [f[0] + w2, f[1] - 2], [rod[0] + w1, rod[1]], [a[0] + w0, a[1]]], col, { sombra: 0.8, grosor: 4 });
     const largoExtra = zapato === "bota" || zapato === "tacon" ? -14 : 0;
     if (corte === "ancho") { f[1] += largoExtra; dos(26, 31, 40, colorP); f[1] -= largoExtra; }
     else if (corte === "recto") dos(25, 19, 15, colorP);
     else if (corte === "suelto") dos(26, 24, 21, colorP);
     else dos(23, 16, 11, colorP);
-    if (sentada) linea([[rod[0] - 15, rod[1] - 4], [rod[0], rod[1] + 5], [rod[0] + 15, rod[1] - 4]], 3, TINTA, 1.5, 0.7);
     if (corte === "recto") costura([[a[0] + k * 14, a[1] + 10], [rod[0] + k * 11, rod[1]], [f[0] + k * 7, f[1] - 30]], "#8aa6d0", 16, 2);
     if (corte !== "ancho") calzado(f[0], f[1], k);
     else if (zapato !== "bota" && zapato !== "botin") calzado(f[0], f[1] + 1, k);
     else calzado(f[0], f[1] + 3, k);
   });
+
+  /* sentada: el muslo viene hacia el frente (o hacia un lado), la rodilla sobresale y la espinilla cae */
+  const regazo = () => {
+    if (!conPiernas) return;
+    const telaMuslo = o.falda === "larga" ? tela : o.falda === "cuadros" ? "#8c2234" : o.falda === "olanes" ? "#37323f" : colorP;
+    const telaPierna = o.falda === "larga" ? tela : colorP;
+    const tramo = (a, b, wa, wb, col) => {
+      const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / d, ny = (b[0] - a[0]) / d;
+      forma([[a[0] + nx * wa, a[1] + ny * wa], [b[0] + nx * wb, b[1] + ny * wb], [b[0] - nx * wb, b[1] - ny * wb], [a[0] - nx * wa, a[1] - ny * wa]], col, { sombra: 0.7, grosor: 4 });
+    };
+    const perfil = pose.perfil || 0, post = pose.postura, v = pose.vaiven || 0;
+    const lados = perfil ? [-perfil, perfil] : [-1, 1];
+    lados.forEach((k) => {
+      let a = [X + k * 30 + pose.lado, 556], r = [X + k * 66 + pose.lado, 590], f = [X + k * 62, 722], giro = k;
+      if (perfil) { const fondo = k === perfil ? 10 : -12; a = [X + pose.lado - perfil * 10, 552 + fondo * 0.4]; r = [X + perfil * 104 + fondo, 566 + fondo]; f = [X + perfil * 100 + fondo * 1.6, 718 + fondo * 0.4]; giro = perfil; }
+      const cruza = post === "cruzada" || post === "barbilla";
+      if (cruza && k === lados[1]) {
+        if (perfil) { r = [X + perfil * 92, 532]; f = [X + perfil * 162 + v * 8, 640 + v * 14]; }
+        else { r = [X - 30, 586]; f = [X - 82 - v * 10, 668 + v * 10]; giro = -1; }
+      }
+      if (post === "columpia") { f = [f[0] + v * k * 12, f[1] - 14 - Math.max(0, v * k) * 30]; }
+      // filo de luz para que las piernas se lean aunque la ropa sea oscura
+      const luz = (p1, p2, w) => linea([[p1[0] - w, p1[1]], [p2[0] - w * 0.7, p2[1]]], 3.5, "#b8aecf", 1, 0.55);
+      tramo(r, f, 21, 13, telaPierna); luz(r, f, 13);
+      tramo(a, r, 30, 25, telaMuslo);
+      forma(ovalo(r[0], r[1], 25, 22), telaMuslo, { sombra: 0.35, grosor: 4 });
+      linea([[r[0] - 16, r[1] - 7], [r[0] - 6, r[1] - 15], [r[0] + 8, r[1] - 14]], 3.5, "#cfc6e6", 1, 0.45); luz(a, r, 16);
+      linea([[r[0] - 15, r[1] + 8], [r[0], r[1] + 15], [r[0] + 15, r[1] + 8]], 3, TINTA, 1, 0.65);
+      calzado(f[0], f[1], giro);
+    });
+  };
+  if (!sentada) piernas();
 
   /* torso */
   mover(() => {
@@ -203,7 +241,7 @@ export function dibujarElla(c, cfg, pose = posar("quieta"), { espalda = false, c
     // cadera
     forma([[200, 416], [312, 416], [318, 456], [256, 474], [194, 456]], o.falda === "larga" ? tela : colorP, { sombra: 0.6, grosor: 3 });
     if (o.torso === "abrigo") {
-      forma([[222, 246], [182, 266], [196, 320], [206, 384], [188, 482], [256, 492], [324, 482], [306, 384], [316, 320], [330, 266], [290, 246]], tela);
+      forma([[222, 246], [182, 266], [196, 320], [206, 384], [188, sentada ? 440 : 482], [256, sentada ? 450 : 492], [324, sentada ? 440 : 482], [306, 384], [316, 320], [330, 266], [290, 246]], tela);
       forma([[234, 248], [278, 248], [262, 352], [250, 352]], "#8a8494", { sombra: 0.4, grosor: 2.5 });
       solapas("#433e50"); botones("#a8a2b4", [10], [390, 424]);
       for (const k of [-1, 1]) linea([[X + k * 30, 420], [X + k * 56, 412]], 4, TINTA, 1);
@@ -281,6 +319,8 @@ export function dibujarElla(c, cfg, pose = posar("quieta"), { espalda = false, c
       forma([[128, 412], [188, 412], [196, 470], [120, 470]], "#7a4630"); forma([[128, 412], [188, 412], [184, 434], [132, 434]], "#5a3624", { sombra: 0.3, grosor: 3 }); punto(158, 434, 5, ORO);
     }
   });
+
+  if (sentada) regazo();
 
   /* brazos */
   if (!soloRopa || true) mover(() => {
@@ -376,7 +416,7 @@ export function crearElla(escena, cfg = INICIAL) {
   const raiz = new THREE.Group(); raiz.add(malla); escena.add(raiz);
   let t = 0, reloj = 1, parpadeo = 2, vez = 0, giroCara = 0, cambia = 1.5;
   const ella = {
-    raiz, malla, cfg: { ...cfg }, interes: null, rumbo: 0, gesto: null, tGesto: 0, sentada: false, camina: false, seria: false,
+    raiz, malla, cfg: { ...cfg }, postura: "quieta", quieta: 4, interes: null, rumbo: 0, gesto: null, tGesto: 0, sentada: false, camina: false, seria: false,
     vestir(cambio) { Object.assign(ella.cfg, cambio); reloj = 1; },
     hacer(gesto, dura = 2.2) { ella.gesto = gesto; ella.tGesto = 0; ella.dura = dura; reloj = 1; },
     animar(dt, camara) {
@@ -397,18 +437,27 @@ export function crearElla(escena, cfg = INICIAL) {
         ella.interes = !ella.sentada ? null : r < 0.5 ? 1 : r < 0.75 ? 0 : -1;
       }
       giroCara = ella.interes ?? 0;
+      if (!ella.sentada) { ella.postura = "quieta"; ella.quieta = 3; }
+      else if ((ella.quieta -= dt) < 0) { // cambia de postura: nunca repite la que trae
+        const otras = ["quieta", "cruzada", "columpia", "barbilla", "cabello"].filter((p) => p !== ella.postura);
+        ella.postura = otras[Math.floor(Math.random() * otras.length)];
+        ella.quieta = ella.postura === "cabello" ? 2.4 : 4 + Math.random() * 3;
+      }
+      const mueve = ella.sentada && ella.postura !== "quieta";
       if ((reloj += dt) < 1 / (ella.camina || ella.gesto ? 16 : 10)) return;
       reloj = 0; vez++;
       const nombre = ella.gesto ?? (ella.seria ? "seria" : "quieta");
-      const periodo = PERIODO[nombre] ?? (ella.camina ? (ella.seria ? 1.257 : 0.785) : 0);
+      const periodo = PERIODO[nombre] ?? (ella.camina ? (ella.seria ? 1.257 : 0.785) : mueve ? 1.396 : 0);
       const paso = periodo ? Math.round(((ella.gesto ? ella.tGesto : t) / periodo) * 8) % 8 : 0;
       const dibujo = periodo ? paso % 3 : vez % 3;
       const angulo = Math.atan2(Math.sin(mira - ella.rumbo), Math.cos(mira - ella.rumbo));
       const espalda = !ella.sentada && Math.abs(angulo) > 2, cerrados = !periodo && parpadeo < 0.14;
       const lateral = ella.camina && Math.abs(Math.sin(angulo)) > 0.55 ? -Math.sign(Math.sin(angulo)) : 0;
-      const clave = [...Object.values(ella.cfg), nombre, paso, dibujo, ella.sentada, ella.camina, ella.seria, espalda, cerrados, lateral, giroCara].join("|");
+      const perfil = ella.sentada && Math.abs(Math.sin(angulo)) > 0.6 ? -Math.sign(Math.sin(angulo)) : 0;
+      const clave = [...Object.values(ella.cfg), nombre, paso, dibujo, ella.sentada, ella.camina, ella.seria, espalda, cerrados, lateral, giroCara, perfil, ella.postura].join("|");
       const mapa = cuadros(clave, (c) => {
-        const pose = posar(nombre, (paso * periodo) / 8, { sentada: ella.sentada, camina: ella.camina, seria: ella.seria, lateral });
+        const pose = posar(nombre, (paso * periodo) / 8, { sentada: ella.sentada, camina: ella.camina, seria: ella.seria, lateral, postura: ella.postura });
+        pose.perfil = perfil;
         pose.sentada = ella.sentada; pose.mira ??= giroCara;
         dibujarElla(c, ella.cfg, pose, { espalda, cerrados, cuadro: dibujo });
       });

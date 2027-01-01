@@ -44,34 +44,20 @@ ${T(226, 112, "F. Miaurcury")}${T(402, 78, "Billie Gatlish")}${T(226, 426, "Bad 
 ${T(690, 30, "Estudio principal", "t")}${T(686, 222, "piso de reloj · 22:10", "c")}${T(772, 108, "Los Bigotes", "c")}${T(796, 272, "Café y migajas", "c")}${T(575, 50, "Cabina", "c")}${T(700, 106, "Don Bigotes", "c")}${T(666, 192, "sofá", "c")}${T(602, 114, "piano", "c")}
 ${T(558, 296, "balcón", "c")}${T(822, 296, "balcón", "c")}${T(690, 446, "cinco gradas", "c")}${T(566, 200, "entrada", "c")}
 ${cota(30, 340, 160, 340, "9 m")}${cota(146, 28, 306, 28, "12 m")}${cota(180, 206, 304, 206, "18 m")}${cota(540, 484, 840, 484, "23 m")}
-<path d="M95 245H524Q540 245 540 225L540 196H640" class="ruta"/><path d="M226 245V180M402 245V180M226 245V312M402 245V312" class="ruta"/>
-<polyline class="huella" points=""/>
 <g class="marca"><circle class="onda" r="7"/><circle class="yo" r="7"/></g>
 ${T(66, 62, "22.10", "t")}${T(66, 80, "planta baja", "c")}
 </svg>`;
 }
 
-export function crearMapa(mini, grande) {
-  mini.innerHTML = lamina(); grande.innerHTML = lamina();
-  const planos = [mini, grande].map((c) => ({ marca: c.querySelector(".marca"), huella: c.querySelector(".huella"), raiz: c }));
-  let tramos = [[]], antes = null;
+// solo un punto que dice dónde está, y las salas que ya visitó
+export function crearMapa(destino) {
+  destino.innerHTML = lamina();
+  const marca = destino.querySelector(".marca");
   return {
     seguir(lugar, x, z) {
-      const p = enPapel(lugar, x, z).map(Math.round);
-      if (antes && antes.lugar === lugar && antes.x === p[0] && antes.y === p[1]) return;
-      const puntos = tramos.at(-1);
-      // al cruzar una puerta el rastro se une por el pasillo, sin atravesar muros
-      if (antes && antes.lugar !== lugar) {
-        const ala = ALAS_X[lugar] ? lugar : ALAS_X[antes.lugar] ? antes.lugar : null;
-        if (ala) { const [sx, , w] = SALAS[ala], cx = sx + w / 2 - 14; if (lugar === ala) puntos.push([cx, 245], p); else puntos.push([cx, 245]); }
-        else if (lugar === "plato") puntos.push([524, 245], [540, 225], [540, 196]);
-        planos.forEach(({ raiz }) => raiz.querySelector(`[data-sala="${lugar}"]`)?.classList.add("visto"));
-      }
-      puntos.push(p);
-      if (puntos.length > 500) puntos.splice(0, 50);
-      antes = { lugar, x: p[0], y: p[1] };
-      const txt = puntos.map((q) => q.join(",")).join(" ");
-      for (const { marca, huella } of planos) { marca.setAttribute("transform", `translate(${p[0]} ${p[1]})`); huella.setAttribute("points", txt); }
+      const [px, py] = enPapel(lugar, x, z).map(Math.round);
+      marca.setAttribute("transform", `translate(${px} ${py})`);
+      destino.querySelector(`[data-sala="${lugar}"]`)?.classList.add("visto");
     },
   };
 }

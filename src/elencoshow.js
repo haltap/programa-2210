@@ -8,10 +8,13 @@ import { icono } from "./iconos.js";
 const PALETAS = [["#d8a22c", "#16131f", "#b8361f"], ["#1f6f6a", "#efe6cc", "#d8a22c"], ["#b8361f", "#efe6cc", "#16131f"], ["#1d2250", "#e9dfc4", "#c9677a"], ["#e9dfc4", "#16131f", "#1f6f6a"]];
 const lienzo = (w, h, f) => { const l = document.createElement("canvas"); l.width = w; l.height = h; f(l.getContext("2d")); return l; };
 const copia = (origen) => lienzo(origen.width, origen.height, (c) => c.drawImage(origen, 0, 0));
+// cada quien posa a su manera y sale a su manera
+const POSES = ["saluda", "jarra", "arriba", "cruzado", "senala", "barbilla", "risa", "quieto", "palma2"];
+const SALIDAS = ["camina", "salta", "desliza", "asoma", "gira", "marcha"];
 const FICHAS = [
   { nombre: "Don Bigotes", oficio: "el anfitrión", dato: "Su reloj se detuvo a las 22:10", arte: () => lienzo(512, 640, (c) => dibujarPresentador(c, "senala", 0.3)) },
   { nombre: "Emilia", oficio: "la invitada", dato: "Esta noche el programa es suyo", arte: (cfg) => lienzo(AN, AL, (c) => dibujarElla(c, cfg, posar("paz"))) },
-  ...ELENCO.map((g, i) => ({ nombre: g.nombre, oficio: g.oficio, dato: g.lema ?? "", arte: () => lienzo(384, 512, (c) => dibujarMiembro(c, i, i % 3 === 0 ? "arriba" : "quieto")) })),
+  ...ELENCO.map((g, i) => ({ nombre: g.nombre, oficio: g.oficio, dato: "", arte: () => lienzo(384, 512, (c) => dibujarMiembro(c, i, POSES[(i * 4 + 1) % POSES.length])) })),
 ];
 const artes = new Map();
 
@@ -35,9 +38,15 @@ export function crearElencoShow(caja, cfg) {
     el("div", "op-banda b1", s); el("div", "op-banda b2", s); el("div", "op-trama", s);
     const num = el("b", "op-num", s, String(i + 1).padStart(2, "0"));
     num.setAttribute("aria-hidden", "true");
-    const figura = el("div", "op-figura", s);
-    const dibujo = arte(i), sombra = copia(dibujo); sombra.className = "op-sombra";
-    figura.append(sombra, copia(dibujo));
+    // el camerino del que sale: la puerta se abre, se enciende la luz y aparece
+    const cuarto = el("div", "op-camerino", s);
+    const hueco = el("div", "op-hueco", cuarto); el("i", "op-luz", hueco);
+    el("div", "op-hoja", hueco).append(el("span", "", null, "★"), el("small", "", null, f.nombre));
+    el("div", "op-marquesina", cuarto, "camerino " + (i + 1));
+    const figura = el("div", "op-figura sale-" + SALIDAS[i % SALIDAS.length], s);
+    figura.style.setProperty("--giro", ((i * 5) % 9 - 4) + "deg");
+    const dibujo = arte(i);
+    figura.append(copia(dibujo));
     const texto = el("div", "op-texto", s);
     el("small", "", texto, `expediente ${i + 1} de ${FICHAS.length}`);
     el("h2", "", texto, f.nombre);
@@ -45,17 +54,24 @@ export function crearElencoShow(caja, cfg) {
     if (f.dato) el("em", "", texto, f.dato);
     el("div", "op-cinta", s, `22.10 · ${f.nombre} · `.repeat(8));
     mandos(boton("rejilla", "Ver a todos", foto));
-    if (!sola) reloj = setTimeout(() => (i + 1 < FICHAS.length ? ficha(i + 1) : foto()), 1500);
+    if (!sola) reloj = setTimeout(() => (i + 1 < FICHAS.length ? ficha(i + 1) : foto()), 2300);
   }
   function foto() {
     parar(); caja.replaceChildren();
     const s = el("div", "op-foto", caja);
     el("h2", "", s, "El elenco del 22.10");
-    const r = el("div", "op-rejilla", s);
-    FICHAS.forEach((f, i) => {
-      const b = el("button", "op-cromo", r); b.type = "button";
-      b.style.setProperty("--fondo", PALETAS[i % PALETAS.length][0]); b.style.animationDelay = i * 35 + "ms";
-      b.append(copia(arte(i))); el("span", "", b, f.nombre); b.onclick = () => ficha(i, true);
+    // foto de familia: cada quien donde quiso ponerse, no en fila de credenciales
+    const r = el("div", "op-familia", s);
+    for (let k = 0; k < 6; k++) el("i", "op-puertita", r).style.left = 4 + k * 17 + "%";
+    const sitios = []; // tres hileras desiguales, de atrás hacia adelante
+    [[8, 40, 30], [7, 22, 35], [7, 2, 40]].forEach(([n, suelo, alto], fila) => { for (let k = 0; k < n; k++) sitios.push({ x: (k + 0.5) * (100 / n) + ((k * 7 + fila * 3) % 5 - 2), y: suelo + ((k * 5 + fila) % 4) * 1.6, alto: alto + ((k * 3 + fila) % 4) - 1, z: fila + 1 }); });
+    // Don Bigotes y Emilia van al frente y al centro
+    const orden = FICHAS.map((_, i) => i).slice(2); orden.splice(18, 0, 0, 1);
+    orden.forEach((i, k) => {
+      const q = sitios[k], b = el("button", "op-persona", r); b.type = "button"; b.setAttribute("aria-label", FICHAS[i].nombre);
+      b.style.cssText = `left:${q.x}%;bottom:${q.y}%;height:${q.alto * (i < 2 ? 1.25 : 1)}%;z-index:${q.z * 2};animation-delay:${k * 45}ms;--giro:${(k * 7) % 11 - 5}deg`;
+      const dibujo = copia(arte(i)); if ((k * 5) % 7 < 3 && i > 1) dibujo.style.scale = "-1 1";
+      b.append(dibujo); el("span", "", b, FICHAS[i].nombre); b.onclick = () => ficha(i, true);
     });
     mandos(boton("repetir", "Ver la presentación otra vez", abrir));
   }
@@ -66,7 +82,7 @@ export function crearElencoShow(caja, cfg) {
     const t = el("h2", "", s, "22.10"); t.style.animationDelay = "1.35s";
     el("p", "", s, "el elenco de esta noche").style.animationDelay = "1.55s";
     mandos(boton("saltar", "Saltar a la foto", foto));
-    S.musica("jazz", FICHAS.length * 1.5 + 2.6);
+    S.musica("jazz", FICHAS.length * 2.3 + 2.6);
     reloj = setTimeout(() => ficha(0), 2600);
   }
   return { abrir, cerrar, foto, ficha };

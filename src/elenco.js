@@ -64,6 +64,12 @@ export function dibujarMiembro(c, i, pose = "quieto", cuadro = 0) {
   };
   if (pose === "palma1" || pose === "palma2") for (const k of [-1, 1]) brazo(192 + k * 52, 300, 192 + k * (pose === "palma1" ? 50 : 16), 332);
   if (pose === "arriba") for (const k of [-1, 1]) brazo(192 + k * 52, 300, 192 + k * 152, 190);
+  // poses de ficha, para que nadie salga igual
+  if (pose === "saluda") { brazo(140, 300, 96, 352); brazo(244, 300, 338, 150); }
+  if (pose === "jarra") for (const k of [-1, 1]) { const d = `M${192 + k * 52} 300L${192 + k * 134} 348L${192 + k * 66} 392`; f(c, d, null, 26); f(c, d, null, 16, pelo); o(c, 192 + k * 66, 390, 22, pelo, 6); }
+  if (pose === "cruzado") for (const k of [1, -1]) { const d = `M${192 + k * 60} 300Q${192 + k * 40} 380 ${192 - k * 56} 334`; f(c, d, null, 28); f(c, d, null, 18, pelo); o(c, 192 - k * 56, 334, 21, pelo, 6); }
+  if (pose === "senala") { brazo(140, 300, 150, 356); brazo(244, 300, 350, 292); }
+  if (pose === "barbilla") { brazo(140, 300, 206, 356); brazo(244, 300, 212, 254); }
 }
 
 const hechos = new Map();

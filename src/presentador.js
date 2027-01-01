@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { lapiz } from "./gatos.js";
 import { guardaCuadros } from "./cuadros.js";
 
-const T = "#0d0812", PELO = "#262230", BLANCO = "#e8e2d4", AZUL = "#27356a", SOLAPA = "#17204a", ORO = "#e0bc5c";
+const T = "#0d0812", PELO = "#262230", BLANCO = "#e8e2d4", AZUL = "#222a58", SOLAPA = "#17204a", ORO = "#e0bc5c";
 
 // cada cara: cejas [izq, der] (altura, inclinación), párpado, pupilas, ojos y boca
 const CARAS = {
@@ -25,96 +25,122 @@ export function dibujarPresentador(c, pose = "quieto", t = 0, cuadro = 0, parpad
   const habla = pose === "habla" || cara.boca === "abierta";
   const boca = pose === "habla" ? Math.abs(Math.sin(t * 13)) : pose === "rie" ? 1 : 0.8;
 
-  /* hombros y esmoquin */
-  forma([[186, 330], [120, 358], [86, 452], [70, 640], [442, 640], [426, 452], [392, 358], [326, 330]], AZUL);
-  forma([[206, 328], [306, 328], [292, 480], [256, 560], [220, 480]], BLANCO, { sombra: 0.35 });
-  for (const y of [404, 442, 480]) { punto(256, y, 7, T); punto(256, y, 4.5, ORO); }
-  const solapa = [[196, 332], [158, 362], [184, 412], [164, 428], [244, 570], [228, 452], [212, 372]];
-  forma(solapa, SOLAPA, { sombra: 0.5 }); forma(M(solapa), SOLAPA, { sombra: 0.5 });
-  linea([[164, 428], [244, 570]], 3, "#6a80d0", 1, 0.8); linea([[348, 428], [268, 570]], 3, "#6a80d0", 1, 0.8);
-  // pañuelo y reloj de cadena
-  forma([[356, 452], [372, 426], [386, 448], [400, 430], [404, 456]], "#c8304c", { sombra: 0.2, grosor: 3 });
-  linea([[268, 520], [316, 556], [362, 540]], 4, ORO, 1);
-  forma(ovalo(374, 538, 27, 27), ORO, { sombra: 0.5 }); forma(ovalo(374, 538, 19, 19), "#f4eedc", { sombra: 0, grosor: 2.5 });
-  linea([[374, 538], [362, 531]], 4, T, 0.4); linea([[374, 538], [386, 525]], 3, T, 0.4);
+  /* cuello de capa, alto y en punta, detrás de todo */
+  const aleta = [[214, 352], [120, 300], [62, 150], [118, 214], [150, 196], [176, 268], [236, 300]];
+  for (const p of [aleta, M(aleta)]) { forma(p, "#120c1c", { sombra: 0.4 }); }
+  const forro = [[212, 342], [138, 292], [96, 206], [132, 238], [152, 228], [178, 286], [228, 310]];
+  for (const p of [forro, M(forro)]) forma(p, "#5c1830", { sombra: 0.7, grosor: 2.5 });
 
-  /* moño de gala */
-  for (const k of [-1, 1]) forma([[256, 338], [256 + k * 62, 306], [256 + k * 66, 372]], "#a8243c", { sombra: 0.6 });
-  forma(ovalo(256, 340, 16, 19), "#c83450", { sombra: 0.3 });
+  /* hombros caídos y frac gastado */
+  forma([[190, 330], [128, 352], [84, 430], [52, 640], [460, 640], [428, 430], [384, 352], [322, 330]], "#1b1c3e");
+  forma([[214, 328], [298, 328], [284, 476], [256, 556], [228, 476]], "#d8d0c0", { sombra: 0.5 });
+  for (const y of [404, 442, 480]) { punto(256, y, 8, T); punto(256, y, 5, "#8a1c34"); for (const k of [-1, 1]) linea([[256 + k * 3, y - 2], [256 - k * 3, y + 2]], 1.5, T, 0.4); }
+  const solapa = [[204, 332], [166, 364], [194, 410], [172, 428], [246, 590], [232, 452], [218, 372]];
+  forma(solapa, "#0f1030", { sombra: 0.5 }); forma(M(solapa), "#0f1030", { sombra: 0.5 });
+  linea([[172, 428], [246, 590]], 2.5, "#7a1c3a", 1); linea([[340, 428], [266, 590]], 2.5, "#7a1c3a", 1);
+  // remiendo cosido y reloj detenido a las 22:10
+  forma([[112, 500], [160, 492], [166, 542], [116, 548]], "#3a2450", { sombra: 0.5, grosor: 2.5 });
+  for (let i = 0; i < 6; i++) { linea([[116 + i * 9, 491], [114 + i * 9, 501]], 2, "#d8c8a0", 0.5); linea([[118 + i * 9, 543], [120 + i * 9, 553]], 2, "#d8c8a0", 0.5); }
+  linea([[266, 520], [318, 570], [366, 540]], 4, ORO, 1);
+  forma(ovalo(378, 536, 30, 30), ORO, { sombra: 0.5 }); forma(ovalo(378, 536, 22, 22), "#f4eedc", { sombra: 0, grosor: 2.5 });
+  linea([[378, 536], [365, 529]], 4, T, 0.3); linea([[378, 536], [391, 522]], 3, T, 0.3); linea([[366, 520], [374, 534], [370, 552]], 1.5, T, 1.5);
 
-  /* cabeza */
+  /* moño de cinta negra con una gema */
+  for (const k of [-1, 1]) { forma([[256, 340], [256 + k * 70, 310], [256 + k * 56, 340], [256 + k * 74, 372]], "#17101e", { sombra: 0.3 }); linea([[256 + k * 8, 348], [256 + k * 34, 430], [256 + k * 26, 458]], 9, "#17101e", 1.5); }
+  forma(ovalo(256, 340, 15, 18), "#b8243c", { sombra: 0.2 }); punto(251, 334, 4, "#ffd0d8");
+
+  /* cabeza: flaca, de mejillas afiladas */
   c.save();
-  const ladea = pose === "sorpresa" ? 0 : pose === "rie" ? Math.sin(t * 9) * 0.07 : Math.sin(t * 1.3) * 0.035;
+  const ladea = pose === "sorpresa" ? 0 : pose === "rie" ? Math.sin(t * 9) * 0.08 : Math.sin(t * 0.8) * 0.06 + 0.03;
   c.translate(256 + mira * 14, 320); c.rotate(ladea + mira * 0.05); c.translate(-256, -320);
   for (const k of [-1, 1]) {
-    const oreja = [[256 + k * 118, 172], [256 + k * 134, 40], [256 + k * 44, 96]];
-    forma(oreja, PELO); relleno([[256 + k * 106, 146], [256 + k * 118, 72], [256 + k * 62, 104]], "#8a4a5c", 2, 0.9);
+    const oreja = [[256 + k * 96, 170], [256 + k * 182, 48], [256 + k * 166, 92], [256 + k * 186, 104], [256 + k * 128, 196]];
+    forma(oreja, PELO); relleno([[256 + k * 114, 168], [256 + k * 158, 88], [256 + k * 128, 180]], "#7a3a54", 2, 0.9);
   }
-  forma([[256, 88], [336, 100], [384, 160], [396, 226], [438, 262], [392, 266], [408, 296], [350, 296], [300, 322], [256, 326], [212, 322], [162, 296], [104, 296], [120, 266], [74, 262], [116, 226], [128, 160], [176, 100]], PELO);
+  forma([[256, 104], [326, 116], [368, 164], [374, 222], [432, 252], [378, 262], [418, 300], [350, 292], [312, 326], [256, 346], [200, 326], [162, 292], [94, 300], [134, 262], [80, 252], [138, 222], [144, 164], [186, 116]], PELO);
   c.save(); c.translate(mira * 15, 0); // la cara gira sobre la cabeza
-  // máscara blanca
-  forma([[256, 168], [276, 214], [324, 240], [330, 284], [296, 312], [256, 320], [216, 312], [182, 284], [188, 240], [236, 214]], BLANCO, { sombra: 0.35, grosor: 2.5 });
-  // copete con mechón
-  forma([[150, 142], [162, 78], [216, 40], [300, 26], [364, 54], [384, 100], [346, 82], [356, 116], [310, 90], [256, 100], [202, 112]], "#17131e");
-  forma([[230, 84], [262, 40], [326, 34], [300, 56], [334, 62], [280, 78]], BLANCO, { sombra: 0.2, grosor: 2.5 });
-  for (let i = 0; i < 4; i++) linea([[180 + i * 36, 96 - i * 6], [214 + i * 34, 58 - i * 3], [262 + i * 30, 46 + i * 5]], 2.5, "#6a648a", 1.5, 0.8);
+  // máscara color hueso, larga
+  forma([[256, 150], [282, 190], [334, 196], [344, 246], [318, 300], [282, 326], [256, 338], [230, 326], [194, 300], [168, 246], [178, 196], [230, 190]], BLANCO, { sombra: 0.55, grosor: 2.5 });
+  linea([[324, 232], [338, 270], [320, 298]], 2.5, "#6a4a5a", 1);
+  for (let i = 0; i < 4; i++) linea([[322 + i * 4, 238 + i * 16], [342 + i * 2, 234 + i * 16]], 2, "#6a4a5a", 0.6);
 
-  /* ojos */
+  /* ojos hundidos que brillan */
   const abre = cara.abre ?? 1, [mx, my] = cara.mirada ?? [mira * 7, 0];
   for (const k of [-1, 1]) {
-    const x = 256 + k * 60, y = 190, r = 34 * abre;
-    const ceja = cara.cejas?.[k < 0 ? 0 : 1] ?? [0, 0];
-    linea([[x - 34, y - r - 8 + ceja[0] + ceja[1]], [x, y - r - 17 + ceja[0]], [x + 34, y - r - 8 + ceja[0] - ceja[1]]], 9, "#17131e", 1.5);
+    const x = 256 + k * 56, y = 208, r = 33 * abre;
+    relleno(ovalo(x, y + 2, 47, 43), "#241430", 3, 0.92);
+    const g = c.createRadialGradient(x, y, 4, x, y, 58); g.addColorStop(0, "#ffb02a55"); g.addColorStop(1, "#ffb02a00"); c.fillStyle = g; c.fillRect(x - 58, y - 58, 116, 116);
+    const ceja = cara.cejas?.[k < 0 ? 0 : 1] ?? [2, -k * 5];
+    linea([[x - 36, y - r - 8 + ceja[0] + ceja[1]], [x, y - r - 16 + ceja[0]], [x + 36, y - r - 8 + ceja[0] - ceja[1]]], 10, "#100c16", 1.5);
     const cerrado = cara.ojos === "arco" || parpadeo || (cara.guino && k > 0);
     if (cerrado) {
-      const sube = cara.ojos === "arco" || cara.guino ? -16 : 10;
-      linea([[x - 28, y + 4], [x, y + sube], [x + 28, y + 4]], 8, T, 1); linea([[x - 28, y + 4], [x, y + sube], [x + 28, y + 4]], 3, "#8a84a0", 1); continue;
+      const sube = cara.ojos === "arco" || cara.guino ? -16 : 8;
+      linea([[x - 28, y + 4], [x, y + sube], [x + 28, y + 4]], 9, "#ffb02a", 1); linea([[x - 28, y + 4], [x, y + sube], [x + 28, y + 4]], 3, "#fff0b0", 1); continue;
     }
-    forma(ovalo(x, y, r, r), "#f2eed8", { sombra: 0.15, grosor: 5 });
-    const px = x - k * 5 + mx, py = y + 3 + my;
-    punto(px, py, r * 0.5, T); punto(px, py, r * 0.42, "#e8a828");
-    forma(ovalo(px, py, r * 0.1, r * 0.3), T, { sombra: 0, grosor: 1 });
-    punto(px - 8, py - 10, 5, "#fff");
-    if (cara.parpado) {
-      const alto = y - r + r * 2 * cara.parpado;
-      relleno([[x - r - 2, y - r - 2], [x + r + 2, y - r - 2], [x + r + 2, alto], [x, alto + 6], [x - r - 2, alto]], PELO, 1);
-      linea([[x - r, alto], [x, alto + 6], [x + r, alto]], 6, T, 1);
-    }
+    forma(ovalo(x, y, r, r * 0.92), "#ffc94a", { sombra: 0.1, grosor: 5 });
+    const px = x - k * 4 + mx, py = y + 2 + my;
+    punto(px, py, r * 0.62, "#f08a1c");
+    forma(ovalo(px, py, r * (pose === "sorpresa" ? 0.3 : 0.1), r * 0.55), T, { sombra: 0, grosor: 1 });
+    punto(px - 9, py - 11, 5.5, "#fffbe8");
+    const alto = y - r + r * 2 * (cara.parpado ?? 0.16);
+    relleno([[x - r - 2, y - r - 3], [x + r + 2, y - r - 3], [x + r + 2, alto - k * 2], [x, alto + 5], [x - r - 2, alto + k * 2]], PELO, 1);
+    linea([[x - r, alto + k * 2], [x, alto + 5], [x + r, alto - k * 2]], 6, T, 1);
   }
-  // monóculo con su cordón
+  // monóculo rajado con su cadena
   const salta = pose === "sorpresa" ? 34 : 0;
-  linea([...ovalo(316, 190 + salta, 44, 44), [360, 190 + salta]], 6, ORO, 0.6);
-  linea([[350, 222 + salta], [372, 290 + salta], [344, 348]], 2.5, ORO, 2, 0.9);
-  // nariz, boca y bigotes encerados
-  forma([[240, 240], [272, 240], [262, 254], [250, 254]], "#8a3448", { sombra: 0, grosor: 3 });
-  if (cara.mofletes) for (const k of [-1, 1]) relleno(ovalo(256 + k * 74, 258, 26, 20), "#c8667a", 2, 0.7);
+  linea([...ovalo(312, 208 + salta, 45, 45), [357, 208 + salta]], 6, ORO, 0.6);
+  linea([[296, 172 + salta], [310, 196 + salta], [300, 210 + salta], [318, 232 + salta]], 2, "#fff6e0", 1.5, 0.8);
+  linea([[346, 240 + salta], [382, 318 + salta], [350, 400]], 2.5, ORO, 2, 0.9);
+  // nariz y sonrisa de media luna
+  forma([[244, 252], [268, 252], [260, 264], [252, 264]], "#6a2438", { sombra: 0, grosor: 3 });
+  const dientes = (x0, x1, y0, cuanto, n) => { for (let i = 0; i < n; i++) { const x = x0 + ((x1 - x0) * i) / n, w = (x1 - x0) / n; relleno([[x + 1, y0], [x + w - 1, y0], [x + w / 2, y0 + cuanto]], "#f4eed8", 0.3); } };
+  if (cara.mofletes) for (const k of [-1, 1]) relleno(ovalo(256 + k * 72, 262, 24, 18), "#b8566e", 2, 0.65);
   if (habla) {
-    const h = 10 + boca * 28;
-    forma([[228, 272], [256, 266], [284, 272], [276, 272 + h], [256, 280 + h], [236, 272 + h]], "#3a0c1c", { sombra: 0, grosor: 3.5 });
-    for (const x of [236, 266]) relleno([[x, 272], [x + 10, 271], [x + 5, 283]], "#f4f0e0", 0.4);
-  } else if (cara.boca === "o") forma(ovalo(270, 280, 11, 14), "#3a0c1c", { sombra: 0, grosor: 3 });
-  else if (cara.boca === "apretada") linea([[230, 278], [244, 272], [256, 280], [268, 272], [282, 278]], 5, T, 0.5);
-  else if (cara.boca === "zigzag") linea([[224, 282], [236, 272], [248, 284], [260, 272], [272, 284], [286, 274]], 4, T, 0.5);
-  else if (cara.boca === "ladeada") linea([[228, 280], [256, 282], [280, 274], [298, 260]], 5, T, 0.8);
-  else if (cara.boca === "colmillo") { forma([[212, 268], [256, 280], [304, 262], [286, 292], [256, 300], [228, 290]], "#3a0c1c", { sombra: 0, grosor: 3.5 }); relleno([[272, 275], [286, 272], [280, 292]], "#f4f0e0", 0.4); }
-  else linea([[224, 272], [240, 282], [256, 268], [272, 282], [288, 272]], 4, T, 1);
-  const alzaBigote = pose === "picardia" ? -16 : pose === "incomodo" ? 20 : 0;
-  for (const k of [-1, 1]) {
-    const bigote = [[256 + k * 6, 260], [256 + k * 70, 276], [256 + k * 140, 258 + alzaBigote], [256 + k * 168, 222 + alzaBigote], [256 + k * 144, 212 + alzaBigote], [256 + k * 142, 232 + alzaBigote]];
-    linea(bigote, 13, T, 1); linea(bigote, 7, "#f0ead8", 1);
-    for (const d of [-8, 22]) linea([[256 + k * 66, 254 + d * 0.3], [256 + k * 176, 270 + d]], 2, "#d8d4cc", 2, 0.8);
+    const h = 10 + boca * 32;
+    forma([[218, 276], [256, 272], [294, 276], [282, 276 + h], [256, 286 + h], [230, 276 + h]], "#2a0614", { sombra: 0, grosor: 3.5 });
+    dientes(222, 290, 276, 11, 7);
+  } else if (cara.boca === "o") forma(ovalo(268, 288, 12, 15), "#2a0614", { sombra: 0, grosor: 3 });
+  else if (cara.boca === "apretada") linea([[222, 286], [240, 278], [256, 288], [272, 278], [290, 286]], 5, T, 0.5);
+  else if (cara.boca === "zigzag") linea([[214, 290], [228, 278], [242, 292], [256, 278], [270, 292], [284, 278], [298, 290]], 4.5, T, 0.4);
+  else if (cara.boca === "ladeada") linea([[222, 286], [258, 292], [288, 282], [312, 260]], 6, T, 0.8);
+  else {
+    const amplia = cara.boca === "colmillo" ? 12 : 0;
+    forma([[188 - amplia, 262], [218, 280], [256, 286], [294, 280], [324 + amplia, 256 - amplia], [306, 300], [256, 316], [206, 300]], "#2a0614", { sombra: 0, grosor: 3.5 });
+    dientes(204, 308, 281, 12, 9);
+    relleno([[208, 282], [222, 282], [214, 304]], "#fffbe8", 0.3); relleno([[290, 282], [304, 280], [298, 304]], "#fffbe8", 0.3);
   }
-  if (cara.sudor) forma([[404, 118], [420, 150], [404, 168], [390, 150]], "#a8c8e8", { sombra: 0.2, grosor: 3 });
+  const alzaBigote = pose === "picardia" ? -18 : pose === "incomodo" ? 22 : 0;
+  for (const k of [-1, 1]) {
+    const bigote = [[256 + k * 8, 268], [256 + k * 80, 262], [256 + k * 150, 286 + alzaBigote], [256 + k * 206, 262 + alzaBigote], [256 + k * 196, 236 + alzaBigote], [256 + k * 178, 246 + alzaBigote]];
+    linea(bigote, 10, T, 1); linea(bigote, 4.5, "#e8e0cc", 1);
+    for (const d of [-14, 30]) linea([[256 + k * 80, 256 + d * 0.3], [256 + k * 160, 262 + d * 0.8], [256 + k * 196, 282 + d]], 1.5, "#c8c4bc", 2, 0.75);
+  }
+  if (cara.sudor) forma([[404, 136], [420, 168], [404, 186], [390, 168]], "#a8c8e8", { sombra: 0.2, grosor: 3 });
+  c.restore();
+
+  /* chistera torcida, alta y remendada */
+  c.save(); c.translate(256, 124); c.rotate(-0.09 + Math.sin(t * 1.1) * 0.008); c.translate(-256, -124);
+  forma([[192, 124], [182, 60], [196, 8], [240, 16], [306, 6], [330, 24], [318, 66], [324, 124]], "#14101e");
+  forma([[188, 88], [322, 86], [324, 120], [190, 122]], "#6a1830", { sombra: 0.5, grosor: 3 });
+  forma([[126, 122], [200, 110], [312, 110], [392, 118], [340, 140], [256, 144], [172, 140]], "#181224", { sombra: 0.4 });
+  linea([[204, 30], [214, 74]], 3, "#6a648a", 1.5, 0.8);
+  for (let i = 0; i < 4; i++) linea([[286 + i * 2, 30 + i * 10], [304 + i * 2, 26 + i * 10]], 2, "#d8c8a0", 0.5);
+  c.save(); c.translate(292, 92); c.rotate(0.22); forma([[-18, -26], [22, -26], [22, 8], [-18, 8]], "#e8dcc0", { sombra: 0.2, grosor: 2.5 }); c.fillStyle = T; c.font = "bold 13px monospace"; c.textAlign = "center"; c.fillText("22:10", 2, -5); c.restore();
   c.restore();
   c.restore();
+
+  /* una polilla que siempre lo ronda */
+  const px = 430 + Math.sin(t * 1.7) * 30, py = 150 + Math.sin(t * 2.9) * 22, ala = 0.5 + Math.abs(Math.sin(t * 14)) * 0.5;
+  for (const k of [-1, 1]) forma([[px, py], [px + k * 30 * ala, py - 18], [px + k * 26 * ala, py + 2], [px + k * 18 * ala, py + 14]], "#b8ac94", { sombra: 0.4, grosor: 2.5 });
+  linea([[px, py - 10], [px, py + 12]], 6, "#3a2c34", 0.5);
 
   /* brazos según lo que esté haciendo */
   const brazo = (hombro, codo, mano, senala = false) => {
     miembro([hombro, codo, mano], 46, AZUL);
     linea([[mano[0] + (codo[0] - mano[0]) * 0.2, mano[1] + (codo[1] - mano[1]) * 0.2], [mano[0] + (codo[0] - mano[0]) * 0.1, mano[1] + (codo[1] - mano[1]) * 0.1]], 44, BLANCO, 0.5);
-    forma(ovalo(mano[0], mano[1], 27, 30), BLANCO, { sombra: 0.3 });
+    forma(ovalo(mano[0], mano[1], 23, 26), BLANCO, { sombra: 0.4 });
     if (senala) miembro([[mano[0], mano[1]], [mano[0] - 58, mano[1] - 12]], 15, BLANCO);
-    else for (const d of [-9, 5]) linea([[mano[0] + d, mano[1] + 8], [mano[0] + d, mano[1] + 25]], 2.5, T, 0.8, 0.7);
+    else for (const d of [-16, -5, 6, 17]) miembro([[mano[0] + d * 0.7, mano[1] + 10], [mano[0] + d, mano[1] + 34], [mano[0] + d * 1.25, mano[1] + 50]], 7, BLANCO);
   };
   const reposo = () => { brazo([128, 390], [98, 522], [200, 578]); brazo([384, 390], [414, 522], [312, 578]); };
   if (pose === "aplaude") { const a = Math.abs(Math.sin(t * 12)) * 40; brazo([128, 390], [110, 520], [222 - a, 456]); brazo([384, 390], [402, 520], [290 + a, 456]); }
