@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="robots" content="noindex">
+<title>22.10</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Playfair+Display:ital,wght@0,700;0,900;1,500&family=Special+Elite&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+  <div id="mundo"></div>
+  <div id="ambiente" aria-hidden="true"></div>
+
+  <div id="portada">
+    <div class="telon izq"></div><div class="telon der"></div>
+    <div class="marquesina">
+      <div class="focos" aria-hidden="true"></div>
+      <p class="ceja">Programa de medianoche</p>
+      <h1>22<i>.</i>10</h1>
+      <p class="lema">Emisión única</p>
+      <canvas class="anfitrion" aria-hidden="true"></canvas>
+    </div>
+    <div class="pase">
+      <span class="cordon" aria-hidden="true"></span>
+      <p class="sello">Pase de invitada</p>
+      <h2>Emilia</h2>
+      <dl><div><dt>Foro</dt><dd>Estudio 1</dd></div><div><dt>Llamado</dt><dd>22:10</dd></div><div><dt>Asiento</dt><dd>El sofá</dd></div></dl>
+      <button id="entrar" disabled>Pasar al camerino</button>
+      <button id="ver-elenco" type="button" class="claro">Conozca al elenco</button>
+      <p id="carga" role="status">Encendiendo los reflectores…</p>
+    </div>
+    <canvas class="gato-a" aria-hidden="true"></canvas><canvas class="gato-b" aria-hidden="true"></canvas>
+    <p class="pie">Si ve algo distinto a lo que le contaron, recargue la página: puede ser una versión anterior.</p>
+  </div>
+
+  <section id="camerino" class="panel" hidden aria-label="Camerino">
+    <div id="pestanas" role="tablist">
+      <button role="tab" aria-selected="true" data-de="ropa">Ropa</button>
+      <button role="tab" aria-selected="false" data-de="pelo">Peinado</button>
+      <button role="tab" aria-selected="false" data-de="zapatos">Zapatos</button>
+      <button role="tab" aria-selected="false" data-de="extras">Extras</button>
+      <button role="tab" aria-selected="false" data-de="entrada">Entrada</button>
+    </div>
+    <div class="seccion" data-es="ropa"><div id="conjuntos" class="fotos"></div><p id="nota" class="mano">Toque una foto o la ropa del armario.</p></div>
+    <div class="seccion" data-es="pelo" hidden><div id="peinados" class="fotos"></div></div>
+    <div class="seccion" data-es="zapatos" hidden><div id="zapatos" class="fotos"></div></div>
+    <div class="seccion" data-es="extras" hidden><div id="extras"></div><p id="aviso" role="status"></p></div>
+    <div class="seccion" data-es="entrada" hidden><p class="mano">¿Qué pasa cuando la llamen? Elija su entrada.</p><div id="entradas"></div></div>
+    <button id="listo" disabled>Elija su entrada para salir</button>
+  </section>
+
+  <div id="pasillo-menu" class="tira" hidden></div>
+
+  <div id="vumetro" hidden role="meter" aria-label="Tensión del programa" aria-valuemin="0" aria-valuemax="100">
+    <svg viewBox="0 0 120 70" aria-hidden="true">
+      <path d="M12 62A48 48 0 0 1 108 62"/>
+      <path d="M86 24A48 48 0 0 1 108 62" class="rojo"/>
+      <g class="marcas"></g>
+      <line id="aguja" x1="60" y1="62" x2="60" y2="18"/>
+      <circle cx="60" cy="62" r="4"/>
+    </svg>
+    <b>TENSIÓN</b><small id="nivel">tibio</small>
+  </div>
+
+  <div id="pad" hidden aria-label="Mover la cámara">
+    <button data-m="adelante" aria-label="Avanzar">▲</button>
+    <button data-m="izquierda" aria-label="Izquierda">◀</button>
+    <button data-m="atras" aria-label="Retroceder">▼</button>
+    <button data-m="derecha" aria-label="Derecha">▶</button>
+    <small>arrastre para mirar</small>
+  </div>
+
+  <div id="arriba">
+    <button id="camara" hidden>Cámara: cine</button>
+    <button id="plano-ver" hidden>Plano</button>
+    <button id="saltar" hidden>Saltar entrada</button>
+    <button id="silencio">Sonido: sí</button>
+  </div>
+
+  <section id="elenco" hidden aria-label="El elenco"></section>
+  <section id="plano" class="panel" hidden aria-label="Plano del edificio"><header><h2>Plano del edificio</h2><button id="cerrar-plano"></button></header><div id="dibujo-plano"></div></section>
+  <section id="juego" class="panel" hidden aria-live="polite"></section>
+
+  <div id="grito" hidden aria-hidden="true"></div>
+  <div id="flash" hidden aria-hidden="true"></div>
+  <div class="franja arriba" aria-hidden="true"></div><div class="franja abajo" aria-hidden="true"></div>
+  <div id="cartel" hidden><b>22.10</b><span>esta noche, una invitada</span></div>
+
+  <div id="abajo">
+    <div id="dialogo" hidden><small id="quien"></small><p id="frase" aria-live="polite"></p></div>
+    <form id="responder" hidden>
+      <textarea id="texto" rows="2" aria-label="Su respuesta" placeholder="Escriba su respuesta…"></textarea>
+      <audio id="escucha" controls hidden></audio>
+      <div class="fila"><small id="numero"></small><button type="button" id="grabar" class="claro"></button><button id="enviar"></button></div>
+    </form>
+  </div>
+
+  <section id="episodio" class="panel" hidden aria-label="Su episodio">
+    <header><h2>Su episodio</h2>
+      <nav role="tablist"><button role="tab" data-hoja="revista" aria-selected="true">Su portada</button><button role="tab" data-hoja="director" aria-selected="false">Corte del director</button><button role="tab" data-hoja="respuestas" aria-selected="false">Respuestas</button></nav>
+      <button id="cerrar"></button></header>
+    <figure class="hoja" data-es="revista" id="revista"><canvas width="600" height="800"></canvas><button id="bajar"></button></figure>
+    <div class="hoja" data-es="director" hidden><div id="blooper"></div></div>
+    <div class="hoja" data-es="respuestas" hidden><dl></dl><div class="fila paginas"><button id="antes"></button><small id="pagina"></small><button id="despues"></button></div><p><small>Versión de prueba: todavía no se envía nada.</small></p></div>
+  </section>
+  <button id="mini" type="button" hidden aria-label="Abrir el plano"></button>
+
+  <div id="girar" role="alert"><div class="telefono"></div><b>Gire su teléfono</b><span>El 22.10 se transmite en horizontal.</span></div>
+  <script type="module" src="src/programa.js"></script>
+</body>
+</html>

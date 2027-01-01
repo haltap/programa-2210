@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>22.10 · Grabe sus preguntas</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,500&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+<style>
+  body { display: grid; place-content: center; justify-items: center; min-height: 100dvh; padding: 12px; text-align: center; overflow: hidden; }
+  main { width: min(560px, 94vw); padding: 14px 18px; border: 1px solid var(--oro); box-shadow: 0 0 0 3px var(--tinta), 0 0 0 4px var(--oro2); display: grid; gap: 10px; justify-items: center; background: linear-gradient(#171730, #0d0c1c); }
+  #pregunta { font: italic 500 22px var(--titular); min-height: 2.6em; display: grid; place-items: center; }
+  audio { width: 100%; height: 34px; }
+  #girar { display: none !important; }
+</style>
+</head>
+<body>
+  <main>
+    <h2>Sus preguntas, con su voz</h2>
+    <small id="cuenta"></small>
+    <p id="pregunta"></p>
+    <audio id="oir" controls hidden></audio>
+    <div class="fila"><button id="atras">Anterior</button><button id="grabar" class="claro">Grabar</button><button id="sigue">Siguiente</button></div>
+    <button id="descargar" disabled>Descargar voz.js</button>
+    <small>Ponga ese archivo en la carpeta src. Nada se envía a ningún lado.</small>
+  </main>
+  <script type="module">
+    import { PREGUNTAS } from "./src/preguntas.js";
+    const $ = (s) => document.querySelector(s), voces = {}; let i = 0, grabadora = null;
+    function ver() {
+      $("#cuenta").textContent = `${i + 1} de ${PREGUNTAS.length}` + (voces[i] ? " · grabada" : "");
+      $("#pregunta").textContent = PREGUNTAS[i];
+      $("#oir").hidden = !voces[i]; if (voces[i]) $("#oir").src = voces[i];
+      $("#atras").disabled = i === 0; $("#sigue").disabled = i === PREGUNTAS.length - 1;
+    }
+    $("#atras").onclick = () => { i--; ver(); };
+    $("#sigue").onclick = () => { i++; ver(); };
+    $("#grabar").onclick = async () => {
+      if (grabadora) return grabadora.stop();
+      const flujo = await navigator.mediaDevices.getUserMedia({ audio: true }), trozos = [], cual = i;
+      grabadora = new MediaRecorder(flujo); $("#grabar").textContent = "Detener";
+      grabadora.ondataavailable = (e) => trozos.push(e.data);
+      grabadora.onstop = () => {
+        flujo.getTracks().forEach((x) => x.stop());
+        const lector = new FileReader();
+        lector.onload = () => { voces[cual] = lector.result; $("#descargar").disabled = false; ver(); };
+        lector.readAsDataURL(new Blob(trozos, { type: grabadora.mimeType })); grabadora = null; $("#grabar").textContent = "Grabar";
+      };
+      grabadora.start();
+    };
+    $("#descargar").onclick = () => {
+      const l = document.createElement("a");
+      l.href = URL.createObjectURL(new Blob(["export default " + JSON.stringify(voces) + ";\n"], { type: "text/javascript" })); l.download = "voz.js"; l.click();
+    };
+    ver();
+  </script>
+</body>
+</html>

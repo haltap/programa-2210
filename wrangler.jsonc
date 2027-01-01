@@ -1,0 +1,6 @@
+{
+  "name": "programa-2210",
+  "compatibility_date": "2026-12-17",
+  "build": { "command": "node scripts/build.mjs" },
+  "assets": { "directory": "./dist" }
+}
