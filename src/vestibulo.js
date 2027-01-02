@@ -344,8 +344,6 @@ export function vestibulo(g, fijo, vivos) {
     caja(fijo, 0.31, 0.07, 1.12, CAOBA, x, y - 0.02, ESC.z, 0.012); caja(fijo, 0.04, alza, 1.08, NOGAL, x + 0.115, y - alza / 2 - 0.03, ESC.z, 0);
     caja(fijo, 0.3, 0.016, 0.7, 0x8a1c2c, x, y + 0.022, ESC.z, 0); caja(fijo, 0.018, alza - 0.05, 0.7, 0x74162a, x + 0.14, y - alza / 2 - 0.02, ESC.z, 0);
     for (const d of [-0.31, 0.31]) caja(fijo, 0.3, 0.006, 0.04, ORO, x, y + 0.033, ESC.z + d, 0);
-    tubo(fijo, 0.012, 0.012, 0.84, ORO, x + 0.15, y - alza + 0.04, ESC.z, 0.003).rotation.x = Math.PI / 2; // la varilla que sujeta la alfombra
-    for (const k of [-1, 1]) caja(fijo, 0.035, 0.045, 0.05, ORO, x + 0.15, y - alza + 0.04, ESC.z + k * 0.43, 0.003);
     pieza(torneado, toon(i % 2 ? LATON : ORO), { x, y: y + 0.01, z: FRENTE, borde: 0.006, padre: fijo }); }
   const angulo = -Math.atan2(P2, PASOS * huella), medio = E + 6.4 - (PASOS - 1) * (huella / 2), largoE = Math.hypot(PASOS * huella, P2);
   caja(fijo, largoE, 0.09, 0.13, CAOBA, medio, P2 / 2 + 1.07, FRENTE, 0.012).rotation.z = angulo; caja(fijo, largoE, 0.02, 0.15, ORO, medio, P2 / 2 + 1.125, FRENTE, 0).rotation.z = angulo;

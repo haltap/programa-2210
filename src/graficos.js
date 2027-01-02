@@ -29,7 +29,8 @@ const ACABADO = {
 export function crearGraficos(render, escena, camara, principal) {
   render.toneMapping = THREE.NeutralToneMapping; render.toneMappingExposure = 1.06;
   render.shadowMap.enabled = true; render.shadowMap.type = THREE.PCFSoftShadowMap;
-  render.shadowMap.autoUpdate = false; // las sombras se recalculan un cuadro sí y otro no: no se nota y pesa la mitad
+  render.shadowMap.autoUpdate = false; // las sombras no se recalculan en todos los cuadros: no se nota y pesa mucho menos
+  const cadaSombra = matchMedia("(pointer: coarse)").matches ? 3 : 2;
   if (principal) {
     principal.castShadow = true;
     const s = principal.shadow; s.mapSize.set(1024, 1024); s.radius = 4; s.bias = -0.0015; s.normalBias = 0.03;
@@ -68,9 +69,9 @@ export function crearGraficos(render, escena, camara, principal) {
       const ahora = performance.now(), dt = ahora - antes; antes = ahora;
       if (cuadro++ % 90 === 0) repartir();
       calidad.cuadro = cuadro;
-      render.shadowMap.needsUpdate = cuadro % 2 === 0 || cuadro < 10;
+      render.shadowMap.needsUpdate = cuadro % cadaSombra === 0 || cuadro < 10;
       if (cuadro > 120 && dt < 500) lento = Math.max(0, lento + (dt > 42 ? 1 : -1));
-      if (lento > 40) { // primero se quitan sombras y reflejo de la calle; si aún cuesta, el acabado
+      if (lento > 24) { // reacciona pronto si el aparato no puede // primero se quitan sombras y reflejo de la calle; si aún cuesta, el acabado
         if (calidad.ligera) directo = true;
         calidad.ligera = true; lento = 0; principal && (principal.castShadow = false); calidad.calles.forEach((r) => (r.visible = false)); render.setPixelRatio(1); render.setSize(innerWidth, innerHeight); this.medir();
       }

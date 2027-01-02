@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { crearPlato, CAMERINO, PASILLO, SOFA, MESA_GATO } from "./plato.js";
 import { crearElla, foto, dibujarElla, posar, AN, AL, choques, CONJUNTOS, PEINADOS, ZAPATOS, ACCESORIOS } from "./ella.js";
 import { ENTRADAS, PUERTA, CENTRO } from "./entradas.js";
-import { crearTesoros } from "./tesoros.js";
+import { crearTesoros, hallazgos } from "./tesoros.js";
 import { crearGala } from "./gala.js";
 import { precalentar } from "./elenco.js";
 import { crearAlas, ALAS, secretos } from "./alas.js";
@@ -47,7 +47,9 @@ const calma = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const vertical = matchMedia("(orientation: portrait)");
 
 const render = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-render.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+// en teléfono la pantalla es tan densa que con menos puntos se ve igual y pesa bastante menos
+const TACTIL = matchMedia("(pointer: coarse)").matches;
+render.setPixelRatio(Math.min(devicePixelRatio, TACTIL ? 1.25 : 1.5));
 $("#mundo").append(render.domElement);
 const escena = new THREE.Scene();
 escena.background = new THREE.Color(0x0c0703);
@@ -130,13 +132,29 @@ function cuandoCalle(minimo, hacer) {
 const look = ella.cfg;
 let entrada = "saludo";
 const botones = [];
+const tiene = (c) => !c.secreto || hallazgos.has(c.secreto);
+// la foto de lo que falta: la misma prenda, pintada toda de negro
+function pintarSombra(lienzo, falta) {
+  if (!lienzo.original) { lienzo.original = document.createElement("canvas"); lienzo.original.width = lienzo.width; lienzo.original.height = lienzo.height; lienzo.original.getContext("2d").drawImage(lienzo, 0, 0); }
+  const g = lienzo.getContext("2d");
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, lienzo.width, lienzo.height); g.drawImage(lienzo.original, 0, 0);
+  if (falta) { g.globalCompositeOperation = "source-atop"; g.fillStyle = "#04020a"; g.fillRect(0, 0, lienzo.width, lienzo.height); }
+  g.restore();
+}
 function marcar() {
+  for (const { b, campo, id } of botones) {
+    if (campo !== "conjunto") continue;
+    const c = CONJUNTOS.find((x) => x.id === id), falta = !tiene(c);
+    pintarSombra(b.querySelector("canvas"), falta);
+    b.classList.toggle("en-sombra", falta); b.setAttribute("aria-disabled", falta); b.querySelector("span").textContent = falta ? "¿?" : c.nombre; b.title = falta ? "Se desbloquea al encontrar " + c.busca : "";
+  }
+  for (const m of plato.ropaColgada) m.material.color.setHex(tiene(CONJUNTOS.find((c) => c.id === m.userData.conjunto)) ? 0xcfc4d0 : 0x07040c);
   const no = choques(look);
   for (const { b, campo, id } of botones) {
     const activo = campo === "zapato" ? (look.zapato ?? CONJUNTOS.find((c) => c.id === look.conjunto).zapato) === id : look[campo] === id;
     b.setAttribute("aria-pressed", activo);
     const motivo = no[campo]?.[id];
-    b.disabled = !!motivo; b.title = motivo ?? "";
+    b.disabled = !!motivo; if (campo !== "conjunto") b.title = motivo ?? "";
   }
   $("#aviso").textContent = [...new Set(Object.values(no.cabeza))].join(" · ");
 }
@@ -148,6 +166,7 @@ function vestir(cambio, gesto = "giro") {
 }
 function ponerseConjunto(id) {
   const c = CONJUNTOS.find((x) => x.id === id);
+  if (!tiene(c)) { $("#nota").textContent = "Todavía en sombras: encuentre " + c.busca + " para desbloquearlo."; return; }
   vestir({ conjunto: id, zapato: null });
   $("#nota").textContent = c.nombre + ": " + c.nota + ".";
 }
@@ -435,10 +454,11 @@ function oirEquipo() {
   decir("«Don Bigotes se tiñe el mechón. Yo le paso el tinte. No vio nada.»", "Curita, en voz baja");
   visto.add("equipo");
 }
-let turnoCharla = 0, vistas = 0;
+let vistas = 0;
 function conversar(id) {
-  const { decir: habla, vida } = alas.salas[id];
-  const [frase, respuestas] = vida.charla[turnoCharla++ % vida.charla.length];
+  const sala = alas.salas[id], { decir: habla, vida } = sala;
+  sala.turno ??= 0;
+  const [frase, respuestas] = vida.charla[sala.turno++ % vida.charla.length];
   habla(frase, undefined, undefined, 30); S.paso();
   const r = menu("¿Qué le contesta?");
   for (const [texto, replica] of respuestas) boton(r, texto, () => { habla(replica, undefined, undefined, 9); ella.hacer("risa", 2); S.balbuceo(); cerca = null; }, "claro");
@@ -449,6 +469,8 @@ function opcionesDeSala(id, q) {
   if (sala.cerca(q)) {
     sala.saludar();
     lista.push(["habla", "Conversar", () => conversar(id)]);
+    // el primero es el saludo; los demás salen de uno en uno cuando se los piden
+    lista.push(["chiste", "Pedirle un chiste", () => { sala.chiste = (sala.chiste ?? 0) + 1; habla(ala.chistes[sala.chiste % ala.chistes.length], undefined, undefined, 9); ella.hacer("risa", 2); S.reir(); cerca = null; }]);
     const [verbo, oye, reclamo] = ala.chisme;
     if (!secretos.some((s) => s.id === id + "-chisme")) lista.push(["chisme", verbo, () => { habla(oye); guardar(id + "-chisme", reclamo); ella.hacer("risa", 2); S.balbuceo(); cerca = null; }]);
   }
@@ -497,8 +519,9 @@ const dichos = new Set();
 const tesoros = crearTesoros({ lobby: llegada.edificio.grupo, pasillo: plato.lugares.pasillo, E, P2, PASILLO });
 function recoger(t) {
   tesoros.tomar(t); S.cortinilla(); ella.hacer("risa", 2.2); cerca = null;
-  const n = tesoros.hallados.length, todos = n === tesoros.total;
-  globo.decir(`Secreto ${n} de ${tesoros.total} · ${t.nombre}`, t.texto, () => new THREE.Vector3(t.x, t.y + 0.75, t.z), 8, "tesoro");
+  const n = tesoros.hallados.length, todos = n === tesoros.total, premio = CONJUNTOS.find((c) => c.secreto === t.id);
+  marcar();
+  globo.decir(`Secreto ${n} de ${tesoros.total} · ${t.nombre}`, premio ? `${t.texto} Hay ropa nueva en su armario: «${premio.nombre}».` : t.texto, () => new THREE.Vector3(t.x, t.y + 0.75, t.z), 8, "tesoro");
   if (todos) despues(8, () => { S.aww(); globo.decir("La casa entera", "Los encontró todos. Él apostó a que lo haría: dijo que usted se fija en lo que nadie más ve.", () => new THREE.Vector3(ella.raiz.position.x + Math.sin(yo.giro) * 1.2, ella.raiz.position.y + 1.7, ella.raiz.position.z + Math.cos(yo.giro) * 1.2), 9, "tesoro"); });
 }
 let conLlave = false;
@@ -891,7 +914,7 @@ function ambientar() {
     : lugar === "plato" || lugar === "pasillo" || lugar === "camerino" ? lugar
     : lugar === "vestibulo" ? (q.x > E + 10.15 ? (alto > 3 ? "balcon" : "calle") : alto > 2 ? "planta2" : "vestibulo")
     : "artista";
-  S.ambiente(zona, fase === "entrevista" ? 0.3 : 0.85);
+  S.ambiente(zona, fase === "entrevista" ? 0.55 : 0.85);
 }
 function avanzar(dt) {
   tiempo += dt; tCorte += dt; sacude = Math.max(0, sacude - dt * 4);
@@ -973,4 +996,3 @@ window.SHOW = { show, llegada, mundo, mira(g, a = 0) { apuntar(g, a); }, ir(x, z
   const vigia = new ResizeObserver(acomodar); vigia.observe(hoja); vigia.observe(cuadro);
 }
 
-IA.lista.then((si) => { if (si) $("#texto").placeholder = "Escriba aquí. Lo leen quien la invitó y Claude, para contestarle."; });

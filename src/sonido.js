@@ -208,13 +208,33 @@ const FONDOS = {
     acordes: [[36, [72, 76, 79, 83]], [45, [72, 76, 81, 84]], [41, [72, 77, 81, 84]], [43, [71, 74, 79, 83]]] },
   artista: { pulso: 0.6, tiempos: 4, timbre: "piano", bajo: "salta", ritmo: "escobillas", melodia: [1, 2, _, 3, _, _, 2, _, 0, _, 1, _, _, _, _, _],
     acordes: [[39, [63, 67, 70, 74]], [44, [63, 68, 72, 75]], [41, [65, 68, 72, 75]], [46, [62, 65, 68, 72]]] },
-  plato: { pulso: 0.7, tiempos: 4, timbre: "vibra", bajo: "camina", ritmo: "escobillas", melodia: [_, _, _, _, 2, _, 1, _, _, _, _, _, 0, _, _, _],
-    acordes: [[46, [62, 65, 69, 72]], [43, [62, 65, 70, 74]], [36, [63, 67, 70, 74]], [41, [63, 65, 69, 74]]] },
+  // la entrevista: trío de jazz con platillo, contrabajo caminando, piano a contratiempo y vibráfono (ii-V-I, composición propia)
+  plato: { pulso: 0.5, tiempos: 4, timbre: "vibra", bajo: "camina", ritmo: "jazz", melodia: [
+      _, _, 2, 3, _, 1, _, _, 0, _, _, _, _, _, _, _, _, 1, 2, _, 3, _, 2, 1, _, _, _, _, _, _, _, _,
+      3, _, _, 2, _, _, 1, _, 2, _, 0, _, _, _, _, _, _, _, _, _, 0, 1, 2, 3, _, _, 2, _, _, _, _, _],
+    acordes: [[38, [65, 69, 72, 76]], [43, [65, 69, 71, 76]], [36, [64, 67, 71, 74]], [45, [61, 67, 70, 73]], [40, [62, 67, 71, 74]], [45, [61, 64, 67, 72]], [38, [65, 69, 72, 74]], [43, [65, 69, 71, 74]]] },
 };
 let fondo = null, ocupada = 0; // «ocupada»: hasta cuándo suena otra música (la apertura o una entrada) y esta calla
+// la canción de la limusina no se corta al entrar: sigue bajita en el vestíbulo, las plantas y los pasillos
+const DE_LIMO = new Set(["vestibulo", "planta2", "balcon", "pasillo"]);
+let limo = null, enAuto = false;
+function ponerLimo(fuerza) {
+  if (limo) return;
+  limo = ctx.createGain(); limo.gain.value = fuerza; limo.connect(salida);
+  poner("apertura", { destino: limo, bucle: true, entra: 1.2 });
+}
+export function limusina() {
+  if (!ctx) return;
+  callar(); ponerLimo(0.55); enAuto = true;
+  limo.gain.setTargetAtTime(0.55, ctx.currentTime, 0.2);
+}
+export const bajarLimusina = () => { enAuto = false; };
 export function ambiente(zona, fuerza = 1) {
   if (!ctx) return;
   const ahora = ctx.currentTime;
+  if (DE_LIMO.has(zona) && !enAuto) ponerLimo(0);
+  limo?.gain.setTargetAtTime(ahora < ocupada ? 0 : enAuto ? 0.55 : DE_LIMO.has(zona) ? 0.17 * Math.max(0, 1 - cercania * 1.2) : 0, ahora, enAuto ? 0.2 : 1.6);
+  if (enAuto || DE_LIMO.has(zona)) zona = null; // mientras suena ella, no hace falta otra
   if (fondo?.zona !== zona) {
     if (fondo) { const viejo = fondo.bus; viejo.gain.setTargetAtTime(0, ahora, 0.6); setTimeout(() => viejo.disconnect(), 3500); }
     fondo = null;
@@ -228,7 +248,7 @@ export function ambiente(zona, fuerza = 1) {
   if (fondo.cuando < ahora) fondo.cuando = ahora + 0.05;
   while (fondo.cuando < ahora + 0.4) {
     const i = fondo.paso++, t = fondo.cuando, en = i % porCompas, [raiz, notas] = T.acordes[Math.floor(i / porCompas) % T.acordes.length], b = fondo.bus;
-    fondo.cuando += medio * (T.ritmo === "escobillas" ? (i % 2 ? 0.84 : 1.16) : 1); // con un poco de columpio
+    fondo.cuando += medio * (T.ritmo === "jazz" ? (i % 2 ? 0.72 : 1.28) : T.ritmo === "escobillas" ? (i % 2 ? 0.84 : 1.16) : 1); // con un poco de columpio
     if (en === 0) for (const n of notas.slice(0, 3)) timbre(b, "colchon", n - 12, t, medio * porCompas * 1.05, 0.018);
     if (T.bajo === "camina" && en % 2 === 0) timbre(b, "bajo", raiz + [0, 7, 10, 7][en / 2], t, T.pulso * 0.9, 0.11);
     if (T.bajo === "vals") { if (en === 0) timbre(b, "bajo", raiz, t, T.pulso, 0.12); else if (en % 2 === 0) for (const n of notas.slice(0, 3)) timbre(b, "piano", n - 12, t, T.pulso * 0.7, 0.022); }
@@ -238,6 +258,12 @@ export function ambiente(zona, fuerza = 1) {
     if (T.ritmo === "escobillas" && en % 2) escobilla(b, t, 0.022);
     if (T.ritmo === "escobillas" && en % 4 === 2) escobilla(b, t, 0.035, 2600, 0.16);
     if (T.ritmo === "chasquido" && en % 4 === 2) escobilla(b, t, 0.06, 1800, 0.04);
+    if (T.ritmo === "jazz") {
+      if (en % 2 === 0) escobilla(b, t, 0.03, 7600, 0.22); // el platillo marca el pulso
+      if (en % 4 === 3) escobilla(b, t, 0.022, 8200, 0.1);
+      if (en % 4 === 2) escobilla(b, t, 0.035, 2400, 0.18); // escobillas en 2 y 4
+      if (en === 3 || en === 6) for (const n of notas) timbre(b, "piano", n - 12, t, T.pulso * 0.55, 0.026);
+    }
     if (T.arpegio && en % 2 === 0) timbre(b, T.timbre, notas[(en / 2) % notas.length], t, T.pulso * 1.6, 0.03);
     const g = T.melodia[i % T.melodia.length];
     if (g !== null) timbre(b, T.timbre, notas[g] + (T.arpegio ? 0 : 12), t, T.pulso * (T.timbre === "vibra" ? 2.2 : 1.3), 0.05);

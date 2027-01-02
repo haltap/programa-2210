@@ -1,3 +1,8 @@
 /*
   X-Robots-Tag: noindex
   Cache-Control: no-cache
+
+# las grabaciones no cambian: el teléfono las guarda una semana
+/src/sonidos/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800

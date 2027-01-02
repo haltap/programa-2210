@@ -555,3 +555,7 @@ body.paseo #pasillo-menu button:disabled { opacity: .45; }
 #lamina b { font: 900 clamp(34px, 11vh, 62px)/1 var(--titular); }
 @keyframes lamina { from { opacity: 0; transform: translateX(-40px); } }
 @media (prefers-reduced-motion: reduce) { #telon { display: none; } #lamina { animation: none; } }
+
+/* lo que todavía no se gana: solo la silueta negra */
+.foto.en-sombra { cursor: help; }
+@media (max-height: 520px) { #conjuntos { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; } #conjuntos .foto span { font-size: 10px; line-height: 1.05; } }

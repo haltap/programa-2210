@@ -96,7 +96,7 @@ export function crearPlato(escena) {
     // sus conjuntos colgados, en chico: se tocan para ponérselos
     const prendas = [];
     CONJUNTOS.forEach((c, i) => {
-      const x = AX - 0.84 + i * 0.28;
+      const x = AX - 0.84 + i * (1.68 / (CONJUNTOS.length - 1));
       const t = lienzo(AN, AL, (g) => dibujarElla(g, { conjunto: c.id, cuello: "nada", mano: "nada" }, { manos: [[176, 450], [336, 450]], codos: [[172, 366], [340, 366]], pies: [[226, 722], [286, 722]], dy: 0, lado: 0, cabeza: 0 }, { soloRopa: true }));
       t.repeat.set(340 / AN, 520 / AL); t.offset.set(86 / AN, c.falda === "larga" ? 20 / AL : 40 / AL);
       const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.76), new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.4, color: 0xcfc4d0 }));

@@ -126,14 +126,14 @@ export function crearLlegada({ escena, camara, plato }) {
 
   function terminar() {
     if (!activa) return;
-    activa = false; caja.hidden = true; S.desvanecer(6); edificio.auto.pos(0); edificio.auto.abrir(1); edificio.puertas.abrir(0); edificio.descansa(); edificio.caja.grupo.position.set(E, 0, 0); edificio.caja.abrir(1); edificio.encender(tramo === "entrada"); edificio.tercero.visible = true; alTerminar?.();
+    activa = false; caja.hidden = true; S.bajarLimusina(); edificio.auto.pos(0); edificio.auto.abrir(1); edificio.puertas.abrir(0); edificio.descansa(); edificio.caja.grupo.position.set(E, 0, 0); edificio.caja.abrir(1); edificio.encender(tramo === "entrada"); edificio.tercero.visible = true; alTerminar?.();
   }
   caja.querySelector("button").onclick = terminar;
 
   return {
     edificio,
     get activa() { return activa; },
-    abrir(f) { S.musica("jazz", 24); S.murmullo(0.05); empezar("entrada", f); }, // empieza con el auto todavía lejos, viniendo por la carretera
+    abrir(f) { S.limusina(); S.murmullo(0.05); empezar("entrada", f); }, // empieza con el auto todavía lejos, viniendo por la carretera
     subir(f) { empezar("ascensor", f); },
     animar(dt, tiempo) {
       t += dt;

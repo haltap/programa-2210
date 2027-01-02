@@ -8,6 +8,7 @@
 // Dibuja la invitación para compartir (1080×1350) o, con ?og, la vista previa del enlace (1200×630).
 import { crearFachada } from "../src/portada.js";
 import QR from "./qr.js";
+import { DIBUJOS } from "../src/tesoros.js";
 await Promise.all(['40px "Anton"', '30px "Special Elite"', '700 30px "Caveat"', '900 30px "Playfair Display"', 'italic 500 30px "Playfair Display"'].map((f) => document.fonts.load(f)));
 const og = location.search.includes("og");
 const L = document.querySelector("#c"), c = L.getContext("2d");
@@ -51,6 +52,17 @@ if (og) {
   texto("APUNTE LA CÁMARA", X, 124, '21px "Special Elite"', "#8a1e34", 240); texto("para entrar", X, 156, '700 32px "Caveat"', "#17101c");
   c.restore();
   texto("Se disfruta mejor con el teléfono en horizontal y con sonido.", 540, 1330, '22px "Special Elite"', "#bdb2d0");
+}
+// los vecinos de la casa se asoman a curiosear
+const adorno = (id, x, y, tam, giro = 0, espejo = false) => { const t = document.createElement("canvas"); t.width = t.height = 512; const k = t.getContext("2d"); k.scale(2, 2); DIBUJOS[id](k); c.save(); c.translate(x, y); c.rotate(giro); if (espejo) c.scale(-1, 1); c.shadowColor = "#000b"; c.shadowBlur = 18; c.shadowOffsetY = 8; c.drawImage(t, -tam / 2, -tam / 2, tam, tam); c.restore(); };
+const guirnalda = (x0, x1, y, caida) => { c.strokeStyle = "#1c1224"; c.lineWidth = 3; c.beginPath(); c.moveTo(x0, y); c.quadraticCurveTo((x0 + x1) / 2, y + caida * 2, x1, y); c.stroke(); for (let i = 1; i < 14; i++) { const u = i / 14, x = x0 + (x1 - x0) * u, yy = y + 4 * caida * u * (1 - u), col = ["#ff7a8a", "#ffc860", "#8ad0c0"][i % 3]; c.save(); c.shadowColor = col; c.shadowBlur = 20; rr(x - 7, yy + 3, 14, 20, 6, col); c.restore(); } };
+if (og) {
+  guirnalda(0, 860, 6, 22);
+  adorno("canela", 78, 548, 170, -0.06, true); adorno("turron", 226, 566, 140, 0.05, true); adorno("camaron", 826, 560, 120, -0.2); adorno("tinta", 1148, 558, 130, 0.08);
+} else {
+  guirnalda(0, 1080, 186, 26);
+  adorno("canela", 90, 805, 200, -0.08, true); adorno("tinta", 992, 805, 190, 0.08); adorno("turron", 228, 842, 140, 0.04, true);
+  adorno("camaron", 100, 128, 110, 0.5); adorno("dorado", 984, 128, 110, -0.5, true);
 }
 document.title = "listo";
 </script>

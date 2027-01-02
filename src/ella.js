@@ -2,6 +2,7 @@
 // Cada cuadro se redibuja según la pose, así nada se atraviesa.
 import * as THREE from "three";
 import { lapiz } from "./gatos.js";
+import { camaron } from "./camaron.js";
 import { guardaCuadros } from "./cuadros.js";
 
 export const AN = 512, AL = 768;
@@ -17,6 +18,11 @@ export const CONJUNTOS = [
   { id: "gala", nombre: "Alfombra roja", nota: "vestido largo vino", torso: "gala", tela: "#8e1f44", manga: "sin", falda: "larga", pierna: ["media", "#8e1f44"], zapato: "tacon" },
   { id: "rock", nombre: "Concierto", nota: "cuero y cuadros", torso: "chaqueta", tela: "#332a38", manga: "larga", falda: "cuadros", pierna: ["media", "#342838"], zapato: "plataforma" },
   { id: "pijama", nombre: "Pijama gatuna", nota: "sudadera con orejas", torso: "sudadera", tela: "#7d68aa", manga: "larga", pierna: ["suelto", "#443d64"], zapato: "pantufla", orejas: true },
+  // estos cuatro se ganan explorando: cada uno lo trae un secreto de la casa
+  { id: "canela", secreto: "canela", busca: "el Poni Canela", nombre: "Dulce Canela", nota: "olanes rosas y capa corta", torso: "blusa", tela: "#f6b4cc", manga: "globo", falda: "olanes", olanes: ["#e8699a", "#ffd0e0", "#e8699a"], capa: "#b0306a", pierna: ["media", "#f4e4ea"], zapato: "charol", estampa: "estrellas" },
+  { id: "turron", secreto: "turron", busca: "el Poni Luna Turrón", nombre: "Luna de turrón", nota: "vestido turquesa con estrellas", torso: "gala", tela: "#1f8a9a", manga: "sin", falda: "larga", pliegue: "#9af0e0", capa: "#5a3a9a", pierna: ["media", "#1f8a9a"], zapato: "tacon", estampa: "estrellas" },
+  { id: "tinta", secreto: "tinta", busca: "el Poni Tinta", nombre: "Pluma y tinta", nota: "capa de reportera y cuadros", torso: "cuello", tela: "#26306a", manga: "larga", falda: "cuadros", capa: "#8a1c34", pierna: ["media", "#1a1c38"], zapato: "bota" },
+  { id: "dorado", secreto: "dorado", busca: "el Camarón Dorado", nombre: "Camarón dorado", nota: "gala de oro", torso: "gala", tela: "#c8921c", manga: "sin", falda: "larga", pliegue: "#fff0b0", capa: "#7a1c3a", pierna: ["media", "#c8921c"], zapato: "tacon", estampa: "camaron" },
 ];
 export const ZAPATOS = [
   { id: "botin", nombre: "Botines" }, { id: "bota", nombre: "Botas altas" }, { id: "tenis", nombre: "Tenis blancos" }, { id: "rojos", nombre: "Tenis rojos" },
@@ -275,6 +281,12 @@ export function dibujarElla(c, cfg, pose = posar("quieta"), { espalda = false, c
     if (cruza) { dibuja([patas[0]]); dibuja([patas[1]]); }
     else { dibuja(patas); if (!perfil) linea([[x, 556], [x + 1, 582], [x, 600]], 3.5, TINTA, 0.5, 0.8); }
   };
+  // la capa cae por detrás de todo el cuerpo
+  if (o.capa) mover(() => {
+    const y = sentada ? 500 : 640;
+    forma([[214, 240], [298, 240], [352, 300], [378, y - 30], [330, y - 2], [296, y - 26], [256, y], [216, y - 26], [182, y - 2], [134, y - 30], [160, 300]], o.capa, { sombra: 0.7, grosor: 4 });
+    for (const k of [-1, 1]) linea([[X + k * 44, 262], [X + k * 74, y - 90], [X + k * 96, y - 34]], 4, TINTA, 2, 0.6);
+  });
   if (!sentada) piernas();
 
   /* torso */
@@ -341,7 +353,8 @@ export function dibujarElla(c, cfg, pose = posar("quieta"), { espalda = false, c
     }
 
     /* falda */
-    if (o.falda === "olanes") [[410, 456, 52, 72, "#37323f"], [448, 496, 62, 84, "#534c64"], [488, 534, 74, 96, "#37323f"]].forEach(([y0, y1, a, b, col]) => {
+    if (o.falda === "olanes") [[410, 456, 52, 72, "#37323f"], [448, 496, 62, 84, "#534c64"], [488, 534, 74, 96, "#37323f"]].forEach(([y0, y1, a, b, base], i) => {
+      const col = o.olanes?.[i] ?? base;
       if (sentada && y0 > 470) return;
       forma([[X - a, y0], [X + a, y0], [X + b, y1 - 6], [X + b * 0.6, y1 + 5], [X + b * 0.2, y1 - 4], [X - b * 0.2, y1 + 5], [X - b * 0.6, y1 - 4], [X - b, y1 + 3]], col, { sombra: 0.6, grosor: 3 });
     });
@@ -356,8 +369,10 @@ export function dibujarElla(c, cfg, pose = posar("quieta"), { espalda = false, c
     if (o.falda === "larga") {
       const p = sentada ? [[198, 408], [314, 408], [352, 462], [348, 560], [356, 622], [256, 634], [156, 622], [164, 560], [160, 462]] : [[200, 408], [312, 408], [326, 500], [340, 620], [372, 722], [300, 712], [256, 728], [212, 712], [140, 722], [172, 620], [186, 500]];
       forma(p, tela);
-      for (const dx of [-34, 4, 40]) linea([[X + dx * 0.5, 440], [X + dx, 560], [X + dx * 1.5, sentada ? 616 : 704]], 3.5, "#c04868", 2, 0.7);
+      for (const dx of [-34, 4, 40]) linea([[X + dx * 0.5, 440], [X + dx, 560], [X + dx * 1.5, sentada ? 616 : 704]], 3.5, o.pliegue ?? "#c04868", 2, 0.7);
     }
+    if (o.estampa === "estrellas") for (let i = 0; i < 14; i++) { const x = 212 + ((i * 47) % 90), y = 300 + ((i * 83) % (o.falda === "larga" && !sentada ? 370 : 200)), r = 4 + (i % 3) * 2; forma([[x, y - r * 1.6], [x + r * 0.4, y - r * 0.4], [x + r * 1.6, y], [x + r * 0.4, y + r * 0.4], [x, y + r * 1.6], [x - r * 0.4, y + r * 0.4], [x - r * 1.6, y], [x - r * 0.4, y - r * 0.4]], "#fff0b0", { sombra: 0, grosor: 1.5 }); }
+    if (o.estampa === "camaron") camaron(c, 256, 340, 30);
     if (cfg.mano === "bolso" && !soloRopa) {
       linea([[196, 268], [172, 340], [158, 420]], 7, "#5a3624", 1);
       forma([[128, 412], [188, 412], [196, 470], [120, 470]], "#7a4630"); forma([[128, 412], [188, 412], [184, 434], [132, 434]], "#5a3624", { sombra: 0.3, grosor: 3 }); punto(158, 434, 5, ORO);
