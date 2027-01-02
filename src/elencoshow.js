@@ -92,8 +92,8 @@ export function crearElencoShow(caja, cfg) {
   function abrir() {
     parar(); caja.hidden = false; caja.replaceChildren(); S.activar();
     cine = apertura(caja, { fichas: FICHAS, arte, alTerminar: () => { cine = null; foto(); } });
-    mandos(boton("saltar", "Saltar a la foto", () => { S.callar(); foto(); }));
-    S.musica("opening", cine.duracion);
+    mandos(boton("saltar", "Saltar a la foto", foto));
+    S.fiesta(); // sigue sonando en las fichas y la foto, hasta cerrar y volver a la entrada
   }
   return { abrir, cerrar, foto, ficha, get cine() { return cine; } };
 }

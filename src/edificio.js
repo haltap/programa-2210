@@ -81,7 +81,8 @@ function calle(g, fijo, vivos) {
       if (prende) { c.fillStyle = "#6a1c30"; c.beginPath(); c.moveTo(0, 0); c.lineTo(28, 0); c.quadraticCurveTo(12, 80, 4, 140); c.lineTo(0, 140); c.fill(); }
       c.strokeStyle = "#ffffff30"; c.lineWidth = 7; c.beginPath(); c.moveTo(14, 120); c.lineTo(60, 14); c.stroke(); c.fillStyle = "#14101e"; c.fillRect(43, 0, 4, 140); c.fillRect(0, 60, 90, 4); }), F + 0.11, y, z, Math.PI / 2);
     for (const d of [-0.57, 0.57]) caja(fijo, 0.22, 1.66, 0.09, 0x9a94c0, F + 0.12, y, z + d, 0.008);
-    pieza(new THREE.TorusGeometry(0.5, 0.06, 6, 20, Math.PI), toon(ORO), { x: F + 0.16, y: y + 0.76, z, borde: 0.01, padre: fijo }).rotation.y = Math.PI / 2; fijo.children.at(-1).scale.y = 0.6;
+    if (y > P2) { const arco = pieza(new THREE.TorusGeometry(0.5, 0.06, 6, 20, Math.PI), toon(ORO), { x: F + 0.16, y: y + 0.76, z, borde: 0.01, padre: fijo }); arco.rotation.y = Math.PI / 2; arco.scale.y = 0.6; } // bajo el balcón no: asomaría por su piso
+    else caja(fijo, 0.3, 0.08, 1.24, ORO, F + 0.16, y + 0.72, z, 0.008);
     caja(fijo, 0.34, 0.1, 1.3, 0xb8a888, F + 0.18, y - 0.86, z, 0.008);
     if (prende) halo(g, F + 0.45, y, z, 1.7, 0xffb860, 0.22);
   }
@@ -132,8 +133,8 @@ function calle(g, fijo, vivos) {
   for (let i = 0; i <= 20; i++) { const z = -2 + i * 0.2; bola(fijo, 0.04, ORO, F + 1.98, 3.46, z, 0).material = brillo(0xfff0c0); focos.push(halo(g, F + 2.02, 3.46, z, 0.22, 0xffc860, 0.7)); }
   for (let i = 0; i < 7; i++) for (const z of [-1.5, 0, 1.5]) bola(fijo, 0.035, ORO, F + 0.3 + i * 0.25, 3.3, z, 0).material = brillo(0xfff0c0);
   for (const k of [-1, 1]) { tubo(fijo, 0.03, 0.03, 2.3, ORO, F + 1.6, 4.5, k * 1.9, 0).rotation.z = 0.75;
-    plano(g, 0.55, 2.6, lienzo(110, 520, (c) => { c.fillStyle = "#2a0a1c"; c.fillRect(0, 0, 110, 520); c.strokeStyle = "#c9a44c"; c.lineWidth = 8; c.strokeRect(6, 6, 98, 508); c.font = '700 86px "Special Elite", monospace'; c.textAlign = "center"; c.fillStyle = "#ffb0d0"; c.shadowColor = "#ff5a96"; c.shadowBlur = 24; [..."22·10"].forEach((l, i) => c.fillText(l, 55, 112 + i * 90)); }), F + 0.5, 5.4, k * 3.5, Math.PI / 2);
-    halo(g, F + 0.9, 5.4, k * 3.5, 2.2, 0xff5a96, 0.28); }
+    plano(g, 0.55, 2.6, lienzo(110, 520, (c) => { c.fillStyle = "#2a0a1c"; c.fillRect(0, 0, 110, 520); c.strokeStyle = "#c9a44c"; c.lineWidth = 8; c.strokeRect(6, 6, 98, 508); c.font = '700 86px "Special Elite", monospace'; c.textAlign = "center"; c.fillStyle = "#ffb0d0"; c.shadowColor = "#ff5a96"; c.shadowBlur = 24; [..."22·10"].forEach((l, i) => c.fillText(l, 55, 112 + i * 90)); }), F + 0.5, 5.4, k * 4.16, Math.PI / 2);
+    halo(g, F + 0.9, 5.4, k * 4.16, 2.2, 0xff5a96, 0.28); }
   plano(g, 1.5, 0.34, rotulo("ENTRADA DE ARTISTAS", { w: 620, h: 140, px: 44 }), F + 0.5, 2.9, 0, Math.PI / 2);
   charco(g, F + 1.4, 0, 3.4, 3.6, 0xffb860, 0.03, 0.45);
   for (const z of [-1.7, 1.7]) { caja(fijo, 0.14, 0.4, 0.2, HIERRO, F + 0.4, 2.35, z, 0.008); bola(fijo, 0.08, ORO, F + 0.52, 2.35, z, 0).material = brillo(0xffe2a0); halo(g, F + 0.54, 2.35, z, 1, 0xffb860, 0.6); }
@@ -144,7 +145,8 @@ function calle(g, fijo, vivos) {
     reflector(g, new THREE.Vector3(x, 3.3, z), new THREE.Vector3(x, 0, z), 1.2, 0xffd8a0, 0.12); charco(g, x, z, 2.8, 2.8, 0xffd090, 0.02, 0.35);
   }
   // escaleras de incendios
-  for (const z of [-5.55, 5.55]) { for (const y of [4.2, 7.35]) { caja(fijo, 0.7, 0.05, 1.9, HIERRO, F + 0.55, y, z, 0.008); for (let i = 0; i <= 7; i++) tubo(fijo, 0.012, 0.012, 0.7, HIERRO, F + 0.88, y + 0.35, z - 0.9 + i * 0.257, 0); caja(fijo, 0.04, 0.04, 1.9, HIERRO, F + 0.88, y + 0.7, z, 0); } caja(fijo, 0.08, 3.2, 0.34, HIERRO, F + 0.6, 5.8, z, 0).rotation.x = 0.55; }
+  for (const z of [-5.55, 5.55]) { for (const y of [4.2, 7.35]) { caja(fijo, 0.7, 0.05, 1.9, HIERRO, F + 0.55, y, z, 0.008); for (let i = 0; i <= 7; i++) tubo(fijo, 0.012, 0.012, 0.7, HIERRO, F + 0.88, y + 0.35, z - 0.9 + i * 0.257, 0); caja(fijo, 0.04, 0.04, 1.9, HIERRO, F + 0.88, y + 0.7, z, 0);
+    for (const d of [-0.62, 0, 0.62]) { tubo(fijo, 0.09, 0.07, 0.16, 0x9a4a2a, F + 0.68, y + 0.11, z + d, 0.006); for (let q = 0; q < 5; q++) bola(fijo, 0.055, q % 2 ? 0x2a6a3a : 0xe85a78, F + 0.68 + Math.cos(q * 2.4) * 0.07, y + 0.25 + (q % 3) * 0.03, z + d + Math.sin(q * 2.4) * 0.07, 0.004); } } } // balcones de geranios, sin travesaños sobre las ventanas
   ciudadNocturna(g, F, vivos);
   plano(g, 90, 34, cielo(), E - 14, 13, 0, Math.PI / 2);
 

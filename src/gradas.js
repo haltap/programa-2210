@@ -35,7 +35,7 @@ export function gradasSegun(base, respuesta, previas, cita) {
   const dicho = [respuesta, ...previas].find((t) => t && TEMAS.some(([re]) => re.test(t)));
   const tema = dicho && TEMAS.find(([re]) => re.test(dicho));
   if (tema) return { ...base, pregunta: tema[1], opciones: tema[2] };
-  if (!respuesta) return base;
+  if (!respuesta || respuesta.trim().split(/\s+/).length <= 2) return base; // un «sí» no da para repreguntar sobre él
   const i = previas.length % LIBRES.length;
   return { ...base, pregunta: LIBRES[i](cita(respuesta)), opciones: FINALES[i] };
 }

@@ -72,7 +72,7 @@ export function crearLlegada({ escena, camara, plato }) {
       // el auto viene rodando por la carretera y frena frente al teatro
       const k = tope(s / 7), zAuto = -42 * (1 - k) ** 2.2;
       edificio.auto.pos(zAuto); edificio.auto.abrir(suave(tope((s - 10.6) / 1.1)));
-      if (s < 3.8) vista = [V3(LIMO + 5.6 - s * 0.2, 1.05 + s * 0.1, zAuto + 7 - s * 0.6), V3(LIMO, 1.05, zAuto), 50]; // a ras del asfalto, con las ruedas girando
+      if (s < 3.8) vista = [V3(LIMO + 4 - s * 0.1, 1.05 + s * 0.1, zAuto + 7 - s * 0.6), V3(LIMO, 1.05, zAuto), 50]; // a ras del asfalto, con las ruedas girando
       else if (s < 7) vista = [V3(LIMO + 5.2, 3.4 - (s - 3.8) * 0.35, 9.5 - (s - 3.8) * 0.9), V3(LIMO - 4, 2.1, zAuto * 0.6), 58]; // llega al teatro
       if (s < 12) { z = 0; y = ojo; }
       edificio.puertas.abrir(suave(tope((s - 17.8) / 1.4)) * (1 - tope((s - 22.4) / 1)));
@@ -133,7 +133,7 @@ export function crearLlegada({ escena, camara, plato }) {
   return {
     edificio,
     get activa() { return activa; },
-    abrir(f) { S.musica("jazz", 24); S.murmullo(0.05); empezar("entrada", f); t = 5; poner(t, 0); }, // entra ya con el auto frenando: menos cine
+    abrir(f) { S.musica("jazz", 24); S.murmullo(0.05); empezar("entrada", f); }, // empieza con el auto todavía lejos, viniendo por la carretera
     subir(f) { empezar("ascensor", f); },
     animar(dt, tiempo) {
       t += dt;

@@ -120,20 +120,133 @@ export function murmullo(fuerza) {
   rumor.gain.setTargetAtTime(fuerza * 0.3, ctx.currentTime, 0.4);
 }
 
-// música de ascensor, en bucle mientras ella va dentro
-let hilo = null;
-export function musicaAscensor(si) {
-  if (!ctx || si === !!hilo) return;
-  if (!si) { hilo.parar(0.6); hilo = null; return; }
-  hilo = poner("ascensor", { fuerza: 0.35, bucle: true });
+// música de ascensor: suena desde la caja, más fuerte cuanto más cerca (0 lejos, 1 dentro)
+let hilo = null, volHilo = null, cercania = 0;
+export function musicaAscensor(k) {
+  if (!ctx) return;
+  cercania = k;
+  if (k <= 0.005) { if (hilo) { hilo.parar(1.2); hilo = volHilo = null; } return; }
+  if (!hilo) { volHilo = ctx.createGain(); volHilo.gain.value = 0; volHilo.connect(salida); hilo = poner("ascensor", { destino: volHilo, bucle: true }); }
+  volHilo.gain.setTargetAtTime(0.38 * k, ctx.currentTime, 0.3);
 }
+
+/* ---------- la música de fondo: compuesta aquí, nota por nota (propia, sin derechos de nadie), una por cada rincón ---------- */
+const hz = (n) => 440 * 2 ** ((n - 69) / 12); // de nota MIDI a frecuencia
+function timbre(bus, clase, n, t, dura, v) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = clase === "bajo" || clase === "piano" ? "triangle" : "sine"; o.frequency.value = hz(n);
+  const ataque = clase === "colchon" ? dura * 0.35 : 0.012;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + ataque); g.gain.exponentialRampToValueAtTime(0.0001, t + dura);
+  o.connect(g).connect(bus); o.start(t); o.stop(t + dura + 0.05);
+  const sobre = { piano: [12, 0.22], campanita: [24, 0.18], vibra: [19, 0.12] }[clase]; // un armónico que le da cuerpo
+  if (sobre) { const o2 = ctx.createOscillator(), g2 = ctx.createGain(); o2.frequency.value = hz(n + sobre[0]); g2.gain.setValueAtTime(v * sobre[1], t); g2.gain.exponentialRampToValueAtTime(0.0001, t + dura * 0.45); o2.connect(g2).connect(bus); o2.start(t); o2.stop(t + dura * 0.5); }
+}
+function escobilla(bus, t, v, f = 5200, dura = 0.07) {
+  if (!blanco) { blanco = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = blanco.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = ctx.createBufferSource(), fil = ctx.createBiquadFilter(), g = ctx.createGain();
+  s.buffer = blanco; fil.type = "bandpass"; fil.frequency.value = f; fil.Q.value = 0.9;
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dura);
+  s.connect(fil).connect(g).connect(bus); s.start(t, Math.random() * 0.8, dura + 0.02);
+}
+let blanco = null;
+// cada tema: pulso (segundos), tiempos por compás, acordes [bajo, notas] y una melodía (grado del acorde o null) por corcheas
+const _ = null;
+const FONDOS = {
+  calle: { pulso: 0.82, tiempos: 4, timbre: "vibra", bajo: "camina", ritmo: "escobillas", melodia: [_, _, 2, _, _, 3, 1, _, _, _, 0, _, 2, _, _, _],
+    acordes: [[38, [65, 69, 72, 76]], [43, [65, 67, 70, 74]], [36, [64, 67, 71, 74]], [45, [61, 67, 70, 73]]] },
+  vestibulo: { pulso: 0.56, tiempos: 3, timbre: "piano", bajo: "vals", ritmo: "nada", melodia: [3, _, 2, 1, _, _, 0, _, 1, 2, _, _],
+    acordes: [[45, [60, 64, 69, 72]], [41, [60, 65, 69, 72]], [38, [62, 65, 69, 74]], [40, [62, 64, 68, 71]]] },
+  planta2: { pulso: 0.52, tiempos: 4, timbre: "piano", bajo: "salta", ritmo: "chasquido", melodia: [0, _, 1, _, 2, 1, _, _, 3, _, 2, _, 1, _, 0, _],
+    acordes: [[43, [62, 67, 71, 74]], [40, [64, 67, 71, 76]], [36, [64, 67, 72, 76]], [38, [62, 66, 69, 72]]] },
+  balcon: { pulso: 0.92, tiempos: 4, timbre: "vibra", bajo: "largo", ritmo: "nada", arpegio: true, melodia: [_, _, _, _, 3, _, _, _, _, _, 2, _, _, _, _, _],
+    acordes: [[41, [65, 69, 72, 76]], [40, [64, 67, 71, 74]], [38, [65, 69, 72, 74]], [36, [64, 67, 71, 74]]] },
+  pasillo: { pulso: 0.66, tiempos: 4, timbre: "campanita", bajo: "ronda", ritmo: "escobillas", melodia: [_, 2, _, _, _, 1, _, 0, _, _, 3, _, _, _, _, _],
+    acordes: [[40, [64, 67, 71, 74]], [40, [64, 67, 70, 73]], [36, [64, 67, 72, 74]], [35, [63, 66, 69, 72]]] },
+  camerino: { pulso: 0.74, tiempos: 4, timbre: "campanita", bajo: "largo", ritmo: "nada", arpegio: true, melodia: [2, _, 3, _, 1, _, _, _, 0, _, 1, _, 2, _, _, _],
+    acordes: [[36, [72, 76, 79, 83]], [45, [72, 76, 81, 84]], [41, [72, 77, 81, 84]], [43, [71, 74, 79, 83]]] },
+  artista: { pulso: 0.6, tiempos: 4, timbre: "piano", bajo: "salta", ritmo: "escobillas", melodia: [1, 2, _, 3, _, _, 2, _, 0, _, 1, _, _, _, _, _],
+    acordes: [[39, [63, 67, 70, 74]], [44, [63, 68, 72, 75]], [41, [65, 68, 72, 75]], [46, [62, 65, 68, 72]]] },
+  plato: { pulso: 0.7, tiempos: 4, timbre: "vibra", bajo: "camina", ritmo: "escobillas", melodia: [_, _, _, _, 2, _, 1, _, _, _, _, _, 0, _, _, _],
+    acordes: [[46, [62, 65, 69, 72]], [43, [62, 65, 70, 74]], [36, [63, 67, 70, 74]], [41, [63, 65, 69, 74]]] },
+};
+let fondo = null, ocupada = 0; // «ocupada»: hasta cuándo suena otra música (la apertura o una entrada) y esta calla
+export function ambiente(zona, fuerza = 1) {
+  if (!ctx) return;
+  const ahora = ctx.currentTime;
+  if (fondo?.zona !== zona) {
+    if (fondo) { const viejo = fondo.bus; viejo.gain.setTargetAtTime(0, ahora, 0.6); setTimeout(() => viejo.disconnect(), 3500); }
+    fondo = null;
+    if (!zona) return;
+    const bus = ctx.createGain(); bus.gain.value = 0; bus.connect(salida);
+    fondo = { zona, bus, paso: 0, cuando: ahora + 0.1 };
+  }
+  if (!fondo) return;
+  fondo.bus.gain.setTargetAtTime(ahora < ocupada ? 0 : fuerza * Math.max(0, 1 - cercania * 1.2), ahora, 0.7);
+  const T = FONDOS[zona], medio = T.pulso / 2, porCompas = T.tiempos * 2;
+  if (fondo.cuando < ahora) fondo.cuando = ahora + 0.05;
+  while (fondo.cuando < ahora + 0.4) {
+    const i = fondo.paso++, t = fondo.cuando, en = i % porCompas, [raiz, notas] = T.acordes[Math.floor(i / porCompas) % T.acordes.length], b = fondo.bus;
+    fondo.cuando += medio * (T.ritmo === "escobillas" ? (i % 2 ? 0.84 : 1.16) : 1); // con un poco de columpio
+    if (en === 0) for (const n of notas.slice(0, 3)) timbre(b, "colchon", n - 12, t, medio * porCompas * 1.05, 0.018);
+    if (T.bajo === "camina" && en % 2 === 0) timbre(b, "bajo", raiz + [0, 7, 10, 7][en / 2], t, T.pulso * 0.9, 0.11);
+    if (T.bajo === "vals") { if (en === 0) timbre(b, "bajo", raiz, t, T.pulso, 0.12); else if (en % 2 === 0) for (const n of notas.slice(0, 3)) timbre(b, "piano", n - 12, t, T.pulso * 0.7, 0.022); }
+    if (T.bajo === "salta" && (en === 0 || en === 3 || en === 4 || en === 6)) timbre(b, "bajo", raiz + (en === 4 ? 7 : en === 6 ? 12 : 0), t, T.pulso * 0.6, 0.09);
+    if (T.bajo === "largo" && en === 0) timbre(b, "bajo", raiz, t, T.pulso * 3.6, 0.08);
+    if (T.bajo === "ronda" && en % 2 === 0) timbre(b, "bajo", raiz + [0, 0, 3, 2][en / 2], t, T.pulso * 0.55, 0.1);
+    if (T.ritmo === "escobillas" && en % 2) escobilla(b, t, 0.022);
+    if (T.ritmo === "escobillas" && en % 4 === 2) escobilla(b, t, 0.035, 2600, 0.16);
+    if (T.ritmo === "chasquido" && en % 4 === 2) escobilla(b, t, 0.06, 1800, 0.04);
+    if (T.arpegio && en % 2 === 0) timbre(b, T.timbre, notas[(en / 2) % notas.length], t, T.pulso * 1.6, 0.03);
+    const g = T.melodia[i % T.melodia.length];
+    if (g !== null) timbre(b, T.timbre, notas[g] + (T.arpegio ? 0 : 12), t, T.pulso * (T.timbre === "vibra" ? 2.2 : 1.3), 0.05);
+  }
+}
+/* ---------- la canción del elenco: un charlestón gatuno compuesto aquí, que da vueltas hasta volver a la entrada ---------- */
+let jarana = null;
+const FIESTA_ACORDES = [[48, [64, 67, 72]], [45, [64, 69, 72]], [50, [65, 69, 74]], [43, [65, 71, 74]], [48, [64, 67, 72]], [52, [64, 68, 71]], [53, [65, 69, 72]], [43, [65, 71, 74]]];
+const FIESTA_MELODIA = [ // ocho corcheas por compás (0 = silencio); una vuelta A y una B
+  76, 0, 79, 76, 72, 0, 74, 76, 0, 76, 74, 72, 69, 0, 72, 0, 74, 0, 77, 74, 69, 0, 72, 74, 79, 78, 77, 74, 71, 0, 67, 0,
+  76, 0, 79, 76, 84, 0, 83, 79, 80, 0, 80, 83, 80, 76, 71, 0, 81, 79, 77, 72, 81, 0, 79, 77, 74, 0, 74, 76, 79, 0, 0, 0,
+  84, 84, 0, 81, 79, 0, 76, 0, 81, 81, 0, 76, 72, 0, 69, 0, 77, 77, 0, 81, 86, 0, 81, 0, 83, 81, 79, 77, 74, 71, 67, 0,
+  72, 76, 79, 84, 0, 79, 84, 0, 83, 80, 76, 71, 0, 76, 80, 0, 81, 0, 84, 81, 77, 0, 72, 0, 74, 77, 79, 83, 84, 0, 84, 0,
+];
+export function fiesta() {
+  if (!ctx || jarana) return;
+  callar();
+  ocupada = Infinity; // mientras suena, la música de los rincones calla
+  const bus = ctx.createGain(); bus.gain.value = 0.9; bus.connect(salida);
+  let i = 0, cuando = ctx.currentTime + 0.08;
+  const golpe = () => {
+    if (cuando < ctx.currentTime) cuando = ctx.currentTime + 0.05;
+    while (cuando < ctx.currentTime + 0.4) {
+      const en = i % 8, compas = Math.floor(i / 8), [raiz, notas] = FIESTA_ACORDES[compas % 8], t = cuando, n = FIESTA_MELODIA[i % FIESTA_MELODIA.length];
+      if (en % 2 === 0) timbre(bus, "bajo", en % 4 === 0 ? raiz - 12 : raiz - 5, t, 0.22, 0.2); // bajo saltarín
+      else for (const x of notas) timbre(bus, "piano", x - 12, t, 0.13, 0.04); // el «chán» a contratiempo
+      if (en % 4 === 0) escobilla(bus, t, 0.2, 140, 0.12); // bombo
+      if (en % 4 === 2) { escobilla(bus, t, 0.14, 1600, 0.09); escobilla(bus, t + 0.018, 0.1, 2100, 0.08); } // palmas
+      escobilla(bus, t, en % 2 ? 0.045 : 0.02, 8000, 0.03);
+      if (n) timbre(bus, "campanita", n, t, 0.24, 0.11);
+      if (compas % 8 === 7 && en === 6) maullidoGrabado(1.15, 0.35); // y el gato que remata la vuelta
+      i++; cuando += en % 2 ? 0.14 : 0.19; // con columpio
+    }
+  };
+  golpe();
+  jarana = { bus, reloj: setInterval(golpe, 110) };
+}
+function pararFiesta() {
+  if (!jarana) return;
+  clearInterval(jarana.reloj); const b = jarana.bus; jarana = null;
+  b.gain.setTargetAtTime(0, ctx.currentTime, 0.15); setTimeout(() => b.disconnect(), 900);
+}
+
 // música de cada entrada, hecha nota por nota
 let sonando = [];
 let cinta = null;
-export function callar() { sonando.forEach((g) => g.disconnect()); sonando = []; cinta?.parar(0.3); cinta = null; }
+export function callar() { pararFiesta(); ocupada = 0; sonando.forEach((g) => g.disconnect()); sonando = []; cinta?.parar(0.3); cinta = null; }
 export function musica(estilo, s = 10) {
   if (!ctx) return;
   callar();
+  ocupada = ctx.currentTime + s;
   if (estilo === "opening" || estilo === "jazz") { cinta = poner("apertura", { fuerza: 0.55, dura: s }); return; }
   const bus = ctx.createGain(); bus.connect(salida); sonando.push(bus);
   const real = salida; salida = bus;

@@ -326,10 +326,10 @@ function dirigir(dt) {
   }
   const X = CAMERINO;
   if (fase === "camerino") {
-    const E1 = X - 1.0; // ella se hace a un lado: el armario abierto se ve entero
-    const cerca = { pelo: [V(E1, 1.55, 2), V(E1, 1.45, -0.05), 40], zapatos: [V(E1 + 0.4, 0.8, 1.9), V(E1, 0.28, -0.05), 42], extras: [V(E1, 1.45, 2.4), V(E1, 1.22, -0.05), 42] }[seccion];
+    const E1 = X - 0.1; // ella al centro, delante de su armario
+    const cerca = { pelo: [V(E1, 1.55, 2.3), V(E1, 1.45, 0.25), 40], zapatos: [V(E1, 0.8, 2.2), V(E1, 0.28, 0.25), 42], extras: [V(E1, 1.45, 2.7), V(E1, 1.22, 0.25), 42] }[seccion];
     if (cerca) return ponerCamara(...cerca, k);
-    return ponerCamara(V(X - 0.1, 1.5, 2.45), V(X - 0.1, 1.15, -1.4), camara.aspect < 1.6 ? 66 : 58, k); // por delante del perchero
+    return ponerCamara(V(E1, 1.5, 3), V(E1, 1.1, -0.8), camara.aspect < 1.6 ? 62 : 54, k); // por delante del perchero
   }
   if (fase === "saliendo") return ponerCamara(V(PASILLO + 5.5, 1.7, 0), V(PASILLO + 9, 1.3, 0), 60, k * 1.5);
   if (fase === "presenta") {
@@ -473,7 +473,7 @@ function usar(id) {
   if (id === "equipo") return oirEquipo();
   if (id === "cambiarse") {
     mundo.reponer(); alas.mostrar(null); lugar = "camerino"; fase = "camerino"; ponerLibre(false); plato.abrirArmario(true);
-    document.body.classList.remove("paseo"); $("#pad").hidden = true; $("#pasillo-menu").hidden = true; ponerla(CAMERINO - 1, -0.05, 0.12); $("#camerino").hidden = false; document.body.classList.add("con-panel"); return;
+    document.body.classList.remove("paseo"); $("#pad").hidden = true; $("#pasillo-menu").hidden = true; ponerla(CAMERINO - 0.1, 0.25, 0); $("#camerino").hidden = false; document.body.classList.add("con-panel"); return;
   }
   // atajos de prueba
   if (id === "ascensor") return mundo.ir(3, ella.raiz.position);
@@ -627,13 +627,26 @@ const cita = (t) => { if (t.length <= 70) return t.replace(/[.\s]+$/, ""); const
 const ECOS = [
   (t) => `«${t}». Así la voy a presentar, palabra por palabra. Que conste en el libreto.`,
   (t) => `«${t}»… Vinilo, ¿la tenemos? Póngala bajito, que quiero oír el resto.`,
-  (t) => `«${t}». Lo apunto en la servilleta de emergencias, la de los días grises.`,
-  (t) => `Un programa de «${t}». Ya me preocupa: suena a que me quita el horario.`,
+  (t) => `«${t}». Lo anoto con tinta, no con lápiz. Esto ya no se borra.`,
+  (t) => `«${t}». Queda en cartelera. Yo pongo las palomitas, y no respondo si me las como antes.`,
   (t) => `«${t}». Doña Lila, tome nota, que yo tengo las patas ocupadas.`,
-  (t) => `Conque «${t}». Siete temporadas en antena y nadie había atinado.`,
+  (t) => `«${t}». Que conste que la servilleta la escribió la fila cuatro. Yo soy inocente.`,
   (t) => `«${t}». Escuche ese silencio: hasta la última fila se quedó quieta.`,
 ];
 const OIDAS = ["(se ajusta el monóculo y escucha hasta el final)", "(manda callar a la banda con una sola ceja)", "(cierra los ojos; nadie sabe si medita o disfruta)"];
+// preguntas que se contestan con un «sí» o un «no» (o «cualquiera»): cada una tiene su remate y no se regaña por corta
+const CORTITAS = {
+  2: { si: [14, "picardia", "fiesta", "¡Se le nota! Cabina, que quede grabado: el caballero es transparente como pecera recién lavada."], no: [2, "intriga", "ooh", "¿Que no se le nota? Que alguien le avise que suba el volumen, porque aquí atrás ya lo oímos todos."] },
+  3: { igual: [6, "ceja", "risa", "Cualquiera. Peligrosísimo: acaba de autorizar una de tres horas sobre la vida del atún."] },
+  4: { si: [16, "sorpresa", "fiesta", "¡Hay posibilidad! Doña Lila, siéntese. Seguridad, traiga las sales. Esto lo repetimos en el resumen de la semana."], no: [-4, "intriga", "aplauso", "Queda dicho con honestidad, y se respeta. Un buen amigo también merece su aplauso."] },
+  5: { si: [-2, "ceja", "risa", "Le importa. Anotado: que el acusado traiga acta de nacimiento y una disculpa bien redactada."], no: [12, "rie", "fiesta", "¡No le importa! El acusado queda absuelto, aunque la cuna se la vamos a seguir vigilando."] },
+};
+function cortita(i, t) {
+  const plano = t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z ]/g, " ").trim();
+  if (plano.split(/\s+/).length > 4) return null;
+  const cual = /^(cualquiera|me da igual|da igual|la que sea)/.test(plano) ? "igual" : /^(no|nop|nel|para nada|claro que no)\b/.test(plano) ? "no" : /^(si+|claro|obvio|por supuesto|sip|tal vez si|creo que si)\b/.test(plano) ? "si" : null;
+  return CORTITAS[i]?.[cual] ?? null;
+}
 function preguntar(i, antes = "") {
   const repite = i === n && antes;
   n = i;
@@ -652,10 +665,12 @@ $("#texto").oninput = (e) => {
 $("#responder").onsubmit = (ev) => {
   ev.preventDefault();
   if (grabadora) return;
-  const texto = $("#texto").value.trim(), broma = audio ? null : chiste(texto);
+  const texto = $("#texto").value.trim(), corta = audio ? null : cortita(n, texto), broma = audio || corta ? null : chiste(texto);
   voz?.pause();
   if (broma && intentos < 2) { intentos++; S.reir(); mover(-6); plato.celebrar(2.2, "risa"); publicoHasta = tiempo + 2.2; tCorte = 0; preguntar(n, broma); gesticular("rie", 1.8); return; }
   const r = analizar(texto, audio);
+  if (corta) Object.assign(r, { tema: null, sube: corta[0] });
+  else if (r.tema === "plano" && [0, 1, 3].includes(n)) Object.assign(r, { tema: null, sube: 3 }); // un título o un apodo cortos están bien
   respuestas.push({ texto, audio, sube: r.sube, frase: r.frase });
   dudas.push({ n, pregunta: PREGUNTAS[n], segundos: Math.round(tiempo - desde), intentos, peso: tiempo - desde + intentos * 15 + borrados });
   $("#responder").hidden = true; $("#texto").blur();
@@ -668,7 +683,7 @@ $("#responder").onsubmit = (ev) => {
   decir(eco); gesticular(["intriga", "ceja", "picardia", "sorpresa"][n % 4], 2.4);
   despues(1.1, () => { const [sonido, gesto] = [[S.asombro, "ooh"], [S.reir, "risa"], [S.ternura, "ooh"], [() => S.aplaudir(1.8), "aplauso"]][n % 4]; sonido(); plato.celebrar(1.8, gesto); });
   cuandoCalle(2.2, async () => {
-    const m = REMATES[r.tema ?? "otro"] ?? REMATES.otro, ia = await pensado;
+    const m = corta ? { cara: corta[1], publico: corta[2], lineas: Array(3).fill(corta[3]) } : REMATES[r.tema ?? "otro"] ?? REMATES.otro, ia = await pensado;
     gradaPensada = ia?.gradas ?? null;
     decir(ia?.replica ?? m.lineas[nivel()]); gesticular(m.cara, 4);
     plato.celebrar(3, m.publico, 0.5 + nivel() * 0.4);
@@ -830,6 +845,20 @@ function sustos(dt, piso3) {
   apagar(susto <= 0 ? 1 : Math.random() < 0.5 ? 0.12 : 0.9);
 }
 const apagar = (v) => { plato.parpadeo(v); plato.corredor.apagon(v < 0.5); llegada.edificio.parpadeo(v); };
+// la música sigue al lugar: la del ascensor crece según lo cerca que esté y la de fondo cambia con cada rincón
+function ambientar() {
+  const q = ella.raiz.position, cab = llegada.edificio.caja.grupo.position;
+  const alto = lugar === "vestibulo" ? mundo.suelo : 0;
+  let cerca = 0;
+  if (mundo.viajando || (paseando() && mundo.dentro(q))) cerca = 1;
+  else if (paseando() && (lugar === "vestibulo" || lugar === "pasillo")) cerca = THREE.MathUtils.clamp(1 - (Math.hypot(q.x - cab.x, q.z - cab.z, alto - cab.y) - 0.9) / 7.5, 0, 1) ** 2 * 0.85;
+  S.musicaAscensor(cerca);
+  const zona = fase === "entra" || fase === "presenta" ? null
+    : lugar === "plato" || lugar === "pasillo" || lugar === "camerino" ? lugar
+    : lugar === "vestibulo" ? (q.x > E + 10.15 ? (alto > 3 ? "balcon" : "calle") : alto > 2 ? "planta2" : "vestibulo")
+    : "artista";
+  S.ambiente(zona, fase === "entrevista" ? 0.3 : 0.85);
+}
 function avanzar(dt) {
   tiempo += dt; tCorte += dt; sacude = Math.max(0, sacude - dt * 4);
   if (llegada.activa) { // la llegada lleva su propia cámara
@@ -864,7 +893,7 @@ function avanzar(dt) {
   llegada.edificio.encender(lugar === "vestibulo"); llegada.edificio.tercero.visible = piso3; llegada.edificio.caja.grupo.visible = lugar !== "plato";
   if (lugar === "vestibulo") llegada.edificio.animar(dt, tiempo);
   llegada.edificio.puertasAscensor(mundo.llamando);
-  S.musicaAscensor(mundo.viajando || (paseando() && mundo.dentro(ella.raiz.position)));
+  ambientar();
   sustos(dt, piso3);
   plato.animar(dt, tiempo, camara);
   alas.animar(dt, tiempo, camara);

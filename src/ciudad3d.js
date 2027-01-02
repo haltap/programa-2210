@@ -173,10 +173,10 @@ export function ciudadNocturna(g, F, vivos) {
     for (const k of [-0.5, 0.2, 0.5]) cubo(FIERRO, 0.2, 2.72, 0.07, sale(0.1), 1.38, z + k * w, 0.015);
     cubo(FIERRO, 0.22, 0.09, w, sale(0.11), 2.76, z, 0.015); cubo(PIEDRA, 0.34, 0.2, w + 0.2, sale(0.15), 0.1, z);
     const tz = z - ancho * 0.08, tw = w * 0.72, tol = TOLDOS[n % 3];
-    if (estilo === 2) { const t = new THREE.CylinderGeometry(0.55, 0.55, tw, 14, 1, true, 0, Math.PI / 2); t.rotateX(Math.PI / 2); if (s < 0) t.scale(-1, 1, 1); const m = tol.clone(); m.side = THREE.DoubleSide; const malla = new THREE.Mesh(t, m); malla.position.set(sale(0.08), 1.75, tz); malla.userData.sinChoque = true; g.add(malla); }
+    if (estilo === 2) { const t = new THREE.CylinderGeometry(0.55, 0.55, tw, 14, 1, true, 0, Math.PI / 2); t.rotateX(Math.PI / 2); if (s < 0) t.scale(-1, 1, 1); const m = tol.clone(); m.side = THREE.DoubleSide; const malla = new THREE.Mesh(t, m); malla.position.set(sale(0.08), 1.28, tz); malla.userData.sinChoque = true; g.add(malla); }
     else if (estilo !== 1) {
-      for (let k = 0; k * 0.3 < tw - 0.05; k++) { const franja = k % 2 ? MARCOS[0] : tol, fz = tz - tw / 2 + 0.15 + k * 0.3; const t = new THREE.BoxGeometry(0.82, 0.05, 0.3); t.rotateZ(-s * 0.38); l.pon(franja, t, sale(0.4), 2.22, fz); cubo(franja, 0.03, 0.2, 0.28, sale(0.8), 1.97, fz, 0.01); }
-    } else { cubo(marco, 0.7, 0.14, tw, sale(0.38), 2.22, tz); for (let k = 0; k < 8; k++) bola(g, 0.035, 0xffe8a0, sale(0.74), 2.14, tz - tw / 2 + 0.1 + k * (tw - 0.2) / 7, 0).material = brillo(0xffe8a0); }
+      for (let k = 0; k * 0.3 < tw - 0.05; k++) { const franja = k % 2 ? MARCOS[0] : tol, fz = tz - tw / 2 + 0.15 + k * 0.3; const t = new THREE.BoxGeometry(0.82, 0.05, 0.3); t.rotateZ(-s * 0.38); l.pon(franja, t, sale(0.4), 1.8, fz); cubo(franja, 0.03, 0.2, 0.28, sale(0.8), 1.55, fz, 0.01); }
+    } else { cubo(marco, 0.7, 0.14, tw, sale(0.38), 1.8, tz); for (let k = 0; k < 8; k++) bola(g, 0.035, 0xffe8a0, sale(0.74), 1.72, tz - tw / 2 + 0.1 + k * (tw - 0.2) / 7, 0).material = brillo(0xffe8a0); }
     charco(g, sale(1), z, 1.8, w, [0xffb060, 0xff6a9a, 0x5ae8e0][n % 3], 0.012, 0.2);
     // ventanas con jambas salientes: el vidrio queda hundido y se ve el grueso del muro
     const ancha = estilo === 3, columnas = Math.max(2, Math.floor((ancho - 0.6) / (ancha ? 1.6 : 1.35))), paso = (ancho - 0.7) / columnas;
@@ -213,13 +213,7 @@ export function ciudadNocturna(g, F, vivos) {
         for (const h of [0.34, 0.68]) { cubo(FIERRO, 0.03, 0.03, largo, sale(0.9), y + h, ez, 0); for (const k of [-1, 1]) cubo(FIERRO, 0.8, 0.03, 0.03, sale(0.5), y + h, ez + k * largo / 2, 0); }
         for (let q = 0; q <= 12; q++) cubo(FIERRO, 0.022, 0.68, 0.022, sale(0.9), y + 0.34, ez - largo / 2 + q * largo / 12, 0);
         for (const k of [-1, 1]) barra(FIERRO, 0.05, 0.05, 0.9, sale(0.34), y - 0.3, ez + k * (largo / 2 - 0.1), 0);
-        if (p === pisos.length - 1) return;
-        const dir = p % 2 ? -1 : 1, corre = largo * 0.62, ang = Math.atan2(1.75, corre), tramo = Math.hypot(1.75, corre);
-        for (const x of [0.5, 0.82]) { barra(FIERRO, 0.04, 0.09, tramo, sale(x), y + 0.875, ez, -dir * ang); }
-        barra(FIERRO, 0.028, 0.028, tramo, sale(0.86), y + 1.42, ez, -dir * ang);
-        for (let q = 1; q < 9; q++) cubo(FIERRO, 0.34, 0.028, 0.13, sale(0.66), y + (q / 9) * 1.75, ez + dir * (q / 9 - 0.5) * corre, 0);
       });
-      if (pisos.length) { for (const k of [-0.17, 0.17]) cubo(FIERRO, 0.035, 1.35, 0.035, sale(0.92), pisos[0] - 0.62, ez + k, 0); for (let q = 0; q < 6; q++) cubo(FIERRO, 0.03, 0.025, 0.34, sale(0.92), pisos[0] - 0.08 - q * 0.22, ez, 0); }
     }
     // azotea: cada una con lo suyo
     const az = z + ancho * 0.14;
@@ -240,9 +234,9 @@ export function ciudadNocturna(g, F, vivos) {
     // letrero vertical de neón, saliendo de la fachada
     if (n % 4 === 2) {
       const col = NEONES[n % 4], mapa = basico(vertical(["HOTEL", "BAR", "JAZZ", "CAFÉ"][(n >> 2) % 4], col), { side: THREE.DoubleSide });
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 2.7), mapa); m.position.set(sale(0.62), 4.9, z + ancho * 0.44); g.add(m);
-      for (const y of [6.2, 3.6]) cubo(FIERRO, 0.66, 0.05, 0.05, sale(0.34), y, z + ancho * 0.44, 0);
-      halo(g, sale(0.82), 4.9, z + ancho * 0.44, 2.6, col, 0.35);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 2.7), mapa); m.position.set(sale(0.62), 4.9, z + ancho / 2 - 0.08); g.add(m);
+      for (const y of [6.2, 3.6]) cubo(FIERRO, 0.66, 0.05, 0.05, sale(0.34), y, z + ancho / 2 - 0.08, 0);
+      halo(g, sale(0.82), 4.9, z + ancho / 2 - 0.08, 2.6, col, 0.35);
     }
   };
 

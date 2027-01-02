@@ -2,9 +2,9 @@
 export const PREGUNTAS = [
   "¿Cómo quiere que la presente esta noche?",
   "¿Qué canción pondría ahora mismo?",
-  "Algo pequeño que le arregle un mal día.",
-  "Si tuviera su propio programa, ¿de qué hablaría?",
-  "¿Café, cine o comida? ¿Y por qué?",
-  "¿Qué pregunta quisiera que le hicieran y nadie le hace?",
+  "Dígame la verdad: ¿se le nota a él que usted le gusta en serio?",
+  "Cambiando de tema: ¿la película puede ser cualquiera, o no le da igual?",
+  "¿Él tiene posibilidad de ser más que un amigo?",
+  "¿Le importa que él sea un asaltacunas?",
   "Antes de irnos, deje un mensaje para quien la está escuchando.",
 ];
