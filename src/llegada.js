@@ -126,7 +126,7 @@ export function crearLlegada({ escena, camara, plato }) {
 
   function terminar() {
     if (!activa) return;
-    activa = false; caja.hidden = true; S.callar(); edificio.auto.pos(0); edificio.auto.abrir(1); edificio.puertas.abrir(0); edificio.descansa(); edificio.caja.grupo.position.set(E, 0, 0); edificio.caja.abrir(1); edificio.encender(tramo === "entrada"); edificio.tercero.visible = true; alTerminar?.();
+    activa = false; caja.hidden = true; S.desvanecer(6); edificio.auto.pos(0); edificio.auto.abrir(1); edificio.puertas.abrir(0); edificio.descansa(); edificio.caja.grupo.position.set(E, 0, 0); edificio.caja.abrir(1); edificio.encender(tramo === "entrada"); edificio.tercero.visible = true; alTerminar?.();
   }
   caja.querySelector("button").onclick = terminar;
 

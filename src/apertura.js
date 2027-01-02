@@ -8,7 +8,7 @@ const frena = (k) => 1 - (1 - lim(k)) ** 4;
 const rebota = (k) => { const t = lim(k) - 1; return 1 + t * t * (2.7 * t + 1.7); };
 const azar = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
-export function apertura(caja, { fichas, arte, alTerminar, alPulso }) {
+export function apertura(caja, { fichas, arte, alTerminar, alPulso, alCorte }) {
   const calma = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const lienzo = document.createElement("canvas");
   lienzo.className = "op-cine"; lienzo.setAttribute("aria-label", "Apertura: el elenco de la noche"); caja.append(lienzo);
@@ -106,7 +106,7 @@ export function apertura(caja, { fichas, arte, alTerminar, alPulso }) {
     figura(i, H > W * 1.1 ? W * (0.5 + (1 - frena(t / 0.4)) * 0.8 * lado) : x, H > W * 1.1 ? H * 0.64 : H * 1.02, (H > W * 1.1 ? Math.min(H * 0.58, W * 1.25) : H * 0.9) * acerca, a, b, 1 + (1 - k) * 4, (1 - k) * 0.22 * lado, false);
     const alta = H > W * 1.1; if (alta) { c.fillStyle = "#0a0610cc"; c.fillRect(0, H * 0.62, W, H * 0.36); }
     const xt = lado > 0 ? W * 0.05 : W * 0.95, al = lado > 0 ? "left" : "right", entra = (x0, r) => x0 - lado * (1 - rebota((t - r) / 0.35)) * W * 0.6, max = alta ? W * 0.9 : W * 0.46, alt = alta ? Math.min(H * 0.6, W * 1.1) : H, sube = alta ? H * 0.46 : 0;
-    letrero(String(n + 1).padStart(2, "0"), entra(xt, 0), sube + alt * 0.17, alt * 0.2, max, { color: "transparent", borde: a, alinear: al });
+    letrero(String(n + 1).padStart(2, "0"), entra(xt, 0), sube + alt * 0.27, alt * 0.2, max, { color: "transparent", borde: a, alinear: al });
     const palabras = f.nombre.toUpperCase().split(" "), filas = palabras.length > 2 ? [palabras.slice(0, -1).join(" "), palabras.at(-1)] : palabras;
     filas.forEach((p, j) => letrero(p, entra(xt, 0.06 + j * 0.07), sube + alt * (0.42 + j * 0.17), alt * 0.17, max, { color: "#fff3d0", sombra: b, borde: "#0a0610", alinear: al }));
     const yo = sube + alt * (0.42 + filas.length * 0.17);
@@ -291,7 +291,7 @@ export function apertura(caja, { fichas, arte, alTerminar, alPulso }) {
     if (!lienzo.isConnected) return parar();
     antes ??= ms; reloj += Math.min(0.06, (ms - antes) / 1000); antes = ms;
     const p = Math.floor(reloj / GOLPE); if (p !== pulso) { pulso = p; alPulso?.(p); }
-    if (reloj - desde >= guion[escena][0]) { desde += guion[escena][0]; escena++; if (escena >= guion.length) { parar(); return alTerminar(); } }
+    if (reloj - desde >= guion[escena][0]) { desde += guion[escena][0]; escena++; if (escena >= guion.length) { parar(); return alTerminar(); } if (escena > 1) alCorte?.(); }
     pintar(reloj - desde);
     requestAnimationFrame(cuadro);
   };

@@ -17,7 +17,7 @@ export function descansillo(padre, X, y, alto) {
   const g = new THREE.Group(); g.position.set(X, y, 0); padre.add(g);
   const mat = toon(0xffffff, hoja(true));
   const hojas = [-1, 1].map((k) => {
-    const m = new THREE.Group(); m.position.set(0.945, 0, 0); g.add(m);
+    const m = new THREE.Group(); m.position.set(0.985, 0, 0); g.add(m);
     caja(m, 0.045, alto, 0.93, ORO, 0, alto / 2, 0, 0.01);
     for (const lado of [1, -1]) { const cara = new THREE.Mesh(new THREE.PlaneGeometry(0.89, alto - 0.04), mat); cara.position.set(lado * 0.027, alto / 2, 0); cara.rotation.y = lado * Math.PI / 2; m.add(cara); }
     return { m, k };

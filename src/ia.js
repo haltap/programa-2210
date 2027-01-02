@@ -11,6 +11,6 @@ export async function pedir(datos) {
     if (!r.ok) return null;
     const d = await r.json();
     const bien = d.gradas?.opciones?.length >= 2;
-    return { replica: d.replica || null, gradas: bien ? { pregunta: d.gradas.pregunta, opciones: d.gradas.opciones.slice(0, 3).map((o) => [o.texto, o.replica, o.cierre, Math.max(-3, Math.min(10, o.sube))]) } : null };
+    return { tono: d.tono, replica: d.replica || null, gradas: bien ? { pregunta: d.gradas.pregunta, opciones: d.gradas.opciones.slice(0, 3).map((o) => [o.texto, o.replica, o.cierre, Math.max(-3, Math.min(10, o.sube))]) } : null };
   } catch { return null; }
 }

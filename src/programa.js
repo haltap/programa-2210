@@ -6,6 +6,8 @@ import * as THREE from "three";
 import { crearPlato, CAMERINO, PASILLO, SOFA, MESA_GATO } from "./plato.js";
 import { crearElla, foto, dibujarElla, posar, AN, AL, choques, CONJUNTOS, PEINADOS, ZAPATOS, ACCESORIOS } from "./ella.js";
 import { ENTRADAS, PUERTA, CENTRO } from "./entradas.js";
+import { crearTesoros } from "./tesoros.js";
+import { crearGala } from "./gala.js";
 import { precalentar } from "./elenco.js";
 import { crearAlas, ALAS, secretos } from "./alas.js";
 import { crearGlobo } from "./globo.js";
@@ -27,6 +29,7 @@ import { actor, texturaGato } from "./elenco.js";
 import { tubo, bola, brillo } from "./tinta.js";
 import { halo, reflector } from "./efectos.js";
 import { E } from "./edificio.js";
+import { P2 } from "./vestibulo.js";
 import { icono, poner } from "./iconos.js";
 import { PREGUNTAS } from "./preguntas.js";
 import { ENTRADILLAS } from "./guion.js";
@@ -92,6 +95,7 @@ function soltar() {
   if (!linea) return;
   const { texto, quien, antes } = linea, el = $("#frase");
   decir.ocupado = true; antes?.();
+  if (["presenta", "entra", "entrevista"].includes(fase)) dicho.push(`${quien}: ${texto}`);
   $("#dialogo").hidden = false; $("#dialogo").classList.remove("listo"); $("#quien").textContent = quien;
   el.textContent = "";
   // él habla de verdad; quien pregunta desde las gradas solo murmura
@@ -482,6 +486,7 @@ function usar(id) {
 }
 const llegada = crearLlegada({ escena, camara, plato });
 const mundo = crearMundo({ plato, alas, llegada, S, pedirLlave: () => pedirLlave() });
+const gala = crearGala(plato.lugares.plato);
 // nadie habla de golpe: cada quien dice lo suyo cuando ella se acerca
 const HABLAN = {
   recepcion: { lugar: "vestibulo", x: E + 5.4, z: -1.6, radio: 1.4, quien: "Doña Lila, en recepción", alto: () => V(E + 5.4, 2.1, -2.9), texto: "Bienvenida, corazón. Su llave es la de la estrella. Y si Don Bigotes le ofrece migajas, diga que ya cenó." },
@@ -489,6 +494,13 @@ const HABLAN = {
   vestidor: { lugar: "camerino", x: CAMERINO + 2.8, z: 1.6, radio: 1.4, quien: "Lupe, la del vestuario", alto: () => mundo.aMundo("camerino", V(CAMERINO + 3.1, 1.45, 2.2)), texto: "El armario está al fondo, por si quiere cambiarse. Cuando esté lista, salga al pasillo y siga las luces rojas." },
 };
 const dichos = new Set();
+const tesoros = crearTesoros({ lobby: llegada.edificio.grupo, pasillo: plato.lugares.pasillo, E, P2, PASILLO });
+function recoger(t) {
+  tesoros.tomar(t); S.cortinilla(); ella.hacer("risa", 2.2); cerca = null;
+  const n = tesoros.hallados.length, todos = n === tesoros.total;
+  globo.decir(`Secreto ${n} de ${tesoros.total} · ${t.nombre}`, t.texto, () => new THREE.Vector3(t.x, t.y + 0.75, t.z), 8, "tesoro");
+  if (todos) despues(8, () => { S.aww(); globo.decir("La casa entera", "Los encontró todos. Él apostó a que lo haría: dijo que usted se fija en lo que nadie más ve.", () => new THREE.Vector3(ella.raiz.position.x + Math.sin(yo.giro) * 1.2, ella.raiz.position.y + 1.7, ella.raiz.position.z + Math.cos(yo.giro) * 1.2), 9, "tesoro"); });
+}
 let conLlave = false;
 function hablar(id) { const h = HABLAN[id]; dichos.add(id); globo.decir(h.quien, h.texto, h.alto, 8, id); }
 // bordes que parpadean en lo que todavía no ha visto
@@ -520,6 +532,8 @@ function ofrecer() {
     const hallado = puntos.find((d) => Math.hypot(q.x - d.x, q.z - d.z) < d.radio);
     if (hallado) lista = [[hallado.id, hallado.texto, () => usar(hallado.id)]];
   }
+  const t = !titulo && paseando() && tesoros.cerca(lugar, p, lugar === "vestibulo" ? mundo.suelo : 0);
+  if (t) lista.unshift(["tesoro-" + t.id, "Recoger: " + t.nombre, () => recoger(t)]);
   if (!titulo && paseando() && mundo.puedeLlamar(lugar, p)) lista.unshift(["llamar", "Llamar el ascensor", () => { mundo.llamar(lugar); cerca = null; }]);
   // los textos largos solo salen si ella decide hablarles
   if (!titulo && !mundo.suelo) for (const [id, h] of Object.entries(HABLAN)) if (h.lugar === lugar && (id !== "recepcion" || conLlave) && Math.hypot(q.x - h.x, q.z - h.z) < h.radio)
@@ -561,6 +575,7 @@ function presentar() {
   fase = "presenta"; lugar = "plato"; tCorte = 0; ponerLibre(false); $("#camara").hidden = true; ponerla(PUERTA.x, PUERTA.z, 1.57);
   $("#saltar").hidden = false; $("#vumetro").hidden = false;
   $("#cartel").hidden = false; S.callar(); S.cortinilla(); despues(2.6, () => ($("#cartel").hidden = true));
+  gala.telon();
   despues(0.5, () => {
     decir("Buenas noches. Son las 22:10 y esto es… 22.10.", undefined, () => { plato.celebrar(2.4, "aplauso"); S.aplaudir(2.2); });
     decir("Esta noche tengo una invitada que no usa plantillas para nada.", undefined, () => { presentador.hacer("picardia", 2.5); S.reir(); plato.celebrar(2, "risa"); });
@@ -582,6 +597,8 @@ function entrar() {
   if (e.rotulo) for (let i = 0; i < 4; i++) despues(1 + i * 2, () => { const r = $("#grito"); r.textContent = e.rotulo; r.hidden = false; r.style.animation = "none"; void r.offsetWidth; r.style.animation = ""; despues(1.2, () => (r.hidden = true)); });
   if (e.flashes && !calma) for (let i = 0; i < 9; i++) despues(0.8 + i * 0.9 + Math.random() * 0.4, () => { $("#flash").hidden = false; despues(0.12, () => ($("#flash").hidden = true)); });
   ella.seria = !!e.seria;
+  gala.lamina(total);
+  for (let i = 1; i < total / 2.2; i++) despues(i * 2.2, () => plato.celebrar(1.6, e.publico, 0.8));
   presentador.atender(ella.raiz.position);
   ir(PUERTA, CENTRO, e.anda, () => {
     ella.rumbo = 0; ella.hacer(e.gesto, total - e.anda + 0.5); presentador.hacer(e.seria ? "sorpresa" : "aplaude", 3);
@@ -611,6 +628,7 @@ $("#saltar").onclick = () => {
 /* ---------- entrevista ---------- */
 let n = 0, intentos = 0, audio = null, grabadora = null, desde = 0, borrados = 0, largoAntes = 0, voz = null;
 const respuestas = [], extras = [], dudas = [], caras = [];
+const dicho = []; // la entrevista entera, tal como se oyó, para el correo
 const EXAGERA = { sorpresa: [5, "sorpresa"], contiene: [4.5, "risa contenida"], rie: [4, "carcajada"], incomodo: [3.8, "incomodidad"], picardia: [3, "picardía"], ceja: [2.5, "ceja levantada"], ironia: [2, "ironía"], senala: [2, "señalamiento"], intriga: [1.5, "intriga"], aplaude: [1, "aplauso"] };
 const gesticular = (pose, s = 2.6) => { presentador.hacer(pose, s); if (EXAGERA[pose]) caras.push({ pose, n, peso: EXAGERA[pose][0], nombre: EXAGERA[pose][1] }); };
 const CHISTES = ["Creo que un gato caminó sobre el teclado. Va de nuevo:", "Eso sonó a interferencia. El público tampoco entendió. Repito:", "Mi traductor de migajas no funcionó. Otra vez:"];
@@ -674,6 +692,7 @@ $("#responder").onsubmit = (ev) => {
   respuestas.push({ texto, audio, sube: r.sube, frase: r.frase });
   dudas.push({ n, pregunta: PREGUNTAS[n], segundos: Math.round(tiempo - desde), intentos, peso: tiempo - desde + intentos * 15 + borrados });
   $("#responder").hidden = true; $("#texto").blur();
+  dicho.push("Emilia: " + (audio ? "(contestó con un audio)" : texto));
   mover(r.sube);
   ella.interes = 1; ella.hacer("habla", 2.2);
   const eco = audio ? OIDAS[n % OIDAS.length] : ECOS[n % ECOS.length](cita(texto));
@@ -681,18 +700,29 @@ $("#responder").onsubmit = (ev) => {
   const pensado = audio || !texto ? null : IA.pedir({ pregunta: PREGUNTAS[n], respuesta: texto, quien: GRADAS[n]?.quien ?? "", anteriores: dudas.slice(0, -1).map((d, i) => ({ pregunta: d.pregunta, respuesta: respuestas[i]?.texto })) });
   gradaPensada = null;
   decir(eco); gesticular(["intriga", "ceja", "picardia", "sorpresa"][n % 4], 2.4);
-  despues(1.1, () => { const [sonido, gesto] = [[S.asombro, "ooh"], [S.reir, "risa"], [S.ternura, "ooh"], [() => S.aplaudir(1.8), "aplauso"]][n % 4]; sonido(); plato.celebrar(1.8, gesto); });
+  const local = fuerte(texto, corta, r);
+  if (!local) despues(1.1, () => { const [sonido, gesto] = [[S.asombro, "ooh"], [S.reir, "risa"], [S.ternura, "ooh"], [() => S.aplaudir(1.8), "aplauso"]][n % 4]; sonido(); plato.celebrar(1.8, gesto); });
   cuandoCalle(2.2, async () => {
     const m = corta ? { cara: corta[1], publico: corta[2], lineas: Array(3).fill(corta[3]) } : REMATES[r.tema ?? "otro"] ?? REMATES.otro, ia = await pensado;
     gradaPensada = ia?.gradas ?? null;
+    const tono = local || ia?.tono === "fuerte" ? "fuerte" : ia?.tono === "tierno" || r.tema === "dulce" ? "tierno" : "normal";
+    const sigue = () => {
     decir(ia?.replica ?? m.lineas[nivel()]); gesticular(m.cara, 4);
     plato.celebrar(3, m.publico, 0.5 + nivel() * 0.4);
     ({ risa: () => { S.reir(); S.aplaudir(1.2); }, ooh: S.ternura, aplauso: () => S.aplaudir(2.5), fiesta: () => S.ovacion(3.5), flashes: () => { S.asombro(); S.aplaudir(1.8); }, abucheo: S.ooh })[m.publico]();
     ella.hacer({ pena: "pena", picante: "pena", secreto: "piensa", risa: "risa", plano: "piensa", usted: "saludo" }[r.tema] ?? "aplauso", 2.2);
+    if (tono === "tierno") S.aww();
     publicoHasta = tiempo + 2.4; tCorte = 0;
     cuandoCalle(3.4, () => premio(r));
+    };
+    if (tono !== "fuerte") return sigue();
+    // demasiado fuerte: nadie reacciona, alguien tose y se oyen los grillos
+    S.silencioIncomodo(); gesticular("incomodo", 3.6); ella.hacer("pena", 2.6); publicoHasta = tiempo + 3.4; tCorte = 0;
+    despues(3.4, sigue);
   });
 };
+// lo que deja a la sala muda: un «no» rotundo a lo de él, algo doloroso o una declaración de golpe
+const fuerte = (t, corta, r) => (n === 4 && corta === CORTITAS[4].no) || r.tema === "pena" || /\b(odio|jam[aá]s|te amo|lo amo|lo quiero|enamorad\w*|no me gusta|no quiero|solo (somos )?amigos|beso|nunca)\b/i.test(t);
 function premio(r) {
   const regalo = r.sube >= 7 ? plato.regalar() : null;
   if (!regalo) return reclamar();
@@ -753,6 +783,7 @@ function desdeLasGradas(seguir) {
     for (const [texto, replica, cierre, sube] of g.opciones) boton(fila, texto, () => {
       panel.hidden = true; mover(sube); ella.hacer(sube > 0 ? "risa" : "pena", 2.2); posarPregunton(sube > 0 ? "arriba" : "cruzado");
       extras.push({ titulo: g.pregunta, texto, sube });
+      dicho.push("Emilia: " + texto);
       decir(replica, g.quien); plato.celebrar(3, sube > 8 ? "fiesta" : sube > 0 ? "aplauso" : "abucheo"); sube > 0 ? S.aplaudir(2) : S.asombro();
       cuandoCalle(3.5, () => { pedestalArriba = false; publicoHasta = 0; tCorte = 0; decir(cierre); gesticular(sube > 0 ? "aplaude" : "ceja", 2.5); cuandoCalle(2, seguir); });
     }, "claro");
@@ -767,6 +798,7 @@ function siguiente() {
   const [ceja, titulo, texto, abrir] = juego;
   anunciar(ceja, titulo, texto, () => abrir().then((res) => {
     extras.push(res); mover(res.sube);
+    dicho.push(`[${res.titulo}] Emilia: ${res.texto}`);
     gesticular(res.sube > 4 ? "aplaude" : res.sube < 0 ? "ceja" : "ironia", 2.4); plato.celebrar(2.4, res.sube < 0 ? "abucheo" : "aplauso"); res.sube < 0 ? S.asombro() : S.aplaudir(1.4);
     cuandoCalle(1.2, seguir);
   }));
@@ -808,6 +840,8 @@ function despedir() {
     const episodio = {};
     respuestas.forEach((r, i) => (episodio[`${i + 1}. ${PREGUNTAS[i]}`] = r.audio ? "(contestó con un audio, que no viaja en el correo)" : r.texto));
     extras.forEach((x, i) => (episodio[`Además ${i + 1}. ${x.titulo}`] = x.texto));
+    if (tesoros.hallados.length) episodio["Secretos que encontró"] = `${tesoros.hallados.length} de ${tesoros.total}: ${tesoros.hallados.map((t) => t.nombre).join(", ")}`;
+    episodio["Entrevista completa"] = "\n" + dicho.join("\n\n");
     enviarCorreo("22.10 · Lo que respondió Emilia", episodio).then((llego) => ($("#envio").textContent = llego ? "Sus respuestas ya van en camino." : "Sin señal: se enviarán cuando vuelva a abrir esta página."));
     const mejor = respuestas.reduce((a, b) => (!a || b.sube > a.sube ? b : a), null);
     revista($("#revista canvas"), look, mejor?.frase ?? "Vine, me senté y casi no me mordió el sofá.", nivel());
@@ -881,6 +915,7 @@ function avanzar(dt) {
     const cambio = mundo.viajar(dt, ella.raiz.position); if (cambio) cruzar(cambio);
     mundo.paso(dt, lugar, ella.raiz.position);
     ofrecer();
+    tesoros.animar(tiempo);
     if ((proximoMurmullo -= dt) < 0) { proximoMurmullo = 2.5 + Math.random() * 4; if (lugar === "pasillo" || (lugar === "vestibulo" && !mundo.suelo)) S.balbuceo(14 + Math.random() * 30, 0.7 + Math.random() * 0.8, 0.03); }
   }
   S.murmullo(lugar === "plato" ? (fase === "entrevista" ? 0.07 : 0.4) : lugar === "pasillo" ? 0.12 + 0.35 * THREE.MathUtils.clamp((ella.raiz.position.x - PASILLO + 9) / 18, 0, 1) : 0.05);
@@ -893,6 +928,7 @@ function avanzar(dt) {
   llegada.edificio.encender(lugar === "vestibulo"); llegada.edificio.tercero.visible = piso3; llegada.edificio.caja.grupo.visible = lugar !== "plato";
   if (lugar === "vestibulo") llegada.edificio.animar(dt, tiempo);
   llegada.edificio.puertasAscensor(mundo.llamando);
+  gala.animar(dt, fase === "entra", ella.raiz.position);
   ambientar();
   sustos(dt, piso3);
   plato.animar(dt, tiempo, camara);

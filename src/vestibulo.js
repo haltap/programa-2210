@@ -212,8 +212,10 @@ export function vestibulo(g, fijo, vivos) {
   techo(g, fijo, H, HX, HZ);
   for (const [x, z] of [[CX, 0], [E + 5.4, 4.6], [E + 5.4, -5.2], [E + 2.6, 6.8], [E + 8.2, 6.8], [E + 8, -6.6], [E + 8.2, -0.2]]) farol(g, fijo, x, z, H, 0, x === CX && z === 0 ? 1.5 : 1, x === CX && z === 0 ? 3.9 : 3.5);
   for (const k of [-1, 1]) {
-    columna(g, fijo, E + 3.4, k * 3.55, H); estorbo(ab, E + 3.4, k * 3.55, 0.6, 0.6);
-    columna(g, fijo, E + 7.9, k * 6.3, H); estorbo(ab, E + 7.9, k * 6.3, 0.6, 0.6);
+    if (k > 0) { // del lado de la escalera no van columnas: se le paraban delante
+      columna(g, fijo, E + 3.4, k * 3.55, H); estorbo(ab, E + 3.4, k * 3.55, 0.6, 0.6);
+      columna(g, fijo, E + 7.9, k * 6.3, H); estorbo(ab, E + 7.9, k * 6.3, 0.6, 0.6);
+    }
     for (const x of k > 0 ? [E + 3.6, E + 6.45] : [E + 9.6]) aplique(g, fijo, x, 2.75, k * (Z - 0.03), k > 0 ? Math.PI : 0); // sin pisar cuadros ni escalera
     for (const z of [2.9, 5.6]) aplique(g, fijo, X0 + 0.05, 2.75, k * z, Math.PI / 2);
   }
@@ -405,12 +407,28 @@ function decorarBalcon(g, fijo, Y, F, BORDE, MEDIO) {
     for (const a of [-0.12, 0.12]) for (const b of [-0.12, 0.12]) caja(fijo, 0.025, 0.32, 0.025, HIERRO, x + a, B - 0.6, z + b, 0);
     halo(g, x, B - 0.6, z, 1.5, 0xffb860, 0.5);
   }
-  // arriba: alfombra, un catalejo, jardineras colgadas del barandal, bancas y enredaderas
+  // arriba: alfombra, un estanque, gramófono, faroles de papel, un letrero de neón, jardineras colgadas del barandal, bancas y enredaderas
   alfombra(g, 1.7, 2.5, F + 1.35, 0, Y);
-  { const x = BORDE - 0.36, z = 0;
-    for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2; const p = tubo(fijo, 0.014, 0.014, 1.06, LATON, x + Math.cos(a) * 0.14, Y + 0.52, z + Math.sin(a) * 0.14, 0.004); p.rotation.set(-Math.sin(a) * 0.26, 0, Math.cos(a) * 0.26); }
-    const cano = tubo(fijo, 0.05, 0.085, 0.72, ORO, x + 0.08, Y + 1.18, z, 0.01); cano.rotation.z = -Math.PI / 2 + 0.22;
-    bola(fijo, 0.05, HIERRO, x, Y + 1.08, z, 0.006); estorbo(ar, x - 0.05, z, 0.4, 0.4); }
+  { const x = BORDE - 0.5, z = 0; // la fuente de los camarones: taza de piedra, agua, surtidor y tres nadadores
+    tubo(fijo, 0.2, 0.27, 0.22, 0x8a7a9a, x, Y + 0.11, z, 0.012); tubo(fijo, 0.44, 0.34, 0.2, 0x9a8aaa, x, Y + 0.31, z, 0.014); tubo(fijo, 0.41, 0.41, 0.02, 0x3ac0d0, x, Y + 0.415, z, 0).material = brillo(0x3aa8c0);
+    tubo(fijo, 0.035, 0.05, 0.36, ORO, x, Y + 0.6, z, 0.006); bola(fijo, 0.08, ORO, x, Y + 0.82, z, 0.008);
+    for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; bola(fijo, 0.022, 0xbff0ff, x + Math.cos(a) * 0.16, Y + 0.66, z + Math.sin(a) * 0.16, 0).material = brillo(0xbff0ff); }
+    for (let i = 0; i < 3; i++) { const a = i * 2.2, cx = x + Math.cos(a) * 0.26, cz = z + Math.sin(a) * 0.26; for (let q = 0; q < 4; q++) bola(fijo, 0.045 - q * 0.007, 0xf0785a, cx + Math.cos(a + 1.6 + q * 0.5) * q * 0.035, Y + 0.44, cz + Math.sin(a + 1.6 + q * 0.5) * q * 0.035, 0.004); }
+    halo(g, x, Y + 0.7, z, 1.3, 0x50d8f0, 0.35); estorbo(ar, x, z, 0.9, 0.9); }
+  for (const k of [-1, 1]) { // faroles de papel de la puerta a los postes
+    for (let i = 1; i < 8; i++) { const u = i / 8, x = F + 0.1 + (BORDE - F - 0.1) * u, z = k * (1.25 + (MEDIO - 0.1 - 1.25) * u), y = Y + 2.62 - Math.sin(u * Math.PI) * 0.24, col = [0xff7a8a, 0xffc860, 0x8ad0c0][i % 3];
+      tubo(fijo, 0.075, 0.075, 0.13, col, x, y - 0.1, z, 0.006).material = brillo(col); tubo(fijo, 0.05, 0.05, 0.03, HIERRO, x, y - 0.02, z, 0); bola(fijo, 0.012, ORO, x, y - 0.2, z, 0); } }
+  { const x = BORDE - 0.4, z = -1.55; // el gramófono, con su bocina dorada
+    tubo(fijo, 0.24, 0.24, 0.03, CAOBA, x, Y + 0.56, z, 0.008); tubo(fijo, 0.03, 0.14, 0.54, HIERRO, x, Y + 0.28, z, 0.006);
+    caja(fijo, 0.32, 0.13, 0.32, 0x5a2a14, x, Y + 0.64, z, 0.012); tubo(fijo, 0.13, 0.13, 0.015, 0x14101c, x, Y + 0.715, z, 0.004); tubo(fijo, 0.035, 0.035, 0.02, 0xc8304c, x, Y + 0.726, z, 0);
+    const bocina = tubo(fijo, 0.21, 0.03, 0.4, ORO, x - 0.13, Y + 0.98, z, 0.012); bocina.rotation.z = 0.75; estorbo(ar, x, z, 0.45, 0.45); }
+  for (const [x, z] of [[BORDE - 0.4, 1.55]]) { // torre de rascar para el gato de la casa
+    caja(fijo, 0.46, 0.06, 0.46, 0x6a3a7a, x, Y + 0.03, z, 0.008); tubo(fijo, 0.07, 0.07, 1.0, 0xd8b880, x, Y + 0.53, z, 0.008); for (let q = 0; q < 9; q++) tubo(fijo, 0.074, 0.074, 0.018, 0xa8884c, x, Y + 0.15 + q * 0.09, z, 0);
+    caja(fijo, 0.42, 0.06, 0.42, 0x6a3a7a, x, Y + 1.06, z, 0.01); bola(fijo, 0.15, 0x2a2238, x, Y + 1.21, z, 0.012).scale.set(1.3, 0.75, 1); bola(fijo, 0.09, 0x2a2238, x - 0.14, Y + 1.3, z, 0.01);
+    for (const d of [-0.05, 0.05]) caja(fijo, 0.04, 0.07, 0.03, 0x2a2238, x - 0.14, Y + 1.39, z + d, 0.004).rotation.x = d * 6; estorbo(ar, x, z, 0.5, 0.5); }
+  hoja(g, 0.9, 0.9, new THREE.MeshBasicMaterial({ transparent: true, map: lienzo(256, 256, (k) => { k.shadowColor = "#ff6a96"; k.shadowBlur = 22; k.strokeStyle = "#ffd0e0"; k.lineWidth = 9; k.lineCap = "round";
+    for (const d of ["M190 78C120 30 44 88 66 160C80 204 140 220 176 196", "M186 108C140 74 96 108 108 148C116 174 150 182 168 168", "M190 78C216 82 226 104 214 122L186 108Z", "M204 76C236 24 150 8 96 40", "M176 196L214 200M176 196L196 226"]) k.stroke(new Path2D(d)); k.fillStyle = "#fff"; k.beginPath(); k.arc(188, 94, 8, 0, 7); k.fill(); }) }), F + 0.09, Y + 1.75, -2.5, Math.PI / 2);
+  halo(g, F + 0.2, Y + 1.75, -2.5, 1.5, 0xff5a90, 0.35);
   for (const z of [-2.9, -1.75, -0.75, 0.75, 1.75, 2.9]) {
     caja(fijo, 0.2, 0.17, 0.72, 0x8a3a2a, BORDE + 0.16, Y + 0.72, z, 0.012);
     for (let q = 0; q < 11; q++) bola(fijo, 0.06, [0x2a6a3a, 0xe85a78, 0x3a8a4a, 0xf0c040][q % 4], BORDE + 0.14 + (q % 3) * 0.04, Y + 0.84 + (q % 2) * 0.05, z - 0.3 + q * 0.06, 0.004);

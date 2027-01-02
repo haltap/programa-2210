@@ -197,8 +197,8 @@ function hueco(g, fijo) {
   for (const [y, h] of [[(2.7 + P2) / 2, P2 - 2.7], [(P2 + 2.36 + 13) / 2, 13 - P2 - 2.36]]) {
     muro(g, 1.8, h, "#4a2c24", E + 0.92, y, 0, Math.PI / 2); muro(g, 1.8, h, "#3a2430", E + 0.915, y, 0, -Math.PI / 2); // por fuera y por dentro del hueco
   }
-  for (const k of [-1, 1]) for (const y of [0, P2]) caja(fijo, 0.16, 2.7, 0.16, ORO, E + 0.96, y + 1.35, k * 0.94, 0.012);
-  for (const y of [2.74, P2 + 2.36]) caja(fijo, 0.18, 0.18, 2.06, ORO, E + 0.96, y, 0, 0.012);
+  for (const k of [-1, 1]) for (const y of [0, P2]) caja(fijo, 0.12, 2.7, 0.14, ORO, E + 1.04, y + 1.35, k * 0.99, 0.012);
+  for (const y of [2.74, P2 + 2.36]) caja(fijo, 0.12, 0.18, 2.12, ORO, E + 1.04, y, 0, 0.012);
   for (const k of [-1, 1]) muro(g, 1.9, 13, "#2a1a24", E, 6.5, k * 0.96, k > 0 ? Math.PI : 0);
   muro(g, 1.9, 13, "#2a1a24", E - 0.96, 6.5, 0, Math.PI / 2);
   plano(g, 1.2, 0.34, rotulo("ASCENSOR", { w: 420, h: 120, px: 66 }), E + 1.06, 2.98, 0, Math.PI / 2);
@@ -273,7 +273,7 @@ function cabina() {
   marcar(1);
   // dos puertas corredizas de acero, con mirilla
   const hojas = [-1, 1].map((k) => {
-    const h = new THREE.Group(); h.position.x = 0.9; c.add(h);
+    const h = new THREE.Group(); h.position.x = 0.855; c.add(h);
     const mz = -k * 0.2; // la hoja se arma alrededor de la mirilla, para que se vea a través
     for (const [alto, y] of [[1.28, 0.64], [0.42, 2.13]]) caja(h, 0.05, alto, 0.84, acero, 0, y, 0, 0.012);
     for (const [a, b] of [[-0.42, mz - 0.08], [mz + 0.08, 0.42]]) caja(h, 0.05, 0.64, b - a, acero, 0, 1.6, (a + b) / 2, 0.008);
@@ -313,9 +313,9 @@ export function crearEdificio(escena) {
   for (const k of [-1, 1]) muro(tercero, 0.76, 7.5, "#4a2c3c", X, -0.25, k * 1.28, Math.PI / 2);
   muro(tercero, 1.8, 0.8, "#4a2c3c", X, 3.1, 0, Math.PI / 2);
   muro(tercero, 1.8, 4, "#3a2430", X - 0.005, -2.02, 0, -Math.PI / 2);
-  for (const k of [-1, 1]) { muro(tercero, 1.9, 4, "#2a1a24", CAJA3, -2, k * 0.96, k > 0 ? Math.PI : 0); caja(fijo3, 0.16, 2.7, 0.16, ORO, X + 0.04, 1.35, k * 0.94, 0.012); }
+  for (const k of [-1, 1]) { muro(tercero, 1.9, 4, "#2a1a24", CAJA3, -2, k * 0.96, k > 0 ? Math.PI : 0); caja(fijo3, 0.12, 2.7, 0.14, ORO, X + 0.12, 1.35, k * 0.99, 0.012); }
   muro(tercero, 1.9, 4, "#2a1a24", CAJA3 - 0.96, -2, 0, Math.PI / 2);
-  caja(fijo3, 0.18, 0.18, 2.06, ORO, X + 0.04, 2.74, 0, 0.012);
+  caja(fijo3, 0.12, 0.18, 2.12, ORO, X + 0.12, 2.74, 0, 0.012);
   plano(tercero, 1.1, 0.3, rotulo("ASCENSOR · PISO 3", { w: 520, h: 140, px: 48 }), X + 0.08, 3.06, 0, Math.PI / 2);
   fusionar(fijo3);
   const descansa = () => { caja3.grupo.position.set(CAJA3, 0, 0); caja3.abrir(0); caja3.marcar(3); };

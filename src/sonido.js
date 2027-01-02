@@ -58,6 +58,42 @@ export const ooh = () => reaccion("ooh", { fuerza: 0.8, dura: 2.8, entra: 0.3, c
 export const asombro = () => { gente.forEach((m) => m.parar(0.8)); gente = ["gasp1", "gasp2", "gasp3", "gasp1", "gasp3"].map((n, i) => poner(n, { ini: i * 0.06, ritmo: azar(0.88, 1.14), fuerza: 0.5, entra: 0.1, cae: 0.6 })).filter(Boolean); };
 export const ternura = () => reaccion("ooh", { ritmo: 0.9, fuerza: 0.55, dura: 3, entra: 0.4, cae: 1.3 });
 export const ovacion = (s = 3.5) => reaccion("ovacion", { fuerza: 0.95, dura: s + 2.2, entra: 0.6, cae: 2 });
+// «awww»: varias voces de la grada, cada una en su tono, que suben tantito y se derriten
+export function aww() {
+  if (!ctx) return;
+  gente.forEach((m) => m.parar(0.8)); gente = [];
+  const t = ctx.currentTime + 0.05;
+  for (let i = 0; i < 9; i++) {
+    const base = [196, 220, 247, 294, 330, 392][i % 6] * azar(0.97, 1.03), ini = t + azar(0, 0.16), o = ctx.createOscillator(), g = ctx.createGain(), vib = ctx.createOscillator(), hondo = ctx.createGain();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(base, ini); o.frequency.linearRampToValueAtTime(base * 1.16, ini + 0.35); o.frequency.exponentialRampToValueAtTime(base * 0.8, ini + 1.9);
+    vib.frequency.value = azar(4.5, 6); hondo.gain.value = base * 0.014; vib.connect(hondo).connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, ini); g.gain.linearRampToValueAtTime(0.06, ini + 0.35); g.gain.setTargetAtTime(0.0001, ini + 1.1, 0.35);
+    for (const [f1, f2, k] of [[730, 420, 1], [1150, 800, 0.5]]) { const fil = ctx.createBiquadFilter(), n = ctx.createGain(); fil.type = "bandpass"; fil.Q.value = 5; n.gain.value = k; fil.frequency.setValueAtTime(f1, ini); fil.frequency.linearRampToValueAtTime(f2, ini + 1.5); o.connect(fil).connect(n).connect(g); } // la boca pasa de «a» a «u»
+    g.connect(salida); o.start(ini); vib.start(ini); o.stop(ini + 2.4); vib.stop(ini + 2.4);
+  }
+}
+// una tos seca: dos golpes de aire con un poco de garganta
+export function tos() {
+  if (!ctx) return;
+  for (const [ini, k] of [[0, 1], [0.24, 0.65]]) { soplo(ini, 0.14, 900, 1.1 * k); soplo(ini, 0.09, 2600, 0.5 * k); voz(ini, 0.11, [210, 130], { fuerza: 0.16 * k, boca: 650, cierra: 400 }); }
+}
+export function silencioIncomodo() {
+  if (!ctx) return;
+  gente.forEach((m) => m.parar(0.35)); gente = [];
+  if (rumor) rumor.gain.setTargetAtTime(0, ctx.currentTime, 0.1);
+  ocupada = Math.max(ocupada, ctx.currentTime + 3.6); // hasta la música se calla
+  setTimeout(tos, 900);
+  for (const ini of [1.7, 2.5]) for (let i = 0; i < 4; i++) nota(4300, ini + i * 0.07, 0.04, 0.05, "sine"); // grillo
+}
+// baja la música poco a poco, sin tijeretazo
+export function desvanecer(s = 5) {
+  if (!ctx) return;
+  cinta?.parar(s); cinta = null;
+  const viejos = sonando; sonando = [];
+  for (const g of viejos) g.gain.setTargetAtTime(0, ctx.currentTime, s / 3);
+  setTimeout(() => viejos.forEach((g) => g.disconnect()), s * 1000);
+  ocupada = ctx.currentTime + s * 0.4; // la del vestíbulo va entrando mientras esta se despide
+}
 export const telefono = () => poner("telefono", { fuerza: 0.7, dura: 1.4 });
 export const campana = () => poner("campana", { fuerza: 0.5 });
 export const redoble = () => poner("redoble", { fuerza: 0.7 });
@@ -207,37 +243,60 @@ export function ambiente(zona, fuerza = 1) {
     if (g !== null) timbre(b, T.timbre, notas[g] + (T.arpegio ? 0 : 12), t, T.pulso * (T.timbre === "vibra" ? 2.2 : 1.3), 0.05);
   }
 }
-/* ---------- la canción del elenco: un charlestón gatuno compuesto aquí, que da vueltas hasta volver a la entrada ---------- */
+/* ---------- la canción del elenco: jazz de persecución, compuesto aquí y medido a la animación (un pulso = 0,4 s, como sus cortes) ---------- */
 let jarana = null;
-const FIESTA_ACORDES = [[48, [64, 67, 72]], [45, [64, 69, 72]], [50, [65, 69, 74]], [43, [65, 71, 74]], [48, [64, 67, 72]], [52, [64, 68, 71]], [53, [65, 69, 72]], [43, [65, 71, 74]]];
-const FIESTA_MELODIA = [ // ocho corcheas por compás (0 = silencio); una vuelta A y una B
-  76, 0, 79, 76, 72, 0, 74, 76, 0, 76, 74, 72, 69, 0, 72, 0, 74, 0, 77, 74, 69, 0, 72, 74, 79, 78, 77, 74, 71, 0, 67, 0,
-  76, 0, 79, 76, 84, 0, 83, 79, 80, 0, 80, 83, 80, 76, 71, 0, 81, 79, 77, 72, 81, 0, 79, 77, 74, 0, 74, 76, 79, 0, 0, 0,
-  84, 84, 0, 81, 79, 0, 76, 0, 81, 81, 0, 76, 72, 0, 69, 0, 77, 77, 0, 81, 86, 0, 81, 0, 83, 81, 79, 77, 74, 71, 67, 0,
-  72, 76, 79, 84, 0, 79, 84, 0, 83, 80, 76, 71, 0, 76, 80, 0, 81, 0, 84, 81, 77, 0, 72, 0, 74, 77, 79, 83, 84, 0, 84, 0,
+// re menor: bajo caminante (cuatro pulsos por compás), acorde de metales y dos vueltas de melodía en corcheas
+const COMPASES = [[[38, 41, 43, 44], [62, 65, 69, 72]], [[45, 44, 43, 41], [62, 65, 69, 72]], [[43, 46, 48, 49], [62, 65, 67, 70]], [[45, 49, 52, 44], [61, 64, 67, 70]],
+  [[38, 45, 44, 43], [62, 65, 69, 72]], [[46, 50, 53, 52], [62, 65, 69, 70]], [[40, 43, 46, 44], [62, 64, 67, 70]], [[45, 43, 41, 37], [61, 64, 67, 70]]];
+const TEMA = [
+  74, 0, 0, 74, 77, 0, 76, 0, 74, 0, 72, 69, 0, 0, 0, 0, 74, 0, 0, 74, 79, 0, 77, 0, 76, 0, 73, 69, 0, 0, 0, 0,
+  74, 77, 81, 0, 80, 0, 81, 0, 82, 0, 81, 77, 0, 74, 0, 0, 76, 79, 82, 0, 81, 0, 79, 0, 81, 0, 0, 80, 81, 0, 0, 0,
+  86, 0, 86, 84, 0, 81, 0, 0, 86, 0, 86, 84, 0, 89, 0, 0, 82, 81, 79, 77, 79, 0, 74, 0, 73, 76, 79, 82, 85, 0, 88, 0,
 ];
+// un metal: dientes de sierra con la boca que se abre y se cierra
+function metal(bus, n, t, dura, v) {
+  const o = ctx.createOscillator(), o2 = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  o.type = o2.type = "sawtooth"; o.frequency.value = hz(n); o2.frequency.value = hz(n) * 1.007;
+  f.type = "lowpass"; f.Q.value = 3; f.frequency.setValueAtTime(700, t); f.frequency.linearRampToValueAtTime(3400, t + 0.05); f.frequency.setTargetAtTime(900, t + 0.06, dura / 3);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.025); g.gain.setTargetAtTime(0.0001, t + dura * 0.75, dura / 7);
+  o.connect(f); o2.connect(f); f.connect(g).connect(bus); o.start(t); o2.start(t); o.stop(t + dura + 0.2); o2.stop(t + dura + 0.2);
+}
 export function fiesta() {
   if (!ctx || jarana) return;
   callar();
   ocupada = Infinity; // mientras suena, la música de los rincones calla
-  const bus = ctx.createGain(); bus.gain.value = 0.9; bus.connect(salida);
-  let i = 0, cuando = ctx.currentTime + 0.08;
+  const bus = ctx.createGain(), tope = ctx.createDynamicsCompressor(); bus.gain.value = 0.85; bus.connect(tope).connect(salida);
+  const t0 = ctx.currentTime + 0.05, CORCHEA = 0.2;
+  // «3, 2, 1»: tres golpes secos que suben, uno por número
+  [50, 53, 57].forEach((n, k) => { const t = t0 + k * 0.4; escobilla(bus, t, 0.5, 120, 0.25); for (const x of [0, 7, 12]) metal(bus, n + x, t, 0.22, 0.07); });
+  // la entrada del título
+  const t1 = t0 + 1.2;
+  for (const x of [62, 65, 69, 74]) metal(bus, x, t1, 1.5, 0.06);
+  escobilla(bus, t1, 0.45, 6500, 1.6); escobilla(bus, t1, 0.6, 90, 0.4);
+  for (let k = 0; k < 12; k++) escobilla(bus, t1 + 1.6 + k * 0.066, 0.05 + k * 0.014, 1900, 0.06); // redoble que lanza el tema
+  let i = 0, cuando = t1 + 2.4;
   const golpe = () => {
     if (cuando < ctx.currentTime) cuando = ctx.currentTime + 0.05;
-    while (cuando < ctx.currentTime + 0.4) {
-      const en = i % 8, compas = Math.floor(i / 8), [raiz, notas] = FIESTA_ACORDES[compas % 8], t = cuando, n = FIESTA_MELODIA[i % FIESTA_MELODIA.length];
-      if (en % 2 === 0) timbre(bus, "bajo", en % 4 === 0 ? raiz - 12 : raiz - 5, t, 0.22, 0.2); // bajo saltarín
-      else for (const x of notas) timbre(bus, "piano", x - 12, t, 0.13, 0.04); // el «chán» a contratiempo
-      if (en % 4 === 0) escobilla(bus, t, 0.2, 140, 0.12); // bombo
-      if (en % 4 === 2) { escobilla(bus, t, 0.14, 1600, 0.09); escobilla(bus, t + 0.018, 0.1, 2100, 0.08); } // palmas
-      escobilla(bus, t, en % 2 ? 0.045 : 0.02, 8000, 0.03);
-      if (n) timbre(bus, "campanita", n, t, 0.24, 0.11);
-      if (compas % 8 === 7 && en === 6) maullidoGrabado(1.15, 0.35); // y el gato que remata la vuelta
-      i++; cuando += en % 2 ? 0.14 : 0.19; // con columpio
+    while (cuando < ctx.currentTime + 0.5) {
+      const en = i % 8, compas = Math.floor(i / 8), [bajos, acorde] = COMPASES[compas % 8], t = cuando, n = TEMA[i % TEMA.length];
+      if (en % 2 === 0) { const b = bajos[en / 2]; timbre(bus, "bajo", b, t, 0.36, 0.24); escobilla(bus, t, 0.09, 7800, 0.18); } // contrabajo y platillo
+      if (en % 4 === 3) escobilla(bus, t, 0.07, 8200, 0.08);
+      if (en % 4 === 2) { escobilla(bus, t, 0.17, 1800, 0.08); } // caja en 2 y 4
+      if (en === 0 || en === 4) escobilla(bus, t, 0.22, 110, 0.13);
+      if (en === 3 || (en === 6 && compas % 2)) for (const x of acorde) metal(bus, x - 12, t, 0.15, 0.028); // los metales, a contratiempo
+      if (n) metal(bus, n, t, TEMA[(i + 1) % TEMA.length] ? 0.17 : 0.36, 0.075); // la trompeta lleva el tema
+      if (compas % 8 === 7 && en === 6) { for (const x of acorde) metal(bus, x, t, 0.5, 0.05); escobilla(bus, t, 0.3, 6000, 0.7); }
+      i++; cuando += en % 2 ? CORCHEA * 0.82 : CORCHEA * 1.18; // con columpio, sin perder el pulso
     }
   };
   golpe();
-  jarana = { bus, reloj: setInterval(golpe, 110) };
+  jarana = { bus, reloj: setInterval(golpe, 120) };
+}
+// cada cambio de escena suena: platillo y bombo
+export function corte() {
+  if (!jarana) return;
+  const t = ctx.currentTime;
+  escobilla(jarana.bus, t, 0.24, 5200, 0.45); escobilla(jarana.bus, t, 0.35, 100, 0.18);
 }
 function pararFiesta() {
   if (!jarana) return;
