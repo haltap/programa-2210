@@ -10,8 +10,8 @@ const traza = (c, d, relleno, ancho = 5, borde = "#17101c") => { const p = new P
 // Don Bigotes acompaña cada juego y cambia de cara según cómo vaya
 // cada juego es un acto del programa: telón, focos, anfitrión a la izquierda y la jugada a la derecha
 
-export const RETOS = ["Imite a un gato ofendido", "Cante una línea de su canción", "Venda esta taza como si fuera un tesoro", "Diga un piropo a Don Bigotes", "Describa su día como tráiler de película", "Invente el nombre de su disco"];
-export const CORTOS = ["MAULLIDO", "CANTE", "VENDA", "PIROPO", "TRÁILER", "SU DISCO"];
+export const RETOS = ["Diga qué película vería con él, aunque sea mala", "Póngale a él un apodo de programa de medianoche", "Cuente un detalle de él que sí le haya gustado", "Invente un plan con él que no cueste ni un regalo", "Defienda o acuse al asaltacunas en una sola frase", "Califique del 1 al 10 este invento que él le armó"];
+export const CORTOS = ["PELÍCULA", "APODO", "DETALLE", "PLAN", "EDAD", "SU NOTA"];
 export const FONDOS = ["#a8263c", "#1f5f5a", "#c8902a", "#3a2a6a", "#b8562a", "#27356a"];
 export const PARES = [["Café", "Chocolate"], ["Lluvia", "Sol"], ["Cine", "Concierto"], ["Madrugar", "Desvelarse"], ["Llamada", "Mensaje"]];
 export const DEL_GATO = [0, 0, 0, 1, 1];

@@ -267,7 +267,7 @@ const suave = (k) => k * k * (3 - 2 * k);
 const yo = { pos: V(0, 1.5, 4), giro: Math.PI, alza: 0 }, pisando = new Set(), palanca = { x: 0, y: 0 };
 function ponerLibre(si) {
   libre = si;
-  if (si && fase === "entrevista") { yo.pos.set(SOFA.x, 1.42, SOFA.z + 0.3); apuntar(Math.atan2(MESA_GATO.x - SOFA.x, -0.95 - SOFA.z)); }
+  if (si && fase === "entrevista") { yo.pos.set(SOFA.x, 1.42, SOFA.z + 0.3); apuntar(Math.atan2(MESA_GATO.x - SOFA.x, -1.46 - SOFA.z)); }
   document.body.classList.toggle("libre", si);
   poner($("#camara"), si ? "libre" : "cine", `Cambiar de cámara (ahora: ${si ? "en primera persona" : "cine"})`);
   dirigir.antes = null; tCorte = 0;
@@ -626,7 +626,7 @@ function chiste(t) {
 const cita = (t) => { if (t.length <= 70) return t.replace(/[.\s]+$/, ""); const c = t.slice(0, 70); return c.slice(0, c.lastIndexOf(" ") > 30 ? c.lastIndexOf(" ") : 70) + "…"; };
 const ECOS = [
   (t) => `«${t}». Así la voy a presentar, palabra por palabra. Que conste en el libreto.`,
-  (t) => `«${t}»… Vinilo, ¿la tenemos? Póngala bajito, que quiero oír el resto.`,
+  (t) => `«${t}»… Vinilo, bájele a la música, que esto se escucha mejor en silencio.`,
   (t) => `«${t}». Lo anoto con tinta, no con lápiz. Esto ya no se borra.`,
   (t) => `«${t}». Queda en cartelera. Yo pongo las palomitas, y no respondo si me las como antes.`,
   (t) => `«${t}». Doña Lila, tome nota, que yo tengo las patas ocupadas.`,
@@ -717,7 +717,7 @@ function anunciar(ceja, titulo, texto, seguir) {
   despues(3.2, () => { a.hidden = true; seguir(); });
 }
 const ENTRE = {
-  1: ["Corte para el azar", "Que traigan la rueda", "Lo que caiga se cumple. El reglamento lo escribió un gato.", () => eventos.ruleta()],
+  1: ["Corte para el azar", "La rueda de él", "Como no se deja regalar nada, le inventaron algo que no se envuelve.", () => eventos.ruleta()],
   3: ["Tensión al rojo vivo", "Que traigan las cartas", "Cinco duelos de gustos. Elija sin pensar, que pensar es trampa.", () => eventos.duelo()],
   4: ["Suena el teléfono negro", "Una llamada a deshoras", "Alguien marcó y se niega a colgar. Acerquen el aparato.", () => eventos.llamada()],
   6: ["Vuelta de tuerca", "Que traigan el buzón", "Por una sola vez, Don Bigotes contesta bajo juramento.", () => eventos.preguntaElla()],
@@ -937,4 +937,4 @@ window.SHOW = { show, llegada, mundo, mira(g, a = 0) { apuntar(g, a); }, ir(x, z
   const vigia = new ResizeObserver(acomodar); vigia.observe(hoja); vigia.observe(cuadro);
 }
 
-IA.lista.then((si) => { if (si) $("#responder").insertAdjacentHTML("beforeend", '<small class="aviso-ia">Lo que escriba viaja a Claude (Anthropic) para que Don Bigotes le conteste.</small>'); });
+IA.lista.then((si) => { if (si) $("#texto").placeholder = "Escriba aquí. Lo leen quien la invitó y Claude, para contestarle."; });

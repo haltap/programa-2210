@@ -33,6 +33,45 @@ const CARAS = {
   rie: { cejas: [[-10, 0], [-10, 0]], ojos: "arco", boca: "abierta" },
 };
 export function dibujarPresentador(c, pose = "quieto", t = 0, cuadro = 0, parpadeo = false, mira = 0, cual = diseno) {
+  if (cual !== 1) return dibujarPlano(c, pose, t, cuadro, parpadeo, mira, cual);
+  // El Mago de Medianoche lleva acabado aparte: cola, sombra de celda, luz de contorno, trama de pluma y rosa en la solapa
+  const hoja = () => { const l = document.createElement("canvas"); l.width = 512; l.height = 640; return l; };
+  const base = hoja(), b = base.getContext("2d");
+  dibujarPlano(b, pose, t, cuadro, parpadeo, mira, cual);
+  cola(b, t);
+  volumen(base, b, hoja);
+  rosa(b);
+  c.drawImage(base, 0, 0);
+}
+// la cola, asomando por detrás
+function cola(c, t) {
+  c.save(); c.globalCompositeOperation = "destination-over"; c.lineCap = "round";
+  const v = Math.sin(t * 4) * 12, via = () => { c.beginPath(); c.moveTo(400, 600); c.bezierCurveTo(505, 590, 500, 470, 466 + v, 430); c.bezierCurveTo(446 + v, 404, 470 + v, 372, 490 + v, 388); };
+  c.strokeStyle = "#e8e2d4"; c.lineWidth = 9; c.beginPath(); c.moveTo(474 + v, 381); c.lineTo(490 + v, 388); c.stroke();
+  c.strokeStyle = "#262230"; c.lineWidth = 30; via(); c.stroke();
+  c.strokeStyle = "#0b070f"; c.lineWidth = 40; via(); c.stroke();
+  c.restore();
+}
+function volumen(base, c, hoja) {
+  // el contorno iluminado: la silueta menos ella misma corrida hacia un lado
+  const borde = (dx, color) => { const l = hoja(), k = l.getContext("2d"); k.drawImage(base, 0, 0); k.globalCompositeOperation = "destination-out"; k.drawImage(base, dx, 5); k.globalCompositeOperation = "source-in"; k.fillStyle = color; k.fillRect(0, 0, 512, 640); return l; };
+  const calida = borde(9, "#ffc46a"), fria = borde(-9, "#ff5aa0");
+  c.save(); c.globalCompositeOperation = "source-atop";
+  c.fillStyle = "rgba(24,6,44,0.34)"; c.beginPath(); c.moveTo(512, 0); c.lineTo(330, 0); c.bezierCurveTo(372, 180, 292, 330, 344, 470); c.bezierCurveTo(362, 550, 330, 600, 340, 640); c.lineTo(512, 640); c.fill(); // sombra de celda
+  const luz = c.createRadialGradient(170, 170, 20, 200, 220, 300); luz.addColorStop(0, "rgba(255,214,150,0.24)"); luz.addColorStop(1, "rgba(255,214,150,0)"); c.fillStyle = luz; c.fillRect(0, 0, 512, 640);
+  const abajo = c.createLinearGradient(0, 470, 0, 640); abajo.addColorStop(0, "rgba(10,4,20,0)"); abajo.addColorStop(1, "rgba(10,4,20,0.55)"); c.fillStyle = abajo; c.fillRect(0, 470, 512, 170);
+  c.strokeStyle = "rgba(6,2,12,0.3)"; c.lineWidth = 2.5; for (let i = 0; i < 46; i++) { const x = 300 + (i * 47) % 190, y = 380 + (i * 31) % 250; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 26, y - 26); c.stroke(); } // trama de pluma
+  c.strokeStyle = "rgba(220,200,255,0.16)"; c.lineWidth = 2; for (let i = 0; i < 40; i++) { const x = 70 + (i * 61) % 150, y = 400 + (i * 37) % 220; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 7, y - 16); c.stroke(); } // pelo de la tela
+  c.globalAlpha = 0.85; c.drawImage(calida, 0, 0); c.globalAlpha = 0.6; c.drawImage(fria, 0, 0);
+  c.restore();
+}
+function rosa(c) {
+  c.save(); c.translate(188, 398); c.lineWidth = 3; c.strokeStyle = "#140810";
+  c.fillStyle = "#2a6a3a"; for (const a of [-0.9, 2.3]) { c.beginPath(); c.ellipse(Math.cos(a) * 17, Math.sin(a) * 17, 13, 7, a, 0, 7); c.fill(); c.stroke(); }
+  for (const [r, col] of [[17, "#9a1834"], [11, "#c8284a"], [6, "#e8506a"]]) { c.fillStyle = col; c.beginPath(); for (let i = 0; i <= 5; i++) { const a = (i / 5) * 6.283 + r; c.quadraticCurveTo(Math.cos(a - 0.63) * r * 1.35, Math.sin(a - 0.63) * r * 1.35, Math.cos(a) * r, Math.sin(a) * r); } c.fill(); c.stroke(); }
+  c.restore();
+}
+function dibujarPlano(c, pose, t, cuadro, parpadeo, mira, cual) {
   const cara = CARAS[pose] ?? {}, D = DISENOS[cual];
   if (D.gordo) return dibujarGordo(c, pose, t, cuadro, parpadeo, mira);
   if (D.nuevo) return dibujarNuevo(c, D, cara, pose, t, cuadro, parpadeo, mira);
@@ -236,7 +275,8 @@ export function crearPresentador(padre, x, y, z) {
       const hacia = THREE.MathUtils.clamp(((interes ? interes.x : camara.position.x) - x) / 3, -1, 1);
       mira += (hacia - mira) * Math.min(1, dt * 5);
       if ((parpadeo -= dt) < 0) parpadeo = 2.5 + Math.random() * 3;
-      malla.rotation.y = Math.atan2(camara.position.x - malla.position.x, camara.position.z - malla.position.z);
+      // gira hacia la cámara sin barrer la mesa ni el respaldo
+      malla.rotation.y = THREE.MathUtils.clamp(Math.atan2(camara.position.x - malla.position.x, camara.position.z - malla.position.z), -0.3, 0.3);
       if ((reloj += dt) < 1 / 9) return;
       reloj = 0; vez++;
       const anima = pose === "habla" || pose === "aplaude" || pose === "rie";

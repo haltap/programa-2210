@@ -240,7 +240,7 @@ export function crearPlato(escena) {
   for (let i = 0; i < 6; i++) franja(1.5 - (i % 2) * 0.025, 0.08 + i * 0.13, 0.11, i % 2 ? 0x74391c : MADERA);
   franja(1.6, 0.9, 0.08, 0xa86a34); franja(1.61, 0.955, 0.015, ORO);
   // sillón del presentador, micrófono, taza, casete y marco
-  caja(plato, 0.8, 1.5, 0.18, 0x1a141e, MESA_GATO.x, 0.9, -1.55);
+  caja(plato, 0.8, 1.5, 0.18, 0x1a141e, MESA_GATO.x, 0.9, -1.85);
   // micrófono antiguo: base, horquilla y cápsula con rejilla
   tubo(plato, 0.09, 0.11, 0.03, 0x1a141e, 0.2, 0.98, -0.62);
   tubo(plato, 0.014, 0.014, 0.16, 0xa8a2b0, 0.2, 1.07, -0.62, 0.008);
@@ -283,7 +283,7 @@ export function crearPlato(escena) {
   let dados = 0;
   const regalar = () => { if (dados >= REGALOS.length) return null; const x = SOFA.x + [0.52, -0.55, 0.28, -0.3, 0.66, 0.05][dados]; REGALOS[dados](x); return ["unas rosas", "un café", "un gatito de peluche", "un disco", "una caja con listón", "una estrella"][dados++]; };
 
-  const presentador = crearPresentador(plato, MESA_GATO.x, 0.3, -0.98);
+  const presentador = crearPresentador(plato, MESA_GATO.x, 0.46, -1.46);
 
   /* ---------- banda, entrada, bar, cabina y paredes ---------- */
   const banda = [];

@@ -13,7 +13,7 @@ function traer(n) {
   return cintas.get(n);
 }
 // pone una grabación; «dura» la recorta con un fundido, «destino» permite cortarla después
-function poner(nombre, { ini = 0, fuerza = 1, ritmo = 1, desde = 0, dura = 0, destino = salida, bucle = false } = {}) {
+function poner(nombre, { ini = 0, fuerza = 1, ritmo = 1, desde = 0, dura = 0, destino = salida, bucle = false, entra = 0.03, cae = 0.5 } = {}) {
   if (!ctx) return null;
   const cuando = ctx.currentTime + ini, g = ctx.createGain(), mando = { parar: () => {} };
   let cortado = false;
@@ -21,9 +21,9 @@ function poner(nombre, { ini = 0, fuerza = 1, ritmo = 1, desde = 0, dura = 0, de
   traer(nombre).then((b) => {
     if (!b || cortado || (!bucle && ctx.currentTime > cuando + 1.5)) return;
     const f = ctx.createBufferSource(); f.buffer = b; f.loop = bucle; f.playbackRate.value = ritmo;
-    const t = Math.max(cuando, ctx.currentTime), largo = dura || (b.duration - desde) / ritmo;
-    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(fuerza, t + 0.03);
-    if (!bucle) { g.gain.setValueAtTime(fuerza, t + Math.max(0.05, largo - 0.5)); g.gain.linearRampToValueAtTime(0.0001, t + largo); }
+    const t = Math.max(cuando, ctx.currentTime), todo = (b.duration - desde) / ritmo, largo = Math.min(dura || todo, todo); // el fundido de salida nunca pasa del final de la cinta
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(fuerza, t + Math.min(entra, largo * 0.4));
+    if (!bucle) { g.gain.setValueAtTime(fuerza, t + Math.max(Math.min(entra, largo * 0.4), largo - cae)); g.gain.linearRampToValueAtTime(0.0001, t + largo); }
     f.connect(g).connect(destino); f.start(t, desde); if (!bucle) f.stop(t + largo + 0.05);
   });
   return mando;
@@ -46,12 +46,18 @@ function soplo(ini, dura, f, fuerza) {
 
 // ---- el público, grabado de verdad ----
 const azar = (a, b) => a + Math.random() * (b - a);
-export const aplaudir = (s = 2.5) => poner("aplauso", { fuerza: 0.8, dura: Math.max(1.6, s + 0.8) });
-export const reir = (s = 1.8) => poner("risa", { fuerza: 0.85, dura: s + 1.2 });
-export const ooh = () => poner("ooh", { fuerza: 0.8 });
-export const asombro = () => { ["gasp1", "gasp2", "gasp3", "gasp1", "gasp3"].forEach((n, i) => poner(n, { ini: i * 0.06, ritmo: azar(0.88, 1.14), fuerza: 0.5 })); };
-export const ternura = () => poner("ooh", { ritmo: 0.9, fuerza: 0.55 });
-export const ovacion = (s = 3.5) => poner("ovacion", { fuerza: 0.95, dura: s + 1.5 });
+// las reacciones suben y bajan como un público de verdad, y la que llega releva con suavidad a la anterior
+let gente = [];
+function reaccion(nombre, o) {
+  gente.forEach((m) => m.parar(1.1));
+  gente = [poner(nombre, o)].filter(Boolean);
+}
+export const aplaudir = (s = 2.5) => reaccion("aplauso", { fuerza: 0.8, dura: s + 1.6, entra: 0.45, cae: 1.5 });
+export const reir = (s = 1.8) => reaccion("risa", { fuerza: 0.85, dura: s + 1.4, entra: 0.25, cae: 1.1 });
+export const ooh = () => reaccion("ooh", { fuerza: 0.8, dura: 2.8, entra: 0.3, cae: 1.1 });
+export const asombro = () => { gente.forEach((m) => m.parar(0.8)); gente = ["gasp1", "gasp2", "gasp3", "gasp1", "gasp3"].map((n, i) => poner(n, { ini: i * 0.06, ritmo: azar(0.88, 1.14), fuerza: 0.5, entra: 0.1, cae: 0.6 })).filter(Boolean); };
+export const ternura = () => reaccion("ooh", { ritmo: 0.9, fuerza: 0.55, dura: 3, entra: 0.4, cae: 1.3 });
+export const ovacion = (s = 3.5) => reaccion("ovacion", { fuerza: 0.95, dura: s + 2.2, entra: 0.6, cae: 2 });
 export const telefono = () => poner("telefono", { fuerza: 0.7, dura: 1.4 });
 export const campana = () => poner("campana", { fuerza: 0.5 });
 export const redoble = () => poner("redoble", { fuerza: 0.7 });

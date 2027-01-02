@@ -69,12 +69,13 @@ export function crearEventos(escenario, decir, celebrar = () => {}) {
     for (let i = 0; i < 12; i++) caja(rueda, 0.045, 0.045, 0.06, 0xfff0c0, Math.cos(i * 0.524) * 0.63, Math.sin(i * 0.524) * 0.63, 0.02, 0.01).material = brillo(0xfff0c0);
     const aguja = pieza(new THREE.ConeGeometry(0.07, 0.2, 3), toon(MARFIL), { y: 2.12, z: 0.08, borde: 0.018, padre: g }); aguja.rotation.z = Math.PI;
     await traer(g);
-    await elegir("La rueda de las malas decisiones", ["¡Que gire!"]);
+    decir("Le cuento algo que ya no es secreto: usted a él le gusta. Y como no se deja regalar nada, se puso creativo y le armó todo esto. La rueda también.");
+    await elegir("La rueda que él inventó para usted", ["¡Que gire!"]);
     const i = Math.floor(Math.random() * N), meta = Math.PI * 10 + Math.PI / 2 + (i + 0.5) * paso;
     let clavo = 0;
     await durante(3.6, (k) => { rueda.rotation.z = meta * (1 - (1 - k) ** 3.4); const n = Math.floor(rueda.rotation.z / paso); if (n !== clavo) { clavo = n; S.paso(); aguja.rotation.z = Math.PI + 0.35; } else aguja.rotation.z += (Math.PI - aguja.rotation.z) * 0.2; });
     S.asombro(); celebrar(2, "ooh"); decir(`Cayó en «${CORTOS[i].toLowerCase()}»: ${RETOS[i]}.`);
-    const r = await elegir(RETOS[i], ["Listo", "Paso"], "Hágalo aquí, como salga…");
+    const r = await elegir(RETOS[i], ["Listo", "Paso"], "Escriba aquí, como salga. Él lo va a leer.");
     const pasa = r.i === 1, puntos = pasa ? 3 : Math.min(10, 5 + Math.ceil(r.texto.length / 12));
     decir(`El público califica: ${puntos} de 10.`); puntos > 6 ? S.ovacion(2.5) : S.aplaudir(1.2); celebrar(puntos > 6 ? 2.5 : 1.4, puntos > 6 ? "fiesta" : "aplauso");
     await durante(2.4);
