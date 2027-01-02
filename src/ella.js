@@ -248,8 +248,8 @@ export function dibujarElla(c, cfg, pose = posar("quieta"), { espalda = false, c
   };
   const regazo = () => {
     if (!conPiernas) return;
-    const telaMuslo = o.falda === "larga" ? tela : o.falda === "cuadros" ? "#8c2234" : o.falda === "olanes" ? "#37323f" : colorP;
-    const telaPierna = o.falda === "larga" ? tela : colorP;
+    const telaMuslo = colorP;
+    const telaPierna = colorP;
     const perfil = pose.perfil || 0, post = pose.postura, v = pose.vaiven || 0, x = X + pose.lado;
     const cruza = post === "cruzada" || post === "barbilla";
     const lados = perfil ? [-perfil, perfil] : [-1, 1];
@@ -278,8 +278,39 @@ export function dibujarElla(c, cfg, pose = posar("quieta"), { espalda = false, c
       c.restore();
       for (const p of grupo) calzado(p.tob[0], p.tob[1] + 2, p.giro);
     };
-    if (cruza) { dibuja([patas[0]]); dibuja([patas[1]]); }
-    else { dibuja(patas); if (!perfil) linea([[x, 556], [x + 1, 582], [x, 600]], 3.5, TINTA, 0.5, 0.8); }
+    // con falda o vestido, la tela cae de una pieza sobre las piernas: sentada no parece pantalón
+    const faldon = () => {
+      const larga = o.falda === "larga", puntos = [[x - 58, 538], [x + 58, 538]];
+      for (const p of patas) {
+        const fin = larga ? p.rod : [p.cad[0] + (p.rod[0] - p.cad[0]) * 0.9, p.cad[1] + (p.rod[1] - p.cad[1]) * 0.9];
+        for (const k of [-1, 1]) {
+          puntos.push([p.cad[0] + k * 38, p.cad[1] - 6], [fin[0] + k * 36, fin[1]], [fin[0] + k * 30, fin[1] + 24]);
+          if (larga) puntos.push([p.tob[0] + k * 50, p.tob[1] - 12], [p.tob[0] + k * 44, p.tob[1] - 2]);
+        }
+      }
+      // el contorno que envuelve todos esos puntos
+      puntos.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const giro = (a, b, q) => (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]);
+      const media = (lista) => { const h = []; for (const q of lista) { while (h.length > 1 && giro(h[h.length - 2], h[h.length - 1], q) <= 0) h.pop(); h.push(q); } h.pop(); return h; };
+      const borde_ = [...media(puntos), ...media([...puntos].reverse())];
+      const color = larga ? tela : o.falda === "cuadros" ? "#8c2234" : o.olanes?.[0] ?? "#37323f";
+      forma(borde_, color, { sombra: 0.5, grosor: 4 });
+      c.save(); c.beginPath(); borde_.forEach((v, i) => (i ? c.lineTo(...v) : c.moveTo(...v))); c.closePath(); c.clip();
+      if (o.falda === "cuadros") {
+        for (let i = -6; i <= 6; i++) linea([[x + i * 26, 530], [x + i * 30, 730]], 9, TINTA, 1, 0.4);
+        for (let y = 560; y < 730; y += 36) { linea([[x - 170, y], [x + 170, y]], 9, TINTA, 1, 0.4); linea([[x - 170, y + 9], [x + 170, y + 9]], 2.5, "#e8d098", 1, 0.8); }
+      } else if (o.falda === "olanes") {
+        const abajo = Math.max(...borde_.map((v) => v[1]));
+        [1, 2].forEach((n) => { const y = 540 + ((abajo - 540) * n) / 3; c.fillStyle = o.olanes?.[n] ?? (n === 1 ? "#534c64" : "#37323f"); c.fillRect(0, y, 512, abajo - y + 8); linea([[x - 170, y], [x - 60, y + 7], [x, y], [x + 60, y + 7], [x + 170, y]], 3.5, TINTA, 1, 0.8); });
+      } else for (const k of [-1, 0, 1]) linea([[x + k * 22, 546], [x + k * 44, 620], [x + k * 58, 712]], 3.5, o.pliegue ?? "#c04868", 2, 0.7);
+      c.restore();
+    };
+    if (o.falda === "larga") { faldon(); for (const p of patas) calzado(p.tob[0], p.tob[1] + 2, p.giro); }
+    else {
+      if (cruza) { dibuja([patas[0]]); dibuja([patas[1]]); }
+      else { dibuja(patas); if (!perfil) linea([[x, 556], [x + 1, 582], [x, 600]], 3.5, TINTA, 0.5, 0.8); }
+      if (o.falda) faldon();
+    }
   };
   // la capa cae por detrás de todo el cuerpo
   if (o.capa) mover(() => {
@@ -366,7 +397,7 @@ export function dibujarElla(c, cfg, pose = posar("quieta"), { espalda = false, c
       for (const y of [442, 484, 520]) { linea([[150, y], [362, y]], 11, TINTA, 1, 0.4); linea([[150, y + 10], [362, y + 10]], 2.5, "#e8d098", 1, 0.8); }
       c.restore(); borde(p, 4, 1.5);
     }
-    if (o.falda === "larga") {
+    if (o.falda === "larga" && !sentada) { // sentada, el vestido se dibuja sobre el regazo
       const p = sentada ? [[198, 408], [314, 408], [352, 462], [348, 560], [356, 622], [256, 634], [156, 622], [164, 560], [160, 462]] : [[200, 408], [312, 408], [326, 500], [340, 620], [372, 722], [300, 712], [256, 728], [212, 712], [140, 722], [172, 620], [186, 500]];
       forma(p, tela);
       for (const dx of [-34, 4, 40]) linea([[X + dx * 0.5, 440], [X + dx, 560], [X + dx * 1.5, sentada ? 616 : 704]], 3.5, o.pliegue ?? "#c04868", 2, 0.7);

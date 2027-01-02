@@ -182,7 +182,7 @@ export function crearPlato(escena) {
     pegarNotas(camerino, 22, [[X - 1.5, 1.62, 3.37, Math.PI], [X - 4.17, 1.42, -0.5, Math.PI / 2], [X - 4.17, 1.05, 3.1, Math.PI / 2], [X + 4.17, 1.38, 2.62, -Math.PI / 2]]);
     // perchero con vestidos y sombreros
     const PZ = 3.05;
-    percheroBarra(camerino, camerino, X + 0.4, PZ, 1.6, 0, 0, 5);
+    percheroBarra(camerino, camerino, X + 0.25, PZ, 1.3, 0, 0, 5); // sin tocar los baúles
     banderines(camerino, X, 3.3, 3.33, Math.PI, 8); banderines(camerino, X - 4.13, 3.2, 0.5, Math.PI / 2, 5.4); banderines(camerino, X + 4.13, 3.2, 0.5, -Math.PI / 2, 5.4);
     for (const [x, col] of [[-0.5, 0x2a1830], [0.5, 0x8a4430], [1.2, 0x2c543e]]) { tubo(camerino, 0.17, 0.17, 0.03, col, X + x, 2.62, 3.22); tubo(camerino, 0.09, 0.11, 0.14, col, X + x, 2.7, 3.22); }
     // diván, mesita con ramo y tarjeta, maleta y bombillas

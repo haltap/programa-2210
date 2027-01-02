@@ -123,7 +123,7 @@ function amueblar(g, X, id) {
     caja(grupo, 0.06, 1.16, 1.42, ORO, x - 0.36, 1.58, z, 0.012); espejar(plano(grupo, 1.26, 1.0, null, x - 0.32, 1.58, z, Math.PI / 2));
     for (let i = 0; i < 6; i++) { const bz = z - 0.65 + i * 0.26; bola(grupo, 0.035, 0xfff0c0, x - 0.3, 2.13, bz, 0.004).material = brillo(0xfff0c0); halo(grupo, x - 0.26, 2.13, bz, 0.2, 0xffc870, 0.5); } }
   // perchero de vestuario (pared izquierda, al fondo del cuarto)
-  percheroBarra(grupo, grupo, X - 5.45, 3.9, 2.2, Math.PI / 2, 0, 1);
+  percheroBarra(grupo, grupo, X - 5.45, id === "taller" ? 3.95 : 3.5, 1.5, Math.PI / 2, 0, 1);
   // repisas con premios y recuerdos (pared derecha)
   for (const y of [1.5, 2.15, 2.8]) { caja(grupo, 0.34, 0.06, 2.2, NOGAL, X + 5.8, y, 3.5, 0.008);
     for (let i = 0; i < 6; i++) { const z = 2.6 + i * 0.36, k = (i + Math.round(y * 3)) % 4, x = X + 5.76;
@@ -249,7 +249,7 @@ export function crearAlas(escena, globo) {
       return { m, cuadros, x: m.position.x, y: m.position.y, n };
     });
     // utilería de producción común: perchero, guiones y estuche
-    percheroBarra(g, g, X - 4.7, 0.9, 0.85, -Math.PI / 4, 0, 4);
+    percheroBarra(g, g, X - 4.7, 0.5, 0.85, -Math.PI / 4, 0, 4);
     for (let i = 0; i < 6; i++) caja(g, 0.3, 0.012, 0.4, 0xe9dfc4, X + 3.6 + (i % 2) * 0.04, 0.5 + i * 0.014, -2.6, 0.004).rotation.y = i * 0.2;
     caja(g, 0.5, 0.48, 0.5, 0x4a2a20, X + 3.6, 0.24, -2.6, 0.012);
     charco(g, X, -1.4, 5, 3, a.luz, 0.03, 0.16);

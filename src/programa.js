@@ -243,7 +243,6 @@ $("#pantalla").onclick = () => (document.fullscreenElement ? document.exitFullsc
 poner($("#cerrar-plano"), "cerrar", "Cerrar el plano");
 poner($("#cerrar"), "cerrar", "Volver al plató");
 poner($("#enviar"), "enviar", "Responder");
-poner($("#grabar"), "micro", "Responder con audio");
 poner($("#bajar"), "guardar", "Guardar la portada");
 poner($("#antes"), "atras", "Respuestas anteriores");
 poner($("#despues"), "sigue", "Más respuestas");
@@ -826,26 +825,6 @@ function siguiente() {
     cuandoCalle(1.2, seguir);
   }));
 }
-$("#grabar").onclick = async () => {
-  if (grabadora) return grabadora.stop();
-  try {
-    voz?.pause(); Habla.callar();
-    const flujo = await navigator.mediaDevices.getUserMedia({ audio: true }), trozos = [], inicio = Date.now();
-    grabadora = new MediaRecorder(flujo);
-    const limite = setTimeout(() => grabadora?.stop(), 60000);
-    grabadora.ondataavailable = (ev) => trozos.push(ev.data);
-    grabadora.onstop = () => {
-      clearTimeout(limite); flujo.getTracks().forEach((t) => t.stop());
-      const tipo = grabadora.mimeType; grabadora = null;
-      poner($("#grabar"), "micro", "Grabar otra vez"); $("#enviar").disabled = false;
-      if (Date.now() - inicio < 1000) return decir("Eso fue un parpadeo. Grabe un poquito más.");
-      audio = URL.createObjectURL(new Blob(trozos, { type: tipo }));
-      $("#escucha").src = audio; $("#escucha").hidden = false;
-    };
-    grabadora.start();
-    poner($("#grabar"), "alto", "Detener la grabación"); $("#enviar").disabled = true;
-  } catch { decir("No pude usar el micrófono. Escríbalo y yo lo leo con voz bonita."); }
-};
 
 /* ---------- cierre ---------- */
 const mayor = (lista) => lista.reduce((a, b) => (!a || b.peso > a.peso ? b : a), null);
@@ -914,7 +893,7 @@ function ambientar() {
     : lugar === "plato" || lugar === "pasillo" || lugar === "camerino" ? lugar
     : lugar === "vestibulo" ? (q.x > E + 10.15 ? (alto > 3 ? "balcon" : "calle") : alto > 2 ? "planta2" : "vestibulo")
     : "artista";
-  S.ambiente(zona, fase === "entrevista" ? 0.55 : 0.85);
+  S.ambiente(fase === "entrevista" && zona === "plato" ? "entrevista" : zona, 0.85); // en la entrevista, la canción de la limusina muy bajita
 }
 function avanzar(dt) {
   tiempo += dt; tCorte += dt; sacude = Math.max(0, sacude - dt * 4);

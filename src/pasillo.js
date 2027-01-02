@@ -194,7 +194,7 @@ export function crearPasillo(grupo, X, animables) {
     relojPie(grupo, fijo, x, z, 0); }
   const pendulo = { rotation: { z: 0 } };
   // perchero de vestuario
-  percheroBarra(grupo, fijo, X + 4.3, 1.32, 1.15, 0, 0, 2);
+  percheroBarra(grupo, fijo, X + 2.8, 1.22, 0.8, 0, 0, 2); // libre del carrito y del portal
   // baúles de gira apilados
   for (const [dx, y, w, h, z, col] of [[-6.75, 0.21, 0.6, 0.42, -1.36, 0x2e3a5a], [-6.73, 0.57, 0.46, 0.3, -1.36, 0x6a3420], [7.9, 0.24, 0.78, 0.48, -1.28, 0x3a2438], [7.95, 0.62, 0.5, 0.28, -1.28, 0x2e5a56], [1.5, 0.18, 0.56, 0.36, -1.34, 0x5a2a3a]]) {
     caja(fijo, w, h, 0.4, col, X + dx, y, z, 0.018);

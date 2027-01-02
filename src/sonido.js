@@ -216,7 +216,7 @@ const FONDOS = {
 };
 let fondo = null, ocupada = 0; // «ocupada»: hasta cuándo suena otra música (la apertura o una entrada) y esta calla
 // la canción de la limusina no se corta al entrar: sigue bajita en el vestíbulo, las plantas y los pasillos
-const DE_LIMO = new Set(["vestibulo", "planta2", "balcon", "pasillo"]);
+const DE_LIMO = new Set(["vestibulo", "planta2", "balcon", "pasillo", "entrevista"]);
 let limo = null, enAuto = false;
 function ponerLimo(fuerza) {
   if (limo) return;
@@ -233,7 +233,7 @@ export function ambiente(zona, fuerza = 1) {
   if (!ctx) return;
   const ahora = ctx.currentTime;
   if (DE_LIMO.has(zona) && !enAuto) ponerLimo(0);
-  limo?.gain.setTargetAtTime(ahora < ocupada ? 0 : enAuto ? 0.55 : DE_LIMO.has(zona) ? 0.17 * Math.max(0, 1 - cercania * 1.2) : 0, ahora, enAuto ? 0.2 : 1.6);
+  limo?.gain.setTargetAtTime(ahora < ocupada ? 0 : enAuto ? 0.55 : DE_LIMO.has(zona) ? (zona === "entrevista" ? 0.09 : 0.17) * Math.max(0, 1 - cercania * 1.2) : 0, ahora, enAuto ? 0.2 : 1.6);
   if (enAuto || DE_LIMO.has(zona)) zona = null; // mientras suena ella, no hace falta otra
   if (fondo?.zona !== zona) {
     if (fondo) { const viejo = fondo.bus; viejo.gain.setTargetAtTime(0, ahora, 0.6); setTimeout(() => viejo.disconnect(), 3500); }

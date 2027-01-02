@@ -129,7 +129,7 @@ export function vestir(grupo, sala, X, semilla, [c1, c2, c3]) {
     else { tubo(grupo, 0.012, 0.05, 0.22, ORO, x, 1.05, -3.6, 0.004); tubo(grupo, 0.022, 0.022, 0.16, HUESO, x, 1.23, -3.6, 0.004); bola(grupo, 0.028, ORO, x, 1.35, -3.6, 0).material = brillo(0xffe0a0); halo(sala, x, 1.36, -3.57, 0.35, 0xffc060, 0.7); } }
   lampara(grupo, X - 4.5, -1.9, 0xe8c078); lampara(grupo, X + 4.7, 2.5, 0xd89ab0, 0xff9ac0);
   baules(sala, X - 5.15, 1.7, A, Math.PI / 2); baules(sala, X + 2.2, -3.4, B);
-  perchaSombreros(grupo, X + 5.2, -1.7, c1);
+  perchaSombreros(grupo, X + 5.4, -0.9, c1);
   mesita(grupo, X + 3.4, 1.9, c2);
   desorden(grupo, X - 1.5, -2.3, c1, 1); desorden(grupo, X + 2.4, 3.4, c3, 0.9);
 }
@@ -146,7 +146,7 @@ export function vestirSuyo(g, X) {
   const alfombra = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2), toon(0xffffff, persa("#3a1a48", "#8a2c50", "#d8b45a"))); alfombra.rotation.x = -Math.PI / 2; alfombra.position.set(X + 2.4, 0.016, 0.3); g.add(alfombra);
   baules(g, X - 3.55, -0.5, "#6a2450", Math.PI / 2); baules(g, X + 1.55, 3.1, "#2e4a5a", 0);
   lampara(g, X - 3.65, -1.55, 0xe8c078); lampara(g, X + 3.75, -1.75, 0xd89ab0, 0xff9ac0);
-  perchaSombreros(g, X - 3.75, 1.5, 0x8a2c50);
+  perchaSombreros(g, X - 3.75, 3.15, 0x8a2c50); // lejos de la pecera
   mesita(g, X + 2.75, -0.55, 0x2e5a56);
   desorden(g, X - 2.4, 0.9, 0x8a1c34, 0.9); desorden(g, X + 2.1, 2.4, 0x2e5a56, 0.8);
 }
